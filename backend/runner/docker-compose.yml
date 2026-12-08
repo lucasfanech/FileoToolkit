@@ -1,0 +1,44 @@
+# VPS Hostinger KVM 1 (1 vCPU, 4 Go). Aucun port entrant : le runner tire la file,
+# et cloudflared ne sert qu'à l'administration (SSH via Cloudflare Access).
+#
+#   cp .env.example .env   # puis remplir
+#   docker compose build engines runner
+#   docker compose up -d runner cloudflared
+services:
+  engines:
+    # Construite seulement, jamais lancée en service : le runner crée un conteneur par tâche.
+    build:
+      context: .
+      dockerfile: docker/engines.Dockerfile
+    image: fileo-engines:latest
+    profiles: ["build"]
+
+  runner:
+    build:
+      context: .
+      dockerfile: docker/runner.Dockerfile
+      additional_contexts:
+        root: ../..
+    image: fileo-runner:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORK_DIR: /srv/fileo/work
+      ENGINE_IMAGE: fileo-engines:latest
+    volumes:
+      # Accès au démon Docker pour lancer les conteneurs jetables.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Même chemin dans le conteneur et sur l'hôte : indispensable pour les montages des moteurs.
+      - /srv/fileo/work:/srv/fileo/work
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    network_mode: host

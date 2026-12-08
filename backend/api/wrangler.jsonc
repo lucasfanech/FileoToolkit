@@ -1,0 +1,61 @@
+// Configuration du Worker API de Fileo Toolkit (offre gratuite Cloudflare).
+// Les identifiants « REPLACE_ME » sont à remplir après création des ressources :
+// voir docs/DEPLOIEMENT.md.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "fileo-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+
+  // Purge des fichiers toutes les 15 min (promesse : supprimé sous 1 h),
+  // ménage quotidien des journaux et des comptes invités à 2 h 30 UTC.
+  "triggers": { "crons": ["*/15 * * * *", "30 2 * * *"] },
+
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fileo", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }
+  ],
+  // Bucket créé dans la juridiction UE (wrangler r2 bucket create fileo-files --jurisdiction eu).
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "fileo-files", "jurisdiction": "eu" }
+  ],
+  "kv_namespaces": [
+    { "binding": "CONFIG", "id": "REPLACE_ME" }
+  ],
+  // Producteur seulement : le VPS lit la file en mode « HTTP pull ».
+  "queues": {
+    "producers": [{ "binding": "JOBS_QUEUE", "queue": "fileo-jobs" }]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "JOB_PROGRESS", "class_name": "JobProgress" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobProgress"] }],
+  "images": { "binding": "IMAGES" },
+  "ratelimits": [
+    { "name": "RL_API", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_AUTH", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ],
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ALLOWED_ORIGINS": "https://fileo.app,http://localhost:4321",
+    "GOOGLE_CLIENT_IDS": "REPLACE_ME.apps.googleusercontent.com",
+    "R2_ACCOUNT_ID": "REPLACE_ME",
+    "R2_BUCKET": "fileo-files",
+    "R2_JURISDICTION": "eu",
+    "PREMIUM_ENTITLEMENT": "premium",
+    "LIFETIME_PRODUCT_IDS": "fileo_premium_lifetime",
+    "ADMOB_AD_UNIT_IDS": "",
+    "FILE_TTL_MINUTES": "45",
+    "SIGNED_URL_TTL_SECONDS": "900",
+    "LIMITS": "{\"guestServerJobsPerDay\":1,\"freeServerJobsPerDay\":3,\"premiumServerJobsPerDay\":100,\"freeRewardsPerDay\":3,\"premiumAiPerDay\":30,\"lifetimeAiPerMonth\":100,\"imagesMonthlyCap\":4500,\"imagesDailyCap\":150,\"freeMaxInputMb\":100,\"premiumMaxInputMb\":500,\"cfImagesMaxInputMb\":20}"
+  }
+
+  // Secrets (wrangler secret put …), jamais dans ce fichier :
+  //   SESSION_SECRET            clé HMAC des jetons de session (32 octets aléatoires, base64)
+  //   R2_ACCESS_KEY_ID          clé S3 R2 limitée au bucket fileo-files (URL signées)
+  //   R2_SECRET_ACCESS_KEY
+  //   RUNNER_TOKEN              jeton partagé avec le service du VPS
+  //   REVENUECAT_WEBHOOK_AUTH   valeur de l'en-tête Authorization configurée dans RevenueCat
+  //   TURNSTILE_SECRET          clé secrète Turnstile (site web)
+}

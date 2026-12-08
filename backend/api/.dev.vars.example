@@ -1,0 +1,5 @@
+SESSION_SECRET=dev-session-secret-change-me
+R2_ACCESS_KEY_ID=dev
+R2_SECRET_ACCESS_KEY=dev
+RUNNER_TOKEN=dev-runner-token
+REVENUECAT_WEBHOOK_AUTH=Bearer dev-rc
