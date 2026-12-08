@@ -10,7 +10,7 @@ flutter pub get
 flutter run                            # émulateur ou téléphone branché
 ```
 
-Sans réglage, l'app parle à `https://api.fileo.app`, utilise les identifiants AdMob **de test** et désactive Google Sign-In et RevenueCat (les écrans l'indiquent proprement).
+Sans réglage, l'app parle à `https://fileo-api.alpinecode.tech`, utilise les identifiants AdMob **de test** et désactive Google Sign-In et RevenueCat (les écrans l'indiquent proprement).
 
 ## Réglages de compilation
 
@@ -18,8 +18,8 @@ Passés avec `--dart-define=NOM=valeur` (voir `lib/core/config.dart`) :
 
 | Nom | Rôle |
 |---|---|
-| `FILEO_API_URL` | URL de l'API (défaut `https://api.fileo.app`) |
-| `FILEO_SITE_URL` | URL du site, pour les pages légales (défaut `https://fileo.app`) |
+| `FILEO_API_URL` | URL de l'API (défaut `https://fileo-api.alpinecode.tech`) |
+| `FILEO_SITE_URL` | URL du site, pour les pages légales (défaut `https://fileo.alpinecode.tech`) |
 | `FILEO_GOOGLE_SERVER_CLIENT_ID` | ID client OAuth **Web** de Google (celui que l'API vérifie dans le jeton) |
 | `FILEO_REVENUECAT_KEY` | Clé publique Android de RevenueCat |
 | `FILEO_ADMOB_BANNER`, `FILEO_ADMOB_REWARDED` | Blocs d'annonces AdMob (défaut : blocs de test Google) |

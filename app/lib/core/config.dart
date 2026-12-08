@@ -1,8 +1,8 @@
 /// Réglages de compilation : `flutter build --dart-define=FILEO_API_URL=...`.
 /// Les identifiants publicitaires par défaut sont ceux de test fournis par Google.
 class Config {
-  static const apiUrl = String.fromEnvironment('FILEO_API_URL', defaultValue: 'https://api.fileo.app');
-  static const siteUrl = String.fromEnvironment('FILEO_SITE_URL', defaultValue: 'https://fileo.app');
+  static const apiUrl = String.fromEnvironment('FILEO_API_URL', defaultValue: 'https://fileo-api.alpinecode.tech');
+  static const siteUrl = String.fromEnvironment('FILEO_SITE_URL', defaultValue: 'https://fileo.alpinecode.tech');
   /// Identifiant client OAuth « Web » (serverClientId) : le jeton d'identité est vérifié par l'API.
   static const googleServerClientId = String.fromEnvironment('FILEO_GOOGLE_SERVER_CLIENT_ID');
   /// Clé publique RevenueCat pour Google Play (goog_...).

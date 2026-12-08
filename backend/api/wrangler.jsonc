@@ -6,6 +6,8 @@
   "name": "fileo-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-01",
+  // Domaine personnalisé (zone alpinecode.tech sur Cloudflare).
+  "routes": [{ "pattern": "fileo-api.alpinecode.tech", "custom_domain": true }],
   "observability": { "enabled": true, "head_sampling_rate": 1 },
 
   // Purge des fichiers toutes les 15 min (promesse : supprimé sous 1 h),
@@ -38,7 +40,7 @@
 
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://fileo.app,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://fileo.alpinecode.tech,http://localhost:4321",
     "GOOGLE_CLIENT_IDS": "REPLACE_ME.apps.googleusercontent.com",
     "R2_ACCOUNT_ID": "REPLACE_ME",
     "R2_BUCKET": "fileo-files",

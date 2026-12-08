@@ -1,8 +1,8 @@
 /** Réglages publics du site (variables PUBLIC_* au moment du build). */
 const env = import.meta.env;
 export const CONFIG = {
-  apiUrl: (env.PUBLIC_API_URL as string | undefined) ?? "https://api.fileo.app",
-  siteUrl: (env.PUBLIC_SITE_URL as string | undefined) ?? "https://fileo.app",
+  apiUrl: (env.PUBLIC_API_URL as string | undefined) ?? "https://fileo-api.alpinecode.tech",
+  siteUrl: (env.PUBLIC_SITE_URL as string | undefined) ?? "https://fileo.alpinecode.tech",
   /** Clé de site Turnstile (invité sur le web). Clé de test Cloudflare par défaut : toujours valide. */
   turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? "1x00000000000000000000AA",
   /** Client OAuth Google « Application Web ». Vide : bouton Google masqué. */

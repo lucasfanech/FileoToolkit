@@ -1,0 +1,12 @@
+// Site statique de Fileo Toolkit servi par Workers Static Assets (offre gratuite).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "fileo-web",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  },
+  "routes": [{ "pattern": "fileo.alpinecode.tech", "custom_domain": true }]
+}
