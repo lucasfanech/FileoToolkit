@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /account/
-Sitemap: https://fileo.app/sitemap-index.xml
+Sitemap: https://fileo.alpinecode.tech/sitemap-index.xml

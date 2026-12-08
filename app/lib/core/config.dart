@@ -9,7 +9,7 @@ class Config {
   static const revenueCatKey = String.fromEnvironment('FILEO_REVENUECAT_KEY');
   static const admobBanner = String.fromEnvironment('FILEO_ADMOB_BANNER', defaultValue: 'ca-app-pub-3940256099942544/9214589741');
   static const admobRewarded = String.fromEnvironment('FILEO_ADMOB_REWARDED', defaultValue: 'ca-app-pub-3940256099942544/5224354917');
-  static const contactEmail = String.fromEnvironment('FILEO_CONTACT', defaultValue: 'contact@fileo.app');
+  static const contactEmail = String.fromEnvironment('FILEO_CONTACT', defaultValue: 'contact@alpinecode.tech');
   static const version = '1.0.0';
 
   /// Taille maximale traitée sur l'appareil (Mo) : gratuit / Premium.

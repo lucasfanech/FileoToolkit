@@ -201,7 +201,7 @@ test.describe("Archives, QR, infos", () => {
 
     await open(page, "qr-code-scanner");
     await page.getByTestId("file-input").first().setInputFiles({ name: "qr.png", mimeType: "image/png", buffer: png });
-    await expect(page.getByText("https://fileo.app")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("https://fileo.alpinecode.tech")).toBeVisible({ timeout: 20_000 });
   });
 
   test("infos fichier : type réel malgré une mauvaise extension", async ({ page }) => {

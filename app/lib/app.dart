@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,22 +94,17 @@ class _FileoAppState extends ConsumerState<FileoApp> {
     final s = ref.watch(settingsProvider);
     final router = ref.watch(routerProvider);
     final lang = langOf(s.lang);
-    return DynamicColorBuilder(builder: (light, dark) {
-      final useDyn = s.dynamicColor && light != null && dark != null;
-      final pl = useDyn ? Palette.light.withDynamic(light) : Palette.light;
-      final pd = useDyn ? Palette.dark.withDynamic(dark) : Palette.dark;
-      return MaterialApp.router(
-        title: s.strings('app.name'),
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(pl, Brightness.light),
-        darkTheme: buildTheme(pd, Brightness.dark),
-        themeMode: s.themeMode,
-        locale: Locale(lang.code),
-        supportedLocales: [for (final l in langs) Locale(l.code)],
-        localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-        routerConfig: router,
-      );
-    });
+    // Thème clair uniquement, fidèle aux maquettes.
+    return MaterialApp.router(
+      title: s.strings('app.name'),
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(Palette.light, Brightness.light),
+      themeMode: ThemeMode.light,
+      locale: Locale(lang.code),
+      supportedLocales: [for (final l in langs) Locale(l.code)],
+      localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      routerConfig: router,
+    );
   }
 }
 

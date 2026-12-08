@@ -27,8 +27,8 @@ const canonical = `${site}${localePath(lang, rest)}`;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#2558D9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#2558D9" />
+    <meta name="color-scheme" content="light" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -37,12 +37,6 @@ const canonical = `${site}${localePath(lang, rest)}`;
     <meta property="og:locale" content={info.bcp47.replace("-", "_")} />
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
-    <script is:inline>
-      try {
-        var th = localStorage.getItem("fileo.theme");
-        if (th === "dark" || (!th || th === "system") && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    </script>
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 btn-primary">{t("common.continue")}</a>

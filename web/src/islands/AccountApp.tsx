@@ -10,14 +10,12 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
   const t = useMemo(() => makeT(strings, strings), [strings]);
   const [me, setMe] = useState<Me | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [theme, setTheme] = useState("system");
   const [login, setLogin] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const gBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetchMe().then(setMe).catch(() => {}).finally(() => setLoaded(true));
-    try { setTheme(localStorage.getItem("fileo.theme") ?? "system"); } catch {}
     return session.subscribe(setMe);
   }, []);
   useEffect(() => {
@@ -25,12 +23,6 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
     renderGoogleButton(gBox.current, langInfo(lang).bcp47, async (tok) => { await signInGoogle(tok).catch(() => setMsg("generic")); }).catch(() => {});
   }, [me?.kind, loaded]);
 
-  const applyTheme = (v: string) => {
-    setTheme(v);
-    try { localStorage.setItem("fileo.theme", v); } catch {}
-    const dark = v === "dark" || (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", dark);
-  };
   const remove = async () => {
     if (!confirm(t("settings.deleteConfirm"))) return;
     try { await deleteAccount(); setMsg("settings.deleted"); } catch (e: any) { setMsg(`errors.${e?.code ?? "generic"}`); }
@@ -58,13 +50,6 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
       <section>
         <h2 class="text-label-md text-muted uppercase tracking-wide mb-2">{t("settings.appearance")}</h2>
         <div class="card divide-y divide-outline">
-          <div class="flex flex-wrap items-center gap-3 p-4">
-            <Icon name="dark_mode" class="text-primary" />
-            <span class="flex-1 font-display text-title-md">{t("settings.theme")}</span>
-            <div class="flex gap-2">
-              {["system", "light", "dark"].map((v) => <button type="button" class={`chip ${theme === v ? "chip-on" : ""}`} aria-pressed={theme === v} onClick={() => applyTheme(v)}>{t(`settings.theme.${v}`)}</button>)}
-            </div>
-          </div>
           <details class="p-4">
             <summary class="cursor-pointer list-none flex items-center gap-3"><Icon name="translate" class="text-primary" /><span class="flex-1 font-display text-title-md">{t("settings.language")}</span><span class="text-primary font-semibold">{langInfo(lang).native}</span></summary>
             <p class="text-label-md text-muted mt-1">{t("settings.languagesCount", { n: 15 })}</p>

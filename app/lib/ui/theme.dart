@@ -20,23 +20,6 @@ class Palette {
     localBg: Color(0xFFE2F5EA), localInk: Color(0xFF0F5C36), serverBg: Color(0xFFFFF1E0), serverInk: Color(0xFF8A4500),
     dangerBg: Color(0xFFFFE4DD), dangerInk: Color(0xFF8C1D06),
   );
-  static const dark = Palette(
-    bg: Color(0xFF111318), surface: Color(0xFF1B1F27), surfaceLow: Color(0xFF20242D), surfaceHigh: Color(0xFF2A303C),
-    primary: Color(0xFF8FB0FF), onPrimary: Color(0xFF0B2466), primaryContainer: Color(0xFF1F3570), onPrimaryContainer: Color(0xFFDCE4FF),
-    accent: Color(0xFFFF8E73), accentContainer: Color(0xFF4A1E12), onAccentContainer: Color(0xFFFFD9CF),
-    ink: Color(0xFFF1F3F7), muted: Color(0xFFA3ABBC), outline: Color(0xFF2E3442),
-    localBg: Color(0xFF143024), localInk: Color(0xFF6CE0A7), serverBg: Color(0xFF3A2710), serverInk: Color(0xFFFFC07A),
-    dangerBg: Color(0xFF4A1E12), dangerInk: Color(0xFFFFB4A3),
-  );
-
-  /// Material You : on garde les badges sémantiques, le reste suit le fond d'écran.
-  Palette withDynamic(ColorScheme d) => Palette(
-        bg: d.surface, surface: d.surfaceContainerLowest, surfaceLow: d.surfaceContainerLow, surfaceHigh: d.surfaceContainerHigh,
-        primary: d.primary, onPrimary: d.onPrimary, primaryContainer: d.primaryContainer, onPrimaryContainer: d.onPrimaryContainer,
-        accent: d.tertiary, accentContainer: d.tertiaryContainer, onAccentContainer: d.onTertiaryContainer,
-        ink: d.onSurface, muted: d.onSurfaceVariant, outline: d.outlineVariant,
-        localBg: localBg, localInk: localInk, serverBg: serverBg, serverInk: serverInk, dangerBg: dangerBg, dangerInk: dangerInk,
-      );
 }
 
 class PaletteExt extends ThemeExtension<PaletteExt> {

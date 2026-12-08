@@ -18,7 +18,7 @@ const _colors = [Color(0xFF0B2466), Color(0xFF161B26), Color(0xFF2558D9), Color(
 
 class QrState {
   String type = 'url';
-  final fields = <String, String>{'url': 'https://fileo.app', 'security': 'WPA'};
+  final fields = <String, String>{'url': 'https://fileo.alpinecode.tech', 'security': 'WPA'};
   Color color = const Color(0xFF0B2466);
   String dots = 'rounded';
   String format = 'png';
