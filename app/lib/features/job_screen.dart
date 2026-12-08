@@ -327,7 +327,8 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         ? catalog.forMime(outMime).where((x) => x.id != e.toolId && x.maxFiles > 0).take(4).toList()
         : <Tool>[];
     final before = e.sizeBefore, after = e.sizeAfter;
-    final gain = before != null && after != null && before > 0 && after < before ? ((after - before) * 100 / before).round() : null;
+    final pct = before != null && after != null && before > 0 ? ((after - before) * 100 / before).round() : 0;
+    final gain = e.toolId.endsWith('compress') && pct <= -1 ? pct : null;
     final showAds = (me == null || me.ads) && !(me?.isPremium ?? false);
 
     return Scaffold(

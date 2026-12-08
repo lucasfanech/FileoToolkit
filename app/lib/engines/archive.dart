@@ -49,7 +49,7 @@ Future<List<OutFile>> extract(InFile f, Directory dir, String base, String? pass
       if (ext == 'gz') {
         // ignore: prefer_const_constructors
         final out = OutputMemoryStream();
-        GZipDecoder().decodeStream(input, out);
+        const GZipDecoder().decodeStream(input, out);
         final bytes = out.getBytes();
         final isTar = bytes.length > 262 && String.fromCharCodes(bytes.sublist(257, 262)) == 'ustar';
         if (isTar) {

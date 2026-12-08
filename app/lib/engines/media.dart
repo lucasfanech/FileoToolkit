@@ -92,6 +92,14 @@ Future<int> _kbpsFor(String path) async {
   return h >= 2000 ? 12000 : h >= 1000 ? 5000 : h >= 700 ? 2800 : 1200;
 }
 
+/// Sortie exploitable : non vide et contenant au moins une piste
+/// (MediaCodec peut produire un MP4 réduit à ses en-têtes).
+Future<bool> _valid(File f, double expected) async {
+  if (!f.existsSync() || f.lengthSync() == 0) return false;
+  final info = (await FFprobeKit.getMediaInformation(f.path)).getMediaInformation();
+  return info != null && info.getStreams().isNotEmpty;
+}
+
 Future<List<OutFile>> runMedia(String toolId, List<InFile> files, Map<String, Object?> o, Directory dir, String Function(InFile) baseOf,
     Progress p, bool Function() cancelled) async {
   await FFmpegKitConfig.enableRedirection();
@@ -106,13 +114,16 @@ Future<List<OutFile>> runMedia(String toolId, List<InFile> files, Map<String, Ob
       try {
         await _run([...args, file.path], total, sub, cancelled);
       } on ToolError catch (e) {
-        // Encodeur matériel indisponible ou refusé (résolution, profil) : MPEG-4 logiciel.
-        final i = args.indexOf('h264_mediacodec');
-        if (e.code == 'cancelled' || i < 0) rethrow;
-        final soft = [...args]..[i] = 'mpeg4';
+        if (e.code == 'cancelled' || !args.contains('h264_mediacodec')) rethrow;
+      }
+      // Encodeur matériel indisponible ou refusé (résolution, profil), ou sortie vide
+      // (MP4 sans piste) : on refait en MPEG-4 logiciel.
+      final hw = args.indexOf('h264_mediacodec');
+      if (hw >= 0 && !await _valid(file, total)) {
+        final soft = [...args]..[hw] = 'mpeg4';
         await _run([...soft, file.path], total, sub, cancelled);
       }
-      if (!file.existsSync() || file.lengthSync() == 0) throw ToolError('unprocessable_file');
+      if (!await _valid(file, total)) throw ToolError('unprocessable_file');
       return OutFile(file, name, mime);
     }
 
@@ -124,9 +135,12 @@ Future<List<OutFile>> runMedia(String toolId, List<InFile> files, Map<String, Ob
         final audio = totalKbps > 600 ? 128 : 64;
         final v = math.max(80, (totalKbps - audio).floor());
         final height = v < 400 ? 360 : v < 900 ? 480 : v < 2000 ? 720 : 1080;
-        out.add(await to('${base}_compressed.mp4', 'video/mp4', [
+        final c = await to('${base}_compressed.mp4', 'video/mp4', [
           '-i', input, '-vf', "scale=-2:'min($height,ih)'", ..._h264(v), '-c:a', 'aac', '-b:a', '${audio}k', '-movflags', '+faststart',
-        ], dur));
+        ], dur);
+        // Une compression ne doit jamais grossir le fichier : on garde l'original s'il est déjà plus léger.
+        if (c.file.lengthSync() >= f.file.lengthSync()) await f.file.copy(c.file.path);
+        out.add(c);
       case 'video.convert':
         final t = '${o['to'] ?? 'mp4'}';
         out.add(await to('$base.$t', videoMime[t]!, ['-i', input, ..._videoCodec(t, await _kbpsFor(input))], dur));

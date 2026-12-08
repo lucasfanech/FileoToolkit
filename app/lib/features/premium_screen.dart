@@ -124,7 +124,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
       appBar: AppBar(title: Text(t('premium.title')), actions: [
         Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: Chip(label: Text(t('premium.platforms')), side: BorderSide.none, backgroundColor: p.surfaceHigh)),
       ]),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      body: ListView(padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + MediaQuery.paddingOf(context).bottom), children: [
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
