@@ -1,0 +1,477 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_file_dialog/flutter_file_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../core/api.dart';
+import '../core/catalog.dart';
+import '../core/history.dart';
+import '../core/services.dart';
+import '../core/sniff.dart';
+import '../core/state.dart';
+import '../engines/archive.dart' as archive;
+import '../engines/qr.dart' as qr;
+import '../engines/run.dart';
+import '../engines/types.dart';
+import '../ui/theme.dart';
+import '../ui/widgets.dart';
+import 'sheets.dart';
+
+class JobRequest {
+  JobRequest({required this.tool, required this.files, required this.options, required this.extra, required this.server});
+  final Tool tool;
+  final List<InFile> files;
+  final Map<String, Object?> options;
+  final Extra extra;
+  final bool server;
+}
+
+/// Traitement en cours puis résultat (maquettes 05 et 06).
+class JobScreen extends ConsumerStatefulWidget {
+  const JobScreen({super.key, required this.request}) : entry = null;
+  const JobScreen.fromHistory({super.key, required this.entry}) : request = null;
+  final JobRequest? request;
+  final HistoryEntry? entry;
+  @override
+  ConsumerState<JobScreen> createState() => _JobScreenState();
+}
+
+class _JobScreenState extends ConsumerState<JobScreen> {
+  double _progress = 0;
+  String _phase = 'running';
+  int? _queue;
+  String? _label;
+  Object? _error;
+  bool _cancel = false;
+  HistoryEntry? _entry;
+  String? _jobId;
+  bool _deleted = false;
+  int? _expiresAt;
+  BannerAd? _banner;
+  bool _bannerReady = false;
+
+  JobRequest? get req => widget.request;
+
+  @override
+  void initState() {
+    super.initState();
+    _entry = widget.entry;
+    if (_entry == null) WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  @override
+  void dispose() {
+    _cancel = true;
+    _banner?.dispose();
+    super.dispose();
+  }
+
+  void _onProgress(double r, [String? label]) {
+    if (!mounted) return;
+    setState(() {
+      _progress = r.clamp(0, 1);
+      _label = label;
+    });
+  }
+
+  Future<void> _run() async {
+    final r = req!;
+    final t = ref.read(tProvider);
+    setState(() {
+      _error = null;
+      _progress = 0;
+      _phase = r.server ? 'upload' : 'running';
+    });
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final dir = await newJobDir(id);
+    try {
+      List<OutFile> outs;
+      if (r.server) {
+        outs = [await _runServer(r, dir)];
+      } else if (r.tool.id == 'qr.generate') {
+        outs = [await qr.exportQr(r.extra['qrData'] as String, r.extra['qrStyle'] as qr.QrStyle, r.extra['qrFormat'] as String, dir)];
+      } else {
+        outs = await runLocal(
+          LocalRun(toolId: r.tool.id, files: r.files, options: r.options, dir: dir, extra: r.extra, labels: {'page': t('common.page', {'n': '{n}'})}),
+          _onProgress,
+          () => _cancel,
+        );
+      }
+      if (_cancel) return;
+      var before = 0;
+      for (final f in r.files) {
+        before += await f.file.length();
+      }
+      var after = 0;
+      for (final o in outs) {
+        after += await o.file.length();
+      }
+      final entry = HistoryEntry(
+        id: id, toolId: r.tool.id,
+        inputName: r.files.isEmpty ? '' : (r.files.length == 1 ? r.files.first.name : t('common.files', {'n': r.files.length})),
+        outputs: [for (final o in outs) (path: o.file.path, name: o.name, mime: o.mime)],
+        at: DateTime.now(), local: !r.server, sizeBefore: r.files.isEmpty ? null : before, sizeAfter: after,
+      );
+      ref.read(historyProvider.notifier).add(entry);
+      if (mounted) setState(() => _entry = entry);
+      _loadBanner();
+    } on Object catch (e) {
+      if (_cancel) return;
+      try {
+        dir.deleteSync(recursive: true);
+      } on Object {
+        // Rien.
+      }
+      if (e is ToolError && e.code == 'cancelled') return;
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<OutFile> _runServer(JobRequest r, Directory dir) async {
+    final api = ref.read(apiProvider);
+    final session = ref.read(sessionProvider.notifier);
+    if (ref.read(sessionProvider).me == null && api.token == null) {
+      if (!mounted || !await showLoginSheet(context, ref)) throw ToolError('cancelled');
+    }
+    await session.ensure();
+    final f = r.files.first;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final res = await api.runServerJob(
+          tool: r.tool.id,
+          input: f.file,
+          mime: f.mime ?? 'application/octet-stream',
+          options: r.options,
+          outDir: dir,
+          cancelled: () => _cancel,
+          onUpdate: (phase, p, q) {
+            if (!mounted) return;
+            setState(() {
+              _phase = phase;
+              _progress = p;
+              _queue = q;
+            });
+          },
+        );
+        _jobId = res.job.id;
+        _expiresAt = res.job.download?['expiresAt'] as int?;
+        unawaited(session.refresh());
+        final name = fileName(res.file.path);
+        return OutFile(res.file, name, mimeOf(name));
+      } on ApiError catch (e) {
+        if (attempt == 0 && (e.code == 'server_daily_limit' || e.code == 'reward_required') && mounted) {
+          final choice = await showRewardSheet(context, ref, ai: e.code == 'reward_required');
+          if (choice == RewardChoice.watched) continue;
+          if (choice == RewardChoice.premium && mounted) {
+            context.push('/premium');
+          }
+          throw ToolError('cancelled');
+        }
+        if (e.code == 'premium_required' && mounted) context.push('/premium');
+        rethrow;
+      }
+    }
+    throw ToolError('generic');
+  }
+
+  void _loadBanner() {
+    final me = ref.read(sessionProvider).me;
+    if (me != null && !me.ads) return;
+    if (!Ads.instance.ready.value) return;
+    _banner = Ads.instance.banner(AdSize.banner, () {
+      if (mounted) setState(() => _bannerReady = true);
+    });
+  }
+
+  // ---------- Actions ----------
+
+  Future<void> _save(HistoryEntry e) async {
+    final t = ref.read(tProvider);
+    String path;
+    String name;
+    if (e.outputs.length == 1) {
+      path = e.outputs.first.path;
+      name = e.outputs.first.name.split('/').last;
+    } else {
+      final dir = File(e.outputs.first.path).parent.path;
+      final z = await archive.zipOutputs([for (final o in e.outputs) OutFile(File(o.path), o.name, o.mime)], '$dir/fileo_${e.id}.zip');
+      path = z.path;
+      name = 'fileo_${e.toolId.replaceAll('.', '-')}.zip';
+    }
+    final saved = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(sourceFilePath: path, fileName: name));
+    if (saved != null && mounted) toast(context, t('result.saved', {'path': name}));
+  }
+
+  Future<void> _share(HistoryEntry e) async {
+    await SharePlus.instance.share(ShareParams(files: [for (final o in e.outputs) XFile(o.path, mimeType: o.mime, name: o.name.split('/').last)]));
+  }
+
+  Future<void> _open(({String path, String name, String mime}) o) async {
+    final r = await OpenFilex.open(o.path, type: o.mime);
+    if (r.type != ResultType.done && mounted) toast(context, ref.read(tProvider)('errors.unsupported'));
+  }
+
+  Future<void> _deleteServer() async {
+    final id = _jobId;
+    if (id == null) return;
+    try {
+      await ref.read(apiProvider).deleteJob(id);
+      setState(() => _deleted = true);
+    } on Object catch (e) {
+      if (mounted) toast(context, errorText(ref.read(tProvider), e));
+    }
+  }
+
+  // ---------- Écrans ----------
+
+  @override
+  Widget build(BuildContext context) {
+    final e = _entry;
+    if (e != null) return _result(context, e);
+    return _processing(context);
+  }
+
+  Widget _processing(BuildContext context) {
+    final t = ref.watch(tProvider);
+    final p = context.pal;
+    final tt = Theme.of(context).textTheme;
+    final r = req!;
+    final err = _error;
+    final server = r.server;
+    final pct = (_progress * 100).round();
+    final phaseText = !server
+        ? t('processing.running')
+        : switch (_phase) {
+            'upload' => t('processing.uploading'),
+            'queued' => _queue != null ? t('processing.queue', {'n': _queue}) : t('processing.waiting'),
+            _ => t('processing.running'),
+          };
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (_, _) => _cancel = true,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: t('common.close'), onPressed: () => context.pop()),
+          title: Text(t('tools.${r.tool.id}.name')),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: err != null
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Icon(Icons.error_outline_rounded, size: 56, color: p.dangerInk),
+                  const SizedBox(height: 16),
+                  Text(errorText(t, err), style: tt.titleMedium, textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(onPressed: _run, icon: const Icon(Icons.refresh_rounded), label: Text(t('common.retry'))),
+                  const SizedBox(height: 8),
+                  OutlinedButton(onPressed: () => context.pop(), child: Text(t('common.back'))),
+                ])
+              : Column(children: [
+                  const Spacer(),
+                  SizedBox(
+                    width: 180, height: 180,
+                    child: Stack(alignment: Alignment.center, children: [
+                      SizedBox.expand(
+                        child: CircularProgressIndicator(
+                          value: _progress > 0 ? _progress : null,
+                          strokeWidth: 10,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: p.surfaceHigh,
+                        ),
+                      ),
+                      Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(toolIcon(r.tool.icon), color: p.primary, size: 32),
+                        if (_progress > 0) Text('$pct %', style: tt.headlineSmall),
+                      ]),
+                    ]),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(phaseText, style: tt.titleLarge, textAlign: TextAlign.center),
+                  if (_label != null) Text(_label!, style: tt.bodySmall),
+                  const SizedBox(height: 16),
+                  PrivacyBanner(server: server, text: server ? t('processing.server') : '${t('processing.local')} · ${t('processing.offline')}'),
+                  const Spacer(),
+                  Text(t('processing.noAds'), style: tt.bodySmall),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: () {
+                      _cancel = true;
+                      context.pop();
+                    },
+                    child: Text(t('processing.cancel')),
+                  ),
+                ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _result(BuildContext context, HistoryEntry e) {
+    final t = ref.watch(tProvider);
+    final lang = ref.watch(settingsProvider).lang;
+    final catalog = ref.watch(catalogProvider);
+    final me = ref.watch(sessionProvider).me;
+    final p = context.pal;
+    final tt = Theme.of(context).textTheme;
+    final available = e.available;
+    final single = e.outputs.length == 1;
+    final outMime = e.outputs.isEmpty ? null : e.outputs.first.mime;
+    final chain = single && available
+        ? catalog.forMime(outMime).where((x) => x.id != e.toolId && x.maxFiles > 0).take(4).toList()
+        : <Tool>[];
+    final before = e.sizeBefore, after = e.sizeAfter;
+    final gain = before != null && after != null && before > 0 && after < before ? ((after - before) * 100 / before).round() : null;
+    final showAds = (me == null || me.ads) && !(me?.isPremium ?? false);
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: t('common.close'), onPressed: () => context.canPop() ? context.pop() : context.go('/')),
+        title: Text(single ? t('result.ready') : t('result.readyMany', {'n': e.outputs.length})),
+        actions: [Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: RunBadge(server: !e.local, label: e.local ? t('result.local') : t('result.serverBadge')))],
+      ),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: p.localBg, borderRadius: BorderRadius.circular(22)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.check_circle_rounded, color: p.localInk, size: 28),
+              const SizedBox(width: 10),
+              Expanded(child: Text(t('result.success'), style: tt.titleLarge?.copyWith(color: p.localInk))),
+              if (gain != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(10)),
+                  child: Text('$gain %', style: tt.labelLarge?.copyWith(color: p.localInk)),
+                ),
+            ]),
+            const SizedBox(height: 10),
+            Text(single ? e.outputs.first.name : t('common.files', {'n': e.outputs.length}), style: tt.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (after != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  if (gain != null) ...[
+                    Text(formatBytes(before!, lang), style: tt.bodyMedium?.copyWith(decoration: TextDecoration.lineThrough, color: p.muted)),
+                    const SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded, size: 16, color: p.muted),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(formatBytes(after, lang), style: tt.titleSmall?.copyWith(color: p.localInk)),
+                ]),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        if (!available)
+          Text(t('history.missing'), style: tt.bodyLarge)
+        else ...[
+          Row(children: [
+            Expanded(child: _action(context, Icons.download_rounded, single ? t('result.save') : t('common.downloadAll'), () => _save(e), primary: true)),
+            const SizedBox(width: 10),
+            Expanded(child: _action(context, Icons.share_rounded, t('result.share'), () => _share(e))),
+            if (single) ...[
+              const SizedBox(width: 10),
+              Expanded(child: _action(context, Icons.open_in_new_rounded, t('result.open'), () => _open(e.outputs.first))),
+            ],
+          ]),
+          if (!single) ...[
+            const SizedBox(height: 14),
+            for (final o in e.outputs.take(100))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Tile(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  onTap: () => _open(o),
+                  child: Row(children: [
+                    Icon(mimeIcon(o.mime), color: p.accent),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                    Text(formatBytes(File(o.path).lengthSync(), lang), style: tt.bodySmall),
+                  ]),
+                ),
+              ),
+          ],
+        ],
+        if (!e.local && _jobId != null) ...[
+          const SizedBox(height: 12),
+          if (_deleted)
+            Text(t('result.deleted'), style: tt.bodySmall)
+          else
+            TextButton.icon(onPressed: _deleteServer, icon: const Icon(Icons.delete_outline_rounded), label: Text(t('result.deleteNow'))),
+          if (_expiresAt != null && !_deleted)
+            Text(t('result.expires', {'time': TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(_expiresAt!)).format(context)}), style: tt.bodySmall),
+        ],
+        if (chain.isNotEmpty) ...[
+          SectionTitle(t('result.chain')),
+          for (final c in chain)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ToolRow(
+                tool: c,
+                t: t,
+                onTap: () async {
+                  final o = e.outputs.first;
+                  final f = await inFileFrom(o.path, o.name);
+                  if (context.mounted) context.pushReplacement('/tool/${c.id}', extra: [f]);
+                },
+              ),
+            ),
+        ],
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => context.go('/'),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(t('result.again')),
+        ),
+        if (showAds) ...[
+          const SizedBox(height: 18),
+          if (_bannerReady && _banner != null)
+            Center(child: SizedBox(width: _banner!.size.width.toDouble(), height: _banner!.size.height.toDouble(), child: AdWidget(ad: _banner!)))
+          else
+            Tile(
+              color: p.surfaceLow,
+              onTap: () => context.push('/premium'),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t('result.adLabel'), style: tt.labelSmall?.copyWith(color: p.muted)),
+                    const SizedBox(height: 2),
+                    Text(t('result.adPremium'), style: tt.titleSmall),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: p.accentContainer, borderRadius: BorderRadius.circular(12)),
+                  child: Text(t('result.adSee'), style: TextStyle(color: p.onAccentContainer, fontWeight: FontWeight.w700)),
+                ),
+              ]),
+            ),
+        ],
+      ]),
+    );
+  }
+
+  Widget _action(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool primary = false}) {
+    final p = context.pal;
+    return Tile(
+      color: primary ? p.primary : null,
+      border: !primary,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      onTap: onTap,
+      child: Column(children: [
+        Icon(icon, color: primary ? p.onPrimary : p.primary),
+        const SizedBox(height: 6),
+        Text(label, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontWeight: FontWeight.w600, color: primary ? p.onPrimary : p.ink)),
+      ]),
+    );
+  }
+}

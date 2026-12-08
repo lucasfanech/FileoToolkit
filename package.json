@@ -14,7 +14,8 @@
     "dev:api": "npm run dev -w @fileo/api",
     "dev:web": "npm run dev -w @fileo/web",
     "build:web": "npm run build -w @fileo/web",
-    "i18n:check": "npm run check -w @fileo/i18n"
+    "i18n:check": "npm run check -w @fileo/i18n",
+    "sync:app": "node scripts/sync-app-assets.mjs"
   },
   "engines": {
     "node": ">=22"

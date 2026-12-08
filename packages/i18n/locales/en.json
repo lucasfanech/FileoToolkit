@@ -583,5 +583,9 @@
   "tools.file.info.name": "File info",
   "tools.file.info.desc": "Real type, size, dimensions, duration.",
   "errors.noPassword": "Enter a password.",
-  "errors.noSignature": "Draw, type or import your signature first."
+  "errors.noSignature": "Draw, type or import your signature first.",
+  "errors.rarAndroid": "RAR and 7z archives cannot be extracted in the Android app yet. Use the website.",
+  "errors.cancelled": "Cancelled.",
+  "errors.needPassword": "This archive is protected. Enter its password.",
+  "info.noMetadata": "No EXIF metadata in this image."
 }
