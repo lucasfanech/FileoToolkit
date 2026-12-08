@@ -4,7 +4,7 @@ export const CONFIG = {
   apiUrl: (env.PUBLIC_API_URL as string | undefined) ?? "https://fileo-api.alpinecode.tech",
   siteUrl: (env.PUBLIC_SITE_URL as string | undefined) ?? "https://fileo.alpinecode.tech",
   /** Clé de site Turnstile (invité sur le web). Clé de test Cloudflare par défaut : toujours valide. */
-  turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? "1x00000000000000000000AA",
+  turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? "0x4AAAAAAGmldlSoxhnOT_Q1",
   /** Client OAuth Google « Application Web ». Vide : bouton Google masqué. */
   googleClientId: (env.PUBLIC_GOOGLE_CLIENT_ID as string | undefined) ?? "",
   /** Clé publique RevenueCat Web Billing (Stripe). Vide : achat web indisponible. */
