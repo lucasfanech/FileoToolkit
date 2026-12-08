@@ -5,7 +5,7 @@ function need(name: string): string {
 }
 
 export interface Config {
-  /** URL publique de l'API (Worker), ex. https://api.fileo.app */
+  /** URL publique de l'API (Worker), ex. https://fileo-api.alpinecode.tech */
   apiUrl: string;
   runnerToken: string;
   /** Lecture de la file en mode « HTTP pull » : jeton API Cloudflare limité à Queues. */

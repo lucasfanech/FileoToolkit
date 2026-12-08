@@ -2,7 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://fileo.app", "http://localhost:4321"],
+        "origins": ["https://fileo.alpinecode.tech", "http://localhost:4321"],
         "methods": ["PUT", "GET"],
         "headers": ["content-type"]
       },

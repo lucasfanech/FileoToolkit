@@ -13,7 +13,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     privacy: {
       title: "Politique de confidentialité",
       html: `<p>${updated.fr}</p>
-<p>Fileo Toolkit traite le moins de données possible, le moins longtemps possible. Cette politique s'applique au site fileo.app et à l'application Android Fileo Toolkit.</p>
+<p>Fileo Toolkit traite le moins de données possible, le moins longtemps possible. Cette politique s'applique au site fileo.alpinecode.tech et à l'application Android Fileo Toolkit.</p>
 <h2>Outils traités sur votre appareil</h2>
 <p>La plupart des outils (PDF, images, QR codes, archives, audio, vidéo courte) fonctionnent entièrement dans votre navigateur ou sur votre téléphone. Vos fichiers ne sont jamais envoyés : nous n'y avons pas accès.</p>
 <h2>Outils traités sur nos serveurs</h2>
@@ -71,7 +71,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     privacy: {
       title: "Privacy policy",
       html: `<p>${updated.en}</p>
-<p>Fileo Toolkit processes as little data as possible, for as short a time as possible. This policy covers the fileo.app website and the Fileo Toolkit Android app.</p>
+<p>Fileo Toolkit processes as little data as possible, for as short a time as possible. This policy covers the fileo.alpinecode.tech website and the Fileo Toolkit Android app.</p>
 <h2>Tools processed on your device</h2>
 <p>Most tools (PDF, images, QR codes, archives, audio, short videos) run entirely in your browser or on your phone. Your files are never uploaded: we have no access to them.</p>
 <h2>Tools processed on our servers</h2>

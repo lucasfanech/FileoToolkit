@@ -1,6 +1,6 @@
 # API Fileo — référence pour le front
 
-Base : `https://api.fileo.app` (provisoire). Réponses JSON. Erreurs : `{ "error": { "code", "message", "details?" } }`.
+Base : `https://fileo-api.alpinecode.tech`. Réponses JSON. Erreurs : `{ "error": { "code", "message", "details?" } }`.
 Authentification : `Authorization: Bearer <token>` sauf mention contraire.
 
 ## Comptes

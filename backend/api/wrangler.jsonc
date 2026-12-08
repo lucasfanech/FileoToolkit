@@ -6,6 +6,8 @@
   "name": "fileo-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-12-01",
+  // Domaine personnalisé (zone alpinecode.tech sur Cloudflare).
+  "routes": [{ "pattern": "fileo-api.alpinecode.tech", "custom_domain": true }],
   "observability": { "enabled": true, "head_sampling_rate": 1 },
 
   // Purge des fichiers toutes les 15 min (promesse : supprimé sous 1 h),
@@ -13,14 +15,14 @@
   "triggers": { "crons": ["*/15 * * * *", "30 2 * * *"] },
 
   "d1_databases": [
-    { "binding": "DB", "database_name": "fileo", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "fileo", "database_id": "903176bc-30c2-4b4d-a0ea-8836f76fdc9a", "migrations_dir": "migrations" }
   ],
   // Bucket créé dans la juridiction UE (wrangler r2 bucket create fileo-files --jurisdiction eu).
   "r2_buckets": [
     { "binding": "FILES", "bucket_name": "fileo-files", "jurisdiction": "eu" }
   ],
   "kv_namespaces": [
-    { "binding": "CONFIG", "id": "REPLACE_ME" }
+    { "binding": "CONFIG", "id": "c0d9a82a48f54beb86eb1c3bb718c15c" }
   ],
   // Producteur seulement : le VPS lit la file en mode « HTTP pull ».
   "queues": {
@@ -38,9 +40,9 @@
 
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://fileo.app,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://fileo.alpinecode.tech,http://localhost:4321",
     "GOOGLE_CLIENT_IDS": "REPLACE_ME.apps.googleusercontent.com",
-    "R2_ACCOUNT_ID": "REPLACE_ME",
+    "R2_ACCOUNT_ID": "44d387a4b44268b05f2d36b9acf4d7eb",
     "R2_BUCKET": "fileo-files",
     "R2_JURISDICTION": "eu",
     "PREMIUM_ENTITLEMENT": "premium",

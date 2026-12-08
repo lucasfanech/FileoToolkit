@@ -3,7 +3,8 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json tsconfig.json tsconfig.build.json ./
 COPY --from=root tsconfig.base.json /tsconfig.base.json
-RUN sed -i 's#../../tsconfig.base.json#/tsconfig.base.json#' tsconfig.json && npm install --no-audit --no-fund
+# npm 10 plante sur « edgesOut » dans ce contexte : npm 11.
+RUN npm install -g npm@11 && sed -i "s#../../tsconfig.base.json#/tsconfig.base.json#" tsconfig.json && npm install --no-audit --no-fund
 COPY src ./src
 RUN npm run build && npm prune --omit=dev
 

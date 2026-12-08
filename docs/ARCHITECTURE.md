@@ -137,5 +137,5 @@ Valeurs par défaut dans `LIMITS` (`wrangler.jsonc`), modifiables sans toucher a
 
 1. Compte pour les outils serveur : l'API gère déjà l'invité (1 par jour) **et** Google (3 par jour). Garder l'invité, ou exiger Google ?
 2. Pub récompensée sur le web : la proposer sans vérification serveur (avec un plafond bas), ou réserver la suppression de fond au Premium sur le web ?
-3. Domaine définitif (l'API suppose `api.fileo.app` et `fileo.app` en attendant).
+3. Domaine : site `fileo.alpinecode.tech`, API `fileo-api.alpinecode.tech` (un seul niveau sous la zone, couvert par le certificat Cloudflare gratuit).
 4. Localisation européenne du VPS.

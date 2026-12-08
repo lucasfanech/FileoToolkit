@@ -8,7 +8,7 @@ import { LANGS } from "../packages/i18n/src/index.ts";
 const locales = Object.fromEntries(LANGS.map((l) => [l.code, l.bcp47]));
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL ?? "https://fileo.app",
+  site: process.env.PUBLIC_SITE_URL ?? "https://fileo.alpinecode.tech",
   trailingSlash: "always",
   output: "static",
   build: { format: "directory" },
