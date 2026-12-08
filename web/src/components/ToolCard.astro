@@ -1,0 +1,21 @@
+---
+import type { Tool } from "../lib/catalog";
+import { toolUrl } from "../lib/catalog";
+import { tFor, type LangCode } from "../lib/i18n";
+import Icon from "./Icon.astro";
+import RunBadge from "./RunBadge.astro";
+interface Props { tool: Tool; lang: LangCode; tone?: string; compact?: boolean }
+const { tool, lang, tone = "bg-surface", compact = false } = Astro.props;
+const t = tFor(lang);
+---
+<a href={toolUrl(lang, tool)} class={`group flex ${compact ? "items-center gap-3 px-4 py-3" : "flex-col gap-3 p-5"} rounded-3xl border border-outline ${tone} hover:border-primary/60 hover:shadow-sm transition`}>
+  <div class={`flex ${compact ? "" : "w-full"} items-start justify-between gap-2`}>
+    <Icon name={tool.icon ?? "bolt"} class={`size-6 ${tool.family === "pdf" || tool.family === "qr" ? "text-accent" : "text-primary"}`} />
+    {!compact && <RunBadge tool={tool} lang={lang} />}
+  </div>
+  <div class="min-w-0 flex-1">
+    <h3 class="font-display text-title-md text-ink">{t(`tools.${tool.id}.name`)}</h3>
+    <p class="text-label-md text-muted">{t(`tools.${tool.id}.desc`)}</p>
+  </div>
+  {compact && <RunBadge tool={tool} lang={lang} />}
+</a>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog, findTool, isServerTool, runsOnVps, validateOptions } from "../src/index.js";
+import { catalog, findTool, isServerTool, runsOnVps, toolsFor, validateOptions } from "../src/index.js";
 
 describe("catalogue", () => {
   it("a des identifiants uniques", () => {
@@ -32,5 +32,26 @@ describe("catalogue", () => {
     const t = findTool(catalog, "video.compress")!;
     expect(validateOptions(t, { targetMb: 0 }).ok).toBe(false);
     expect(validateOptions(t, { targetMb: 8 })).toEqual({ ok: true, options: { targetMb: 8 } });
+  });
+});
+
+describe("outils locaux", () => {
+  it("donne une icône et un slug unique à chaque outil activé", () => {
+    const enabled = catalog.tools.filter((t) => t.enabled);
+    for (const t of enabled) {
+      expect(t.icon, t.id).toBeTruthy();
+      expect(t.slug, t.id).toMatch(/^[a-z0-9-]+$/);
+    }
+    const slugs = enabled.map((t) => t.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("refuse d'envoyer un outil local au serveur", () => {
+    expect(isServerTool(findTool(catalog, "pdf.merge")!)).toBe(false);
+  });
+
+  it("réserve le scanner à Android", () => {
+    expect(toolsFor(catalog, "web").some((t) => t.id === "scan.document")).toBe(false);
+    expect(toolsFor(catalog, "android").some((t) => t.id === "scan.document")).toBe(true);
   });
 });

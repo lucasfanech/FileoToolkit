@@ -1,0 +1,30 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import PricingApp from "../../islands/PricingApp";
+import { islandStrings, langParams, tFor, type LangCode } from "../../lib/i18n";
+export const getStaticPaths = () => langParams();
+const { lang } = Astro.props as { lang: LangCode };
+const t = tFor(lang);
+---
+<Layout lang={lang} title={`${t("premium.title")} | ${t("app.name")}`} description={t("web.pricingSub")}>
+  <div class="mx-auto max-w-5xl px-4 pt-10 grid gap-8 md:grid-cols-2">
+    <div class="space-y-5">
+      <span class="badge-ai !text-label-md !px-3 !py-1">{t("premium.platforms")}</span>
+      <div class="rounded-3xl bg-primary-container p-6">
+        <h1 class="font-display text-display-sm text-on-primary-container">{t("premium.headline")}</h1>
+        <p class="mt-2 text-body-md text-on-primary-container/80">{t("premium.sub")}</p>
+      </div>
+      <ul class="card p-5 space-y-3">
+        {["f1", "f2", "f3", "f4"].map((f) => <li class="flex gap-3 text-body-md"><Icon name="check_circle" class="text-primary mt-0.5" />{t(`premium.${f}`)}</li>)}
+      </ul>
+      <div class="card p-5">
+        <h2 class="font-display text-title-lg">{t("web.freePlan")} · 0 €</h2>
+        <ul class="mt-3 space-y-2">
+          {["freeF1", "freeF2", "freeF3"].map((f) => <li class="flex gap-3 text-body-md text-muted"><Icon name="check" class="mt-0.5" />{t(`web.${f}`)}</li>)}
+        </ul>
+      </div>
+    </div>
+    <PricingApp client:load lang={lang} strings={islandStrings(lang, ["premium.", "plan.", "nav.", "web."])} />
+  </div>
+</Layout>

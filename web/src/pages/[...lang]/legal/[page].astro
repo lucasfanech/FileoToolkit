@@ -1,0 +1,18 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { LEGAL, LEGAL_SLUGS, type LegalSlug } from "../../../content/legal";
+import { LANGS, DEFAULT_LANG, tFor, type LangCode } from "../../../lib/i18n";
+export const getStaticPaths = () =>
+  LANGS.flatMap((l) => LEGAL_SLUGS.map((page) => ({ params: { lang: l.code === DEFAULT_LANG ? undefined : l.code, page }, props: { lang: l.code, page } })));
+const { lang, page } = Astro.props as { lang: LangCode; page: LegalSlug };
+const t = tFor(lang);
+const source = lang === "fr" ? "fr" : "en";
+const doc = LEGAL[source][page];
+---
+<Layout lang={lang} title={`${doc.title} | ${t("app.name")}`} description={doc.title}>
+  <article class="mx-auto max-w-3xl px-4 pt-10 prose-legal" lang={source}>
+    {lang !== "fr" && lang !== "en" && <p class="rounded-2xl bg-surface-low p-3 text-label-md text-muted mb-6" lang={lang}>{t("web.legalFallback")}</p>}
+    <h1 class="font-display text-display-sm mb-6">{doc.title}</h1>
+    <div class="space-y-4 text-body-md leading-relaxed [&_h2]:font-display [&_h2]:text-title-lg [&_h2]:mt-8 [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:space-y-2" set:html={doc.html} />
+  </article>
+</Layout>

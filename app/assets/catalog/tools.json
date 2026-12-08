@@ -1,0 +1,1798 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS ou Cloudflare Images), local_or_server. platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
+  "tools": [
+    {
+      "id": "pdf.merge",
+      "family": "pdf",
+      "name": {
+        "fr": "Fusionner des PDF",
+        "en": "Merge PDF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 50
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "call_merge",
+      "slug": "merge-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.split",
+      "family": "pdf",
+      "name": {
+        "fr": "Diviser un PDF",
+        "en": "Split PDF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/zip",
+        "ext": "zip"
+      },
+      "options": {
+        "mode": {
+          "type": "enum",
+          "values": [
+            "ranges",
+            "every",
+            "size"
+          ],
+          "default": "ranges"
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 200,
+          "default": "1-3,4-"
+        },
+        "every": {
+          "type": "int",
+          "min": 1,
+          "max": 500,
+          "default": 1
+        },
+        "sizeMb": {
+          "type": "int",
+          "min": 1,
+          "max": 500,
+          "default": 10
+        }
+      },
+      "icon": "call_split",
+      "slug": "split-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.pages",
+      "family": "pdf",
+      "name": {
+        "fr": "Extraire ou supprimer des pages",
+        "en": "Extract or delete pages"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "action": {
+          "type": "enum",
+          "values": [
+            "extract",
+            "delete"
+          ],
+          "default": "extract"
+        },
+        "pages": {
+          "type": "string",
+          "maxLength": 500,
+          "default": ""
+        }
+      },
+      "icon": "auto_stories",
+      "slug": "extract-pdf-pages",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.organize",
+      "family": "pdf",
+      "name": {
+        "fr": "Réorganiser et pivoter",
+        "en": "Organize and rotate pages"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "view_module",
+      "slug": "organize-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.compress",
+      "family": "pdf",
+      "name": {
+        "fr": "Compresser un PDF",
+        "en": "Compress PDF"
+      },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ghostscript",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "low",
+            "recommended",
+            "extreme"
+          ],
+          "default": "recommended"
+        }
+      },
+      "timeoutSec": 180,
+      "icon": "compress",
+      "slug": "compress-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pdf.to-images",
+      "family": "pdf",
+      "name": {
+        "fr": "PDF en images",
+        "en": "PDF to images"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/zip",
+        "ext": "zip"
+      },
+      "options": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "jpg",
+            "png"
+          ],
+          "default": "jpg"
+        },
+        "dpi": {
+          "type": "enum",
+          "values": [
+            "72",
+            "150",
+            "300"
+          ],
+          "default": "150"
+        }
+      },
+      "icon": "photo_library",
+      "slug": "pdf-to-jpg",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.from-images",
+      "family": "pdf",
+      "name": {
+        "fr": "Images en PDF",
+        "en": "Images to PDF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "pageSize": {
+          "type": "enum",
+          "values": [
+            "a4",
+            "letter",
+            "fit"
+          ],
+          "default": "a4"
+        },
+        "orientation": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "portrait",
+            "landscape"
+          ],
+          "default": "auto"
+        },
+        "margin": {
+          "type": "enum",
+          "values": [
+            "none",
+            "small",
+            "large"
+          ],
+          "default": "small"
+        }
+      },
+      "icon": "picture_as_pdf",
+      "slug": "jpg-to-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.protect",
+      "family": "pdf",
+      "name": {
+        "fr": "Protéger un PDF par mot de passe",
+        "en": "Password-protect PDF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "password": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "icon": "lock",
+      "slug": "protect-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.unlock",
+      "family": "pdf",
+      "name": {
+        "fr": "Retirer le mot de passe d'un PDF",
+        "en": "Remove PDF password"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "password": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "icon": "lock_open",
+      "slug": "unlock-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.watermark",
+      "family": "pdf",
+      "name": {
+        "fr": "Ajouter un filigrane",
+        "en": "Add watermark"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "text": {
+          "type": "string",
+          "maxLength": 80,
+          "default": "CONFIDENTIEL"
+        },
+        "opacity": {
+          "type": "int",
+          "min": 5,
+          "max": 100,
+          "default": 25
+        },
+        "position": {
+          "type": "enum",
+          "values": [
+            "diagonal",
+            "center",
+            "top",
+            "bottom"
+          ],
+          "default": "diagonal"
+        },
+        "size": {
+          "type": "int",
+          "min": 8,
+          "max": 200,
+          "default": 48
+        }
+      },
+      "icon": "branding_watermark",
+      "slug": "watermark-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.page-numbers",
+      "family": "pdf",
+      "name": {
+        "fr": "Numéroter les pages",
+        "en": "Add page numbers"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "position": {
+          "type": "enum",
+          "values": [
+            "bottom-center",
+            "bottom-right",
+            "bottom-left",
+            "top-center",
+            "top-right",
+            "top-left"
+          ],
+          "default": "bottom-center"
+        },
+        "style": {
+          "type": "enum",
+          "values": [
+            "n",
+            "n-of-total",
+            "page-n"
+          ],
+          "default": "n"
+        },
+        "start": {
+          "type": "int",
+          "min": 1,
+          "max": 9999,
+          "default": 1
+        }
+      },
+      "icon": "format_list_numbered",
+      "slug": "add-page-numbers",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.sign",
+      "family": "pdf",
+      "name": {
+        "fr": "Signer un PDF",
+        "en": "Sign PDF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "signature",
+      "slug": "sign-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.from-office",
+      "family": "pdf",
+      "name": {
+        "fr": "Word, Excel, PowerPoint vers PDF",
+        "en": "Office to PDF"
+      },
+      "execution": "server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.ms-excel",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/rtf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "timeoutSec": 120,
+      "icon": "description",
+      "slug": "word-to-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "popular": true
+    },
+    {
+      "id": "scan.document",
+      "family": "scan",
+      "name": {
+        "fr": "Scanner un document",
+        "en": "Scan document"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "document_scanner",
+      "slug": "scan-document",
+      "platforms": [
+        "android"
+      ],
+      "popular": true
+    },
+    {
+      "id": "image.convert",
+      "family": "images",
+      "name": {
+        "fr": "Convertir une image",
+        "en": "Convert image"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "jpg",
+            "png",
+            "webp",
+            "avif",
+            "gif",
+            "bmp",
+            "tiff",
+            "ico",
+            "pdf"
+          ],
+          "default": "jpg"
+        },
+        "quality": {
+          "type": "int",
+          "min": 10,
+          "max": 100,
+          "default": 90
+        },
+        "stripExif": {
+          "type": "bool",
+          "default": true
+        }
+      },
+      "icon": "image",
+      "slug": "convert-image",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "popular": true
+    },
+    {
+      "id": "image.compress",
+      "family": "images",
+      "name": {
+        "fr": "Compresser une image",
+        "en": "Compress image"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "mode": {
+          "type": "enum",
+          "values": [
+            "quality",
+            "target"
+          ],
+          "default": "quality"
+        },
+        "quality": {
+          "type": "int",
+          "min": 10,
+          "max": 100,
+          "default": 75
+        },
+        "targetKb": {
+          "type": "int",
+          "min": 10,
+          "max": 20000,
+          "default": 200
+        }
+      },
+      "icon": "compress",
+      "slug": "compress-image",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.resize",
+      "family": "images",
+      "name": {
+        "fr": "Redimensionner une image",
+        "en": "Resize image"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "mode": {
+          "type": "enum",
+          "values": [
+            "pixels",
+            "percent",
+            "preset"
+          ],
+          "default": "pixels"
+        },
+        "width": {
+          "type": "int",
+          "min": 1,
+          "max": 16000,
+          "default": 1080
+        },
+        "height": {
+          "type": "int",
+          "min": 0,
+          "max": 16000,
+          "default": 0
+        },
+        "percent": {
+          "type": "int",
+          "min": 1,
+          "max": 400,
+          "default": 50
+        },
+        "preset": {
+          "type": "enum",
+          "values": [
+            "square",
+            "story",
+            "landscape",
+            "facebook-cover",
+            "youtube",
+            "linkedin"
+          ],
+          "default": "square"
+        }
+      },
+      "icon": "photo_size_select_large",
+      "slug": "resize-image",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.crop-rotate",
+      "family": "images",
+      "name": {
+        "fr": "Recadrer, pivoter, miroir",
+        "en": "Crop, rotate, flip"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "ratio": {
+          "type": "enum",
+          "values": [
+            "free",
+            "1:1",
+            "4:3",
+            "3:2",
+            "16:9",
+            "9:16"
+          ],
+          "default": "free"
+        },
+        "rotate": {
+          "type": "enum",
+          "values": [
+            "0",
+            "90",
+            "180",
+            "270"
+          ],
+          "default": "0"
+        },
+        "flip": {
+          "type": "enum",
+          "values": [
+            "none",
+            "horizontal",
+            "vertical"
+          ],
+          "default": "none"
+        }
+      },
+      "icon": "crop_rotate",
+      "slug": "crop-rotate-image",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.strip-exif",
+      "family": "images",
+      "name": {
+        "fr": "Supprimer les données EXIF et GPS",
+        "en": "Remove EXIF and GPS data"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif",
+          "image/tiff"
+        ],
+        "maxFiles": 100
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {},
+      "icon": "location_off",
+      "slug": "remove-exif",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.metadata",
+      "family": "images",
+      "name": {
+        "fr": "Voir les métadonnées",
+        "en": "View metadata"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/json",
+        "ext": "json"
+      },
+      "options": {},
+      "icon": "info",
+      "slug": "exif-viewer",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.form-photo",
+      "family": "images",
+      "name": {
+        "fr": "Photo et signature pour formulaire",
+        "en": "Photo and signature for forms"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "image/jpeg",
+        "ext": "jpg"
+      },
+      "options": {
+        "preset": {
+          "type": "enum",
+          "values": [
+            "photo-35x45",
+            "photo-200x230",
+            "signature-140x60",
+            "custom"
+          ],
+          "default": "photo-35x45"
+        },
+        "width": {
+          "type": "int",
+          "min": 20,
+          "max": 4000,
+          "default": 413
+        },
+        "height": {
+          "type": "int",
+          "min": 20,
+          "max": 4000,
+          "default": 531
+        },
+        "maxKb": {
+          "type": "int",
+          "min": 5,
+          "max": 5000,
+          "default": 50
+        }
+      },
+      "icon": "badge",
+      "slug": "form-photo-resizer",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.remove-background",
+      "family": "images",
+      "name": {
+        "fr": "Supprimer l'arrière-plan",
+        "en": "Remove background"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "cf-images",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "image/png",
+        "ext": "png"
+      },
+      "options": {},
+      "timeoutSec": 30,
+      "icon": "background_replace",
+      "slug": "remove-background",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.compress",
+      "family": "video",
+      "name": {
+        "fr": "Compresser une vidéo",
+        "en": "Compress video"
+      },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ffmpeg",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "mp4"
+      },
+      "options": {
+        "targetMb": {
+          "type": "int",
+          "min": 1,
+          "max": 2000,
+          "default": 25
+        }
+      },
+      "timeoutSec": 900,
+      "icon": "video_settings",
+      "slug": "compress-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.convert",
+      "family": "video",
+      "name": {
+        "fr": "Convertir une vidéo",
+        "en": "Convert video"
+      },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ffmpeg",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "mp4",
+            "mov",
+            "mkv",
+            "webm",
+            "avi"
+          ],
+          "default": "mp4"
+        }
+      },
+      "timeoutSec": 900,
+      "icon": "movie",
+      "slug": "convert-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.trim",
+      "family": "video",
+      "name": {
+        "fr": "Couper une vidéo",
+        "en": "Trim video"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "auto"
+      },
+      "options": {
+        "start": {
+          "type": "string",
+          "maxLength": 12,
+          "default": "00:00:00"
+        },
+        "end": {
+          "type": "string",
+          "maxLength": 12,
+          "default": ""
+        }
+      },
+      "icon": "content_cut",
+      "slug": "trim-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.extract-audio",
+      "family": "video",
+      "name": {
+        "fr": "Extraire l'audio d'une vidéo",
+        "en": "Extract audio from video"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "audio/mpeg",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "mp3",
+            "aac",
+            "wav"
+          ],
+          "default": "mp3"
+        }
+      },
+      "icon": "music_note",
+      "slug": "video-to-mp3",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.to-gif",
+      "family": "video",
+      "name": {
+        "fr": "Vidéo en GIF",
+        "en": "Video to GIF"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "image/gif",
+        "ext": "gif"
+      },
+      "options": {
+        "start": {
+          "type": "string",
+          "maxLength": 12,
+          "default": "00:00:00"
+        },
+        "duration": {
+          "type": "int",
+          "min": 1,
+          "max": 30,
+          "default": 5
+        },
+        "fps": {
+          "type": "int",
+          "min": 5,
+          "max": 30,
+          "default": 12
+        },
+        "width": {
+          "type": "int",
+          "min": 120,
+          "max": 1080,
+          "default": 480
+        }
+      },
+      "icon": "gif_box",
+      "slug": "video-to-gif",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.mute",
+      "family": "video",
+      "name": {
+        "fr": "Supprimer le son d'une vidéo",
+        "en": "Mute video"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "auto"
+      },
+      "options": {},
+      "icon": "volume_off",
+      "slug": "mute-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.convert",
+      "family": "audio",
+      "name": {
+        "fr": "Convertir un fichier audio",
+        "en": "Convert audio"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "mp3",
+            "aac",
+            "m4a",
+            "wav",
+            "flac",
+            "ogg",
+            "opus"
+          ],
+          "default": "mp3"
+        }
+      },
+      "icon": "graphic_eq",
+      "slug": "convert-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.compress",
+      "family": "audio",
+      "name": {
+        "fr": "Compresser un fichier audio",
+        "en": "Compress audio"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "audio/mpeg",
+        "ext": "mp3"
+      },
+      "options": {
+        "bitrate": {
+          "type": "enum",
+          "values": [
+            "64",
+            "96",
+            "128",
+            "192"
+          ],
+          "default": "128"
+        }
+      },
+      "icon": "compress",
+      "slug": "compress-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.trim",
+      "family": "audio",
+      "name": {
+        "fr": "Couper un fichier audio",
+        "en": "Trim audio"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "start": {
+          "type": "string",
+          "maxLength": 12,
+          "default": "00:00:00"
+        },
+        "end": {
+          "type": "string",
+          "maxLength": 12,
+          "default": ""
+        },
+        "fadeIn": {
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 0
+        },
+        "fadeOut": {
+          "type": "int",
+          "min": 0,
+          "max": 10,
+          "default": 0
+        }
+      },
+      "icon": "content_cut",
+      "slug": "trim-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "archive.zip",
+      "family": "archives",
+      "name": {
+        "fr": "Créer un ZIP",
+        "en": "Create ZIP"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "*/*"
+        ],
+        "maxFiles": 500
+      },
+      "output": {
+        "mime": "application/zip",
+        "ext": "zip"
+      },
+      "options": {
+        "level": {
+          "type": "enum",
+          "values": [
+            "store",
+            "normal",
+            "max"
+          ],
+          "default": "normal"
+        }
+      },
+      "icon": "folder_zip",
+      "slug": "create-zip",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "archive.extract",
+      "family": "archives",
+      "name": {
+        "fr": "Extraire une archive (ZIP, RAR, 7z, TAR)",
+        "en": "Extract archive (ZIP, RAR, 7z, TAR)"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/zip",
+          "application/x-zip-compressed",
+          "application/vnd.rar",
+          "application/x-rar-compressed",
+          "application/x-7z-compressed",
+          "application/x-tar",
+          "application/gzip",
+          "application/x-gzip"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "password": {
+          "type": "string",
+          "maxLength": 128,
+          "default": ""
+        }
+      },
+      "icon": "unarchive",
+      "slug": "extract-archive",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "qr.generate",
+      "family": "qr",
+      "name": {
+        "fr": "Générer un QR code",
+        "en": "QR code generator"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [],
+        "maxFiles": 0
+      },
+      "output": {
+        "mime": "image/png",
+        "ext": "png"
+      },
+      "options": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "url",
+            "text",
+            "wifi",
+            "vcard",
+            "email",
+            "sms",
+            "phone",
+            "geo",
+            "event"
+          ],
+          "default": "url"
+        },
+        "format": {
+          "type": "enum",
+          "values": [
+            "png",
+            "svg",
+            "pdf"
+          ],
+          "default": "png"
+        }
+      },
+      "icon": "qr_code_2",
+      "slug": "qr-code-generator",
+      "platforms": [
+        "web",
+        "android"
+      ],
+      "popular": true
+    },
+    {
+      "id": "qr.scan",
+      "family": "qr",
+      "name": {
+        "fr": "Scanner un QR code",
+        "en": "Scan QR code"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {},
+      "icon": "qr_code_scanner",
+      "slug": "qr-code-scanner",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "file.info",
+      "family": "utilities",
+      "name": {
+        "fr": "Infos sur un fichier",
+        "en": "File info"
+      },
+      "execution": "local",
+      "priority": "MVP",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "*/*"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/json",
+        "ext": "json"
+      },
+      "options": {},
+      "icon": "description",
+      "slug": "file-info",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.from-iwork",
+      "family": "pdf",
+      "name": {
+        "fr": "Pages, Numbers, Keynote vers PDF",
+        "en": "Pages, Numbers, Keynote to PDF"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.apple.pages",
+          "application/vnd.apple.numbers",
+          "application/vnd.apple.keynote",
+          "application/zip"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "timeoutSec": 120
+    },
+    {
+      "id": "document.convert",
+      "family": "documents",
+      "name": {
+        "fr": "Convertir un document (DOCX, ODT)",
+        "en": "Convert document (DOCX, ODT)"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/vnd.oasis.opendocument.text"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "docx",
+            "odt"
+          ],
+          "default": "odt"
+        }
+      },
+      "timeoutSec": 120
+    },
+    {
+      "id": "document.ebook-convert",
+      "family": "documents",
+      "name": {
+        "fr": "Convertir un livre numérique",
+        "en": "Convert ebook"
+      },
+      "execution": "server",
+      "priority": "V3",
+      "enabled": false,
+      "engine": "calibre",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/epub+zip",
+          "application/pdf",
+          "application/x-mobipocket-ebook",
+          "application/vnd.amazon.ebook"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "epub",
+            "pdf",
+            "mobi",
+            "azw3"
+          ],
+          "default": "epub"
+        }
+      },
+      "timeoutSec": 300
+    },
+    {
+      "id": "image.raw-convert",
+      "family": "images",
+      "name": {
+        "fr": "Convertir une photo RAW",
+        "en": "Convert RAW photo"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "imagemagick",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "image/x-canon-cr2",
+          "image/x-canon-cr3",
+          "image/x-nikon-nef",
+          "image/x-sony-arw",
+          "image/x-adobe-dng",
+          "image/x-fuji-raf",
+          "image/x-panasonic-rw2",
+          "application/octet-stream"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "image/jpeg",
+        "ext": "jpg"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "jpg",
+            "png",
+            "tiff"
+          ],
+          "default": "jpg"
+        },
+        "quality": {
+          "type": "int",
+          "min": 50,
+          "max": 100,
+          "default": 90
+        }
+      },
+      "timeoutSec": 120
+    }
+  ]
+}

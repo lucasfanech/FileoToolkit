@@ -1,0 +1,13 @@
+---
+import type { Tool } from "../lib/catalog";
+import { tFor, type LangCode } from "../lib/i18n";
+interface Props { tool: Tool; lang: LangCode; long?: boolean }
+const { tool, lang, long = false } = Astro.props;
+const t = tFor(lang);
+const androidOnly = tool.platforms && !tool.platforms.includes("web");
+---
+{androidOnly ? <span class="badge-ai">{t("badge.androidOnly")}</span>
+  : tool.access === "ai" ? <span class="badge-ai">{t("badge.ai")}</span>
+  : tool.execution === "server" ? <span class="badge-server">{long ? t("badge.server") : t("badge.serverShort")}</span>
+  : tool.execution === "local_or_server" ? <span class="badge-server">{t("badge.localOrServer")}</span>
+  : <span class="badge-local">{long ? t("badge.local") : t("badge.localShort")}</span>}

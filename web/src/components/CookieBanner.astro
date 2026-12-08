@@ -1,0 +1,27 @@
+---
+import { localePath, tFor, type LangCode } from "../lib/i18n";
+interface Props { lang: LangCode }
+const { lang } = Astro.props;
+const t = tFor(lang);
+---
+<div data-cookie-banner hidden class="fixed inset-x-0 bottom-0 z-40 bg-[#161B26] text-white">
+  <div class="mx-auto max-w-6xl px-4 py-3 flex flex-col md:flex-row gap-3 md:items-center">
+    <p class="flex-1 text-label-md">{t("cookies.text")} <a class="underline" href={localePath(lang, "/legal/cookies/")}>{t("footer.cookies")}</a></p>
+    <div class="flex flex-wrap gap-2" data-cookie-actions>
+      <button type="button" class="rounded-full bg-white/10 hover:bg-white/20 px-4 py-2 text-label-md font-semibold" data-consent="essential">{t("cookies.reject")}</button>
+      <button type="button" class="rounded-full bg-[#2558D9] hover:bg-[#1D49B8] px-4 py-2 text-label-md font-semibold" data-consent="all">{t("cookies.accept")}</button>
+    </div>
+  </div>
+</div>
+<script>
+  const banner = document.querySelector<HTMLElement>("[data-cookie-banner]");
+  try {
+    if (banner && !localStorage.getItem("fileo.consent")) banner.hidden = false;
+  } catch {}
+  banner?.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((b) =>
+    b.addEventListener("click", () => {
+      try { localStorage.setItem("fileo.consent", b.dataset.consent!); } catch {}
+      banner.hidden = true;
+    }),
+  );
+</script>

@@ -1,0 +1,15 @@
+---
+import { localePath, tFor, type LangCode } from "../lib/i18n";
+interface Props { lang: LangCode }
+const { lang } = Astro.props;
+const t = tFor(lang);
+const links = [["privacy", "footer.privacy"], ["terms", "footer.terms"], ["legal-notice", "footer.legal"], ["cookies", "footer.cookies"], ["about", "footer.about"], ["contact", "footer.contact"]];
+---
+<footer class="border-t border-outline bg-surface mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-6 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-label-md text-muted">
+    <p>© {new Date().getFullYear()} {t("app.name")} · {t("footer.hosting")}</p>
+    <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label={t("footer.legal")}>
+      {links.map(([slug, key]) => <a class="hover:text-ink" href={localePath(lang, `/legal/${slug}/`)}>{t(key)}</a>)}
+    </nav>
+  </div>
+</footer>

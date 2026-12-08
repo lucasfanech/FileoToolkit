@@ -1,0 +1,11 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { tFor } from "../lib/i18n";
+const t = tFor("en");
+---
+<Layout lang="en" title={`404 | ${t("app.name")}`} description={t("seo.homeDesc")} noindex>
+  <div class="mx-auto max-w-xl px-4 py-24 text-center">
+    <p class="font-display text-[4rem] font-bold text-primary">404</p>
+    <a class="btn-primary mt-6" href="/">{t("nav.home")}</a>
+  </div>
+</Layout>

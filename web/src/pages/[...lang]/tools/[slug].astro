@@ -1,0 +1,14 @@
+---
+import ToolPage from "../../../components/ToolPage.astro";
+import { ALL_VISIBLE } from "../../../lib/catalog";
+import { LANGS, DEFAULT_LANG, tFor, type LangCode } from "../../../lib/i18n";
+import type { Tool } from "../../../lib/catalog";
+export const getStaticPaths = () =>
+  LANGS.flatMap((l) => ALL_VISIBLE.map((tool) => ({ params: { lang: l.code === DEFAULT_LANG ? undefined : l.code, slug: tool.slug }, props: { lang: l.code, tool } })));
+const { lang, tool } = Astro.props as { lang: LangCode; tool: Tool };
+const t = tFor(lang);
+const name = t(`tools.${tool.id}.name`);
+const desc = t(`tools.${tool.id}.desc`);
+const description = t(tool.execution === "server" ? "seo.toolDescServer" : "seo.toolDesc", { tool: name, desc });
+---
+<ToolPage tool={tool} lang={lang} title={`${t("seo.toolTitle", { tool: name })} | ${t("app.name")}`} h1={name} lead={desc} description={description} />
