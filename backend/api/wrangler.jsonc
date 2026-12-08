@@ -41,7 +41,7 @@
   "vars": {
     "ENVIRONMENT": "production",
     "ALLOWED_ORIGINS": "https://fileo.alpinecode.tech,http://localhost:4321",
-    "GOOGLE_CLIENT_IDS": "REPLACE_ME.apps.googleusercontent.com",
+    "GOOGLE_CLIENT_IDS": "865824813329-87qvanib5655n0kd94s72pp9sh1l4j5d.apps.googleusercontent.com,865824813329-unv7l73cmqjakn6man8e4u8i2k3319fm.apps.googleusercontent.com",
     "R2_ACCOUNT_ID": "44d387a4b44268b05f2d36b9acf4d7eb",
     "R2_BUCKET": "fileo-files",
     "R2_JURISDICTION": "eu",
