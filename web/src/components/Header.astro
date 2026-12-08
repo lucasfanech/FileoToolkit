@@ -1,0 +1,51 @@
+---
+import { LANGS, localePath, stripLang, tFor, type LangCode } from "../lib/i18n";
+import { WEB_TOOLS } from "../lib/catalog";
+import Icon from "./Icon.astro";
+interface Props { lang: LangCode }
+const { lang } = Astro.props;
+const t = tFor(lang);
+const { rest } = stripLang(Astro.url.pathname);
+const here = (p: string) => rest.startsWith(p);
+---
+<header class="sticky top-0 z-30 border-b border-outline bg-surface/90 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+    <a href={localePath(lang, "/")} class="flex items-center gap-2.5 shrink-0" aria-label={t("app.name")}>
+      <img src="/logo.svg" alt="" width="36" height="36" class="size-9 rounded-xl" />
+      <span class="font-display text-title-lg font-bold text-ink">{t("app.name")}</span>
+    </a>
+    <nav class="ms-6 hidden md:flex items-center gap-6 text-body-md" aria-label={t("nav.tools")}>
+      <a href={localePath(lang, "/tools/")} class={here("/tools") ? "font-semibold text-ink" : "text-muted hover:text-ink"}>{t("nav.tools")} ({WEB_TOOLS.length})</a>
+      <a href={localePath(lang, "/pricing/")} class={here("/pricing") ? "font-semibold text-ink" : "text-muted hover:text-ink"}>{t("nav.pricing")}</a>
+      <a href={localePath(lang, "/android/")} class={here("/android") ? "font-semibold text-ink" : "text-muted hover:text-ink"}>{t("nav.android")}</a>
+    </nav>
+    <div class="ms-auto flex items-center gap-2">
+      <details class="relative" data-lang-menu>
+        <summary class="list-none cursor-pointer flex items-center gap-1.5 rounded-full border border-outline bg-surface-low px-3 py-1.5 text-label-md font-semibold">
+          <Icon name="translate" class="size-4" />{lang.toUpperCase()} · 15
+        </summary>
+        <div class="absolute end-0 mt-2 w-72 card p-3 shadow-xl grid grid-cols-2 gap-1.5 z-40">
+          <p class="col-span-2 text-label-md text-muted px-1 pb-1">{t("modal.language", { n: LANGS.length })}</p>
+          {LANGS.map((l) => (
+            <a href={localePath(l.code, rest)} hreflang={l.bcp47} lang={l.bcp47} data-lang={l.code}
+              class={`rounded-xl px-3 py-2 text-body-md ${l.code === lang ? "bg-primary-container text-on-primary-container font-semibold border border-primary" : "bg-surface-low hover:bg-surface-high"}`}>{l.native}</a>
+          ))}
+        </div>
+      </details>
+      <a href={localePath(lang, "/account/")} class="btn-primary !px-4 !py-2 text-label-md" data-account-link>
+        <Icon name="account_circle" class="size-4" /><span data-account-label data-signed={t("nav.account")}>{t("nav.login")}</span>
+      </a>
+      <a href={localePath(lang, "/tools/")} class="md:hidden rounded-full p-2 hover:bg-surface-low" aria-label={t("nav.tools")}><Icon name="grid_view" /></a>
+    </div>
+  </div>
+</header>
+<script>
+  // Mémorise la langue choisie ; affiche « Compte » quand une session existe.
+  document.querySelectorAll<HTMLAnchorElement>("[data-lang]").forEach((a) =>
+    a.addEventListener("click", () => { try { localStorage.setItem("fileo.lang", a.dataset.lang!); } catch {} }),
+  );
+  try {
+    const el = document.querySelector<HTMLElement>("[data-account-label]");
+    if (el && localStorage.getItem("fileo.token")) el.textContent = el.dataset.signed!;
+  } catch {}
+</script>

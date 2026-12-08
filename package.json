@@ -5,12 +5,16 @@
   "workspaces": [
     "packages/*",
     "backend/api",
-    "backend/runner"
+    "backend/runner",
+    "web"
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "dev:api": "npm run dev -w @fileo/api"
+    "dev:api": "npm run dev -w @fileo/api",
+    "dev:web": "npm run dev -w @fileo/web",
+    "build:web": "npm run build -w @fileo/web",
+    "i18n:check": "npm run check -w @fileo/i18n"
   },
   "engines": {
     "node": ">=22"

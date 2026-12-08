@@ -1,0 +1,90 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ToolCard from "../../components/ToolCard.astro";
+import Icon from "../../components/Icon.astro";
+import HomeDrop, { Recent } from "../../islands/HomeDrop";
+import { ALL_VISIBLE, FAMILIES, WEB_TOOLS, familyTools, toolUrl } from "../../lib/catalog";
+import { islandStrings, langParams, localePath, tFor, type LangCode } from "../../lib/i18n";
+import { CONFIG } from "../../lib/config";
+
+export const getStaticPaths = () => langParams();
+const { lang } = Astro.props as { lang: LangCode };
+const t = tFor(lang);
+const strings = islandStrings(lang);
+const popular = ALL_VISIBLE.filter((x) => x.popular && x.platforms?.includes("web"));
+const tones = ["bg-accent-container", "bg-primary-container", "bg-surface-high", "bg-surface-high"];
+const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", scan: "document_scanner", images: "image", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info" };
+const jsonLd = [{
+  "@context": "https://schema.org", "@type": "WebApplication", name: t("app.name"), url: `${CONFIG.siteUrl}${localePath(lang, "/")}`,
+  applicationCategory: "UtilitiesApplication", operatingSystem: "Web, Android", inLanguage: lang,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, description: t("seo.homeDesc"),
+}];
+---
+<Layout lang={lang} title={t("seo.homeTitle")} description={t("seo.homeDesc")} jsonLd={jsonLd}>
+  <section class="mx-auto max-w-6xl px-4 pt-10 md:pt-16 grid gap-8 md:grid-cols-2 md:items-center">
+    <div>
+      <span class="badge-local !text-label-md !px-3 !py-1">{t("web.badge")}</span>
+      <h1 class="mt-4 font-display text-[2rem] leading-tight md:text-[2.5rem] font-bold">{t("web.heroTitle")}</h1>
+      <p class="mt-4 text-body-md md:text-base text-muted max-w-prose">{t("web.heroSub")}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={localePath(lang, "/tools/")} class="btn-primary">{t("web.browse")}</a>
+        <a href={localePath(lang, "/android/")} class="btn-outline"><Icon name="android" />{t("nav.android")}</a>
+      </div>
+    </div>
+    <HomeDrop client:load lang={lang} strings={strings} />
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 mt-14">
+    <div class="flex items-end justify-between mb-4">
+      <h2 class="font-display text-headline-md">{t("home.popular")}</h2>
+      <a href={localePath(lang, "/tools/")} class="text-label-md font-semibold text-primary">{t("web.seeAllN", { n: WEB_TOOLS.length })} <span class="flip-rtl inline-block">→</span></a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {popular.slice(0, 4).map((tool, i) => <ToolCard tool={tool} lang={lang} tone={tones[i]} />)}
+    </div>
+    <Recent client:idle lang={lang} strings={strings} />
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 mt-14">
+    <div class="flex items-end justify-between mb-4">
+      <h2 class="font-display text-headline-md">{t("home.categories")}</h2>
+      <span class="text-label-md text-muted">{t("home.familiesCount", { n: FAMILIES.length })}</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {FAMILIES.map((f) => (
+        <a href={`${localePath(lang, "/tools/")}#${f}`} class="card flex flex-col items-center gap-2 py-5 hover:border-primary/60">
+          <Icon name={FAMILY_ICON[f]} class={`size-7 ${f === "pdf" || f === "video" || f === "qr" ? "text-accent" : "text-primary"}`} />
+          <span class="font-display text-title-md">{t(`family.${f}`)}</span>
+          <span class="text-label-sm text-muted">{t("catalog.toolsCount", { n: familyTools(f).length })}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 mt-14 grid gap-4 md:grid-cols-2">
+    <div class="card p-6">
+      <Icon name="verified_user" class="size-8 text-local-ink" />
+      <h2 class="mt-3 font-display text-title-lg">{t("web.privacyTitle")}</h2>
+      <p class="mt-2 text-body-md text-muted">{t("web.privacyText")}</p>
+    </div>
+    <div class="card p-6 bg-primary-container border-primary-container">
+      <Icon name="android" class="size-8 text-primary" />
+      <h2 class="mt-3 font-display text-title-lg text-on-primary-container">{t("web.appTitle")}</h2>
+      <p class="mt-2 text-body-md text-on-primary-container/80">{t("web.appText")}</p>
+      <a href={localePath(lang, "/android/")} class="btn-primary mt-4 !py-2">{t("tool.getApp")}</a>
+    </div>
+  </section>
+  {lang === "en" && (
+    <script is:inline>
+      // Première visite à la racine : on propose la langue du navigateur.
+      try {
+        var saved = localStorage.getItem("fileo.lang");
+        var langs = ["zh","hi","es","fr","ar","bn","pt","ru","ur","id","de","ja","tr","vi"];
+        if (!saved) {
+          var pref = (navigator.languages || [navigator.language]).map(function (l) { return l.toLowerCase().split("-")[0]; });
+          for (var i = 0; i < pref.length; i++) { if (pref[i] === "en") break; if (langs.indexOf(pref[i]) >= 0) { location.replace("/" + pref[i] + "/"); break; } }
+        } else if (saved !== "en" && langs.indexOf(saved) >= 0) location.replace("/" + saved + "/");
+      } catch (e) {}
+    </script>
+  )}
+</Layout>

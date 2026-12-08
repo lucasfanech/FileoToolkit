@@ -1,0 +1,59 @@
+---
+import "../styles/global.css";
+import { LANGS, DEFAULT_LANG, langInfo, localePath, stripLang, tFor, type LangCode } from "../lib/i18n";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+
+interface Props { lang: LangCode; title: string; description: string; jsonLd?: object[]; noindex?: boolean }
+const { lang, title, description, jsonLd = [], noindex = false } = Astro.props;
+const info = langInfo(lang);
+const t = tFor(lang);
+const { rest } = stripLang(Astro.url.pathname);
+const site = Astro.site!.toString().replace(/\/$/, "");
+const canonical = `${site}${localePath(lang, rest)}`;
+---
+<!doctype html>
+<html lang={info.bcp47} dir={info.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l.bcp47} href={`${site}${localePath(l.code, rest)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${site}${localePath(DEFAULT_LANG, rest)}`} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#2558D9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}/og.png`} />
+    <meta property="og:locale" content={info.bcp47.replace("-", "_")} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+    <script is:inline>
+      try {
+        var th = localStorage.getItem("fileo.theme");
+        if (th === "dark" || (!th || th === "system") && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 btn-primary">{t("common.continue")}</a>
+    <Header lang={lang} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <CookieBanner lang={lang} />
+    <script is:inline>
+      if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(function () {});
+    </script>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design retenu : « Material You expressif », cobalt et corail (maquettes Stitch). */
+@theme {
+  --color-bg: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-low: #F2F3F7;
+  --color-surface-high: #E8EBF4;
+  --color-primary: #2558D9;
+  --color-primary-hover: #1D49B8;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #DCE4FF;
+  --color-on-primary-container: #0B2466;
+  --color-accent: #E85D3F;
+  --color-accent-container: #FFE4DD;
+  --color-on-accent-container: #6E1E0D;
+  --color-ink: #161B26;
+  --color-muted: #555E70;
+  --color-outline: #DCE0EA;
+  --color-local-bg: #E2F5EA;
+  --color-local-ink: #0F5C36;
+  --color-server-bg: #FFF1E0;
+  --color-server-ink: #8A4500;
+  --color-danger-bg: #FFE4DD;
+  --color-danger-ink: #8C1D06;
+
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
+
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 2.125rem;
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.375rem;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+}
+
+.dark {
+  --color-bg: #111318;
+  --color-surface: #1B1F27;
+  --color-surface-low: #20242D;
+  --color-surface-high: #2A303C;
+  --color-primary: #8FB0FF;
+  --color-primary-hover: #A9C2FF;
+  --color-on-primary: #0B2466;
+  --color-primary-container: #1F3570;
+  --color-on-primary-container: #DCE4FF;
+  --color-accent: #FF8E73;
+  --color-accent-container: #4A1E12;
+  --color-on-accent-container: #FFD9CF;
+  --color-ink: #F1F3F7;
+  --color-muted: #A3ABBC;
+  --color-outline: #2E3442;
+  --color-local-bg: #143024;
+  --color-local-ink: #6CE0A7;
+  --color-server-bg: #3A2710;
+  --color-server-ink: #FFC07A;
+  --color-danger-bg: #4A1E12;
+  --color-danger-ink: #FFB4A3;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 600; }
+h1 { font-weight: 700; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
+.icon { display: inline-block; width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
+[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@utility card {
+  @apply bg-surface border border-outline rounded-3xl;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl font-display font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+@utility btn-primary {
+  @apply btn bg-primary text-on-primary hover:bg-primary-hover px-5 py-3;
+}
+@utility btn-tonal {
+  @apply btn bg-primary-container text-on-primary-container hover:brightness-95 px-5 py-3;
+}
+@utility btn-outline {
+  @apply btn border border-outline bg-surface text-ink hover:bg-surface-low px-5 py-3;
+}
+@utility btn-ghost {
+  @apply btn text-primary hover:bg-primary-container px-3 py-2;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-label-md border border-outline bg-surface hover:bg-surface-low;
+}
+@utility chip-on {
+  @apply bg-primary text-on-primary border-primary hover:bg-primary-hover;
+}
+@utility badge-local {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm bg-local-bg text-local-ink whitespace-nowrap;
+}
+@utility badge-server {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm bg-server-bg text-server-ink whitespace-nowrap;
+}
+@utility badge-ai {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm bg-accent-container text-on-accent-container whitespace-nowrap;
+}
+@utility field {
+  @apply w-full rounded-xl border border-outline bg-surface px-3 py-2.5 text-body-md text-ink focus:border-primary focus:outline-none;
+}
+@utility label {
+  @apply block text-label-md text-muted mb-1;
+}

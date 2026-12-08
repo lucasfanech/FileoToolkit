@@ -1,0 +1,7 @@
+---
+import { ICONS } from "../lib/icons";
+interface Props { name: string; class?: string; label?: string }
+const { name, class: cls = "", label } = Astro.props;
+const d = ICONS[name] ?? ICONS.description;
+---
+<svg class={`icon ${cls}`} viewBox="0 -960 960 960" aria-hidden={label ? undefined : "true"} role={label ? "img" : undefined} aria-label={label}><path d={d} /></svg>

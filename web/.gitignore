@@ -1,0 +1,4 @@
+public/vendor/
+.astro/
+test-results/
+playwright-report/

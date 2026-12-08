@@ -1,0 +1,23 @@
+/** Réglages publics du site (variables PUBLIC_* au moment du build). */
+const env = import.meta.env;
+export const CONFIG = {
+  apiUrl: (env.PUBLIC_API_URL as string | undefined) ?? "https://api.fileo.app",
+  siteUrl: (env.PUBLIC_SITE_URL as string | undefined) ?? "https://fileo.app",
+  /** Clé de site Turnstile (invité sur le web). Clé de test Cloudflare par défaut : toujours valide. */
+  turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? "1x00000000000000000000AA",
+  /** Client OAuth Google « Application Web ». Vide : bouton Google masqué. */
+  googleClientId: (env.PUBLIC_GOOGLE_CLIENT_ID as string | undefined) ?? "",
+  /** Clé publique RevenueCat Web Billing (Stripe). Vide : achat web indisponible. */
+  revenueCatWebKey: (env.PUBLIC_REVENUECAT_WEB_KEY as string | undefined) ?? "",
+  /** AdSense : identifiant éditeur et emplacement de la bannière de résultat. Vide : aucune publicité. */
+  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) ?? "",
+  adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "",
+  playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) ?? "",
+  /** Taille maximale traitée dans le navigateur en gratuit (cahier des charges : 100 Mo). */
+  localMaxMb: 100,
+  premiumLocalMaxMb: 2048,
+  /** ffmpeg.wasm : au-delà, la mémoire du navigateur ne suffit plus. */
+  wasmVideoMaxMb: 400,
+  /** Cœur ffmpeg.wasm servi par jsDelivr : 31 Mo, au-dessus de la limite de 25 Mo par fichier de Workers. */
+  ffmpegCoreUrl: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm",
+};

@@ -1,0 +1,16 @@
+---
+import ToolPage from "../../../components/ToolPage.astro";
+import { PAIRS, findWebTool, type Pair } from "../../../lib/catalog";
+import { LANGS, DEFAULT_LANG, tFor, type LangCode } from "../../../lib/i18n";
+export const getStaticPaths = () =>
+  LANGS.flatMap((l) => PAIRS.map((p) => ({ params: { lang: l.code === DEFAULT_LANG ? undefined : l.code, pair: p.slug }, props: { lang: l.code, pair: p } })));
+const { lang, pair } = Astro.props as { lang: LangCode; pair: Pair };
+const t = tFor(lang);
+const tool = findWebTool(pair.tool)!;
+const v = { from: pair.from, to: pair.to };
+const server = tool.execution === "server";
+---
+<ToolPage tool={tool} lang={lang} pairSlug={pair.slug} preset={pair.preset} accept={pair.accept}
+  title={`${t("seo.pairTitle", v)} | ${t("app.name")}`} h1={t("seo.pairH1", v)}
+  lead={t(server ? "seo.pairDescServer" : "seo.pairDesc", v)} description={t(server ? "seo.pairDescServer" : "seo.pairDesc", v)}
+  extraFaq={[{ q: t("seo.pairFaq.q", v), a: t("seo.pairFaq.a", v) }]} />

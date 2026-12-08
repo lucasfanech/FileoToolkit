@@ -1,0 +1,53 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import ToolCard from "../../../components/ToolCard.astro";
+import Icon from "../../../components/Icon.astro";
+import { ALL_VISIBLE, FAMILIES, WEB_TOOLS, familyTools } from "../../../lib/catalog";
+import { langParams, tFor, type LangCode } from "../../../lib/i18n";
+export const getStaticPaths = () => langParams();
+const { lang } = Astro.props as { lang: LangCode };
+const t = tFor(lang);
+const families = FAMILIES.filter((f) => familyTools(f).length);
+---
+<Layout lang={lang} title={`${t("seo.toolsTitle")} | ${t("app.name")}`} description={t("seo.homeDesc")}>
+  <div class="mx-auto max-w-6xl px-4 pt-10">
+    <h1 class="font-display text-display-sm">{t("catalog.title")}</h1>
+    <p class="text-body-md text-muted">{t("catalog.subtitle", { n: WEB_TOOLS.length, f: families.length })}</p>
+    <label class="mt-6 flex items-center gap-3 rounded-full bg-surface-low border border-outline px-4 py-3 focus-within:border-primary">
+      <Icon name="search" class="text-muted" />
+      <input type="search" data-filter class="flex-1 bg-transparent outline-none text-body-md" placeholder={t("catalog.filter", { n: ALL_VISIBLE.length })} aria-label={t("common.search")} />
+    </label>
+    <nav class="mt-4 flex gap-2 overflow-x-auto pb-2" aria-label={t("home.categories")}>
+      <a href="#" class="chip chip-on shrink-0">{t("catalog.all", { n: ALL_VISIBLE.length })}</a>
+      {families.map((f) => <a href={`#${f}`} class="chip shrink-0">{t(`family.${f}`)} ({familyTools(f).length})</a>)}
+    </nav>
+    <p data-empty hidden class="mt-8 text-muted"></p>
+    {families.map((f, i) => (
+      <section id={f} class="mt-8 scroll-mt-24" data-family>
+        <div class="flex items-end justify-between mb-3">
+          <h2 class="font-display text-headline-md">{i + 1}. {t(`family.${f}`)}</h2>
+          <span class="text-label-md text-muted">{t("catalog.toolsCount", { n: familyTools(f).length })}</span>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {familyTools(f).map((tool) => (
+            <div data-tool data-search={`${t(`tools.${tool.id}.name`)} ${t(`tools.${tool.id}.desc`)} ${tool.id} ${tool.slug} ${tool.inputs.mime.join(" ")}`.toLowerCase()}>
+              <ToolCard tool={tool} lang={lang} compact />
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <script define:vars={{ emptyText: t("catalog.empty", { q: "{q}" }) }}>
+    const input = document.querySelector("[data-filter]");
+    const empty = document.querySelector("[data-empty]");
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll("[data-tool]").forEach((el) => { const ok = !q || el.dataset.search.includes(q); el.hidden = !ok; if (ok) shown++; });
+      document.querySelectorAll("[data-family]").forEach((s) => { s.hidden = ![...s.querySelectorAll("[data-tool]")].some((e) => !e.hidden); });
+      empty.hidden = shown > 0;
+      empty.textContent = emptyText.replace("{q}", q);
+    });
+  </script>
+</Layout>

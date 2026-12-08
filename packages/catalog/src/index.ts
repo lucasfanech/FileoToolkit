@@ -45,7 +45,17 @@ export interface Tool {
   output: { mime: string; ext: string };
   options: Record<string, ToolOption>;
   timeoutSec?: number;
+  /** Icône Material Symbols, partagée par le site et l'app. */
+  icon?: string;
+  /** Segment d'URL de la page de l'outil sur le site (anglais, stable). */
+  slug?: string;
+  /** Où l'outil apparaît. Absent : partout. */
+  platforms?: Platform[];
+  /** Mis en avant sur l'accueil. */
+  popular?: boolean;
 }
+
+export type Platform = "web" | "android";
 
 export interface Catalog {
   version: number;
@@ -109,4 +119,9 @@ export function validateOptions(
     }
   }
   return errors.length ? { ok: false, errors } : { ok: true, options: out };
+}
+
+/** Outils visibles sur une plateforme (activés et disponibles). */
+export function toolsFor(c: Catalog, platform: Platform): Tool[] {
+  return c.tools.filter((t) => t.enabled && (!t.platforms || t.platforms.includes(platform)));
 }

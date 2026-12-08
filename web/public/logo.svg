@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Fileo">
+  <path d="M18 3h26a3 3 0 0 1 3 3v35a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V18A15 15 0 0 1 18 3z" fill="#0E2A6B"/>
+  <path d="M56 3h26a15 15 0 0 1 15 15v23a6 6 0 0 1-6 6H59a6 6 0 0 1-6-6V6a3 3 0 0 1 3-3z" fill="#2A5BD7"/>
+  <path d="M9 53h32a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H18A15 15 0 0 1 3 82V59a6 6 0 0 1 6-6z" fill="#2F66E0"/>
+  <path d="M59 53h32a6 6 0 0 1 6 6v23a15 15 0 0 1-15 15H59a6 6 0 0 1-6-6V59a6 6 0 0 1 6-6z" fill="#86CCF6"/>
+  <path d="M17 13h10l6 6v17a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2z" fill="#2F66E0"/>
+  <path d="M27 13v6h6" fill="#86A8F0"/>
+  <path d="M19 25h10M19 29h10M19 33h7" stroke="#0E2A6B" stroke-width="2" stroke-linecap="round"/>
+  <rect x="62" y="15" width="26" height="20" rx="3" fill="none" stroke="#9CC4FF" stroke-width="3"/>
+  <path d="M65 32l7-8 5 5 3-3 5 6z" fill="#9CC4FF"/>
+  <circle cx="82" cy="20" r="2.5" fill="#9CC4FF"/>
+  <rect x="13" y="65" width="24" height="18" rx="5" fill="#9CC4FF"/>
+  <path d="M22 69v10l8-5z" fill="#2F66E0"/>
+  <path d="M63 70v8M68 66v16M73 62v24M78 66v16M83 70v8" stroke="#0E2A6B" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
