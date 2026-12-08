@@ -23,7 +23,7 @@ class LocalRun {
 Uint8List? _ttf;
 Future<Uint8List?> _font() async {
   try {
-    return _ttf ??= (await rootBundle.load('assets/fonts/Inter-Variable.ttf')).buffer.asUint8List();
+    return _ttf ??= (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   } on Object {
     return null;
   }
