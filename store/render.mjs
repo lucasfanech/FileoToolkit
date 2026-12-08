@@ -38,13 +38,17 @@ function bg(i) {
 }
 
 function screenHtml(dev, lang, s, i) {
-  const d = DEV[dev], [l1, l2, sub] = C.copy[lang][s.key], chips = (C.copy[lang].chips?.[s.key]) || [];
+  const d = DEV[dev], [l1, l2, sub] = C.copy[lang][s.key], chips = dev === 'tablet' ? (C.copy[lang].chips?.[s.key]) || [] : []; // téléphone : rien ne masque l'écran
   const b = bg(i);
   const capH = d.captureH - d.crop, innerW = d.frameW - d.bezel * 2, innerH = Math.round(innerW * capH / d.captureW);
   const fit = (t, base) => Math.min(base, Math.floor(base * 15 / Math.max(15, [...t].length)));
   const chipPos = dev === 'phone'
     ? [{ l: 28, t: d.top + 300 }, { r: 28, t: d.top + 700 }, { l: 40, t: d.top + 1100 }]
     : [{ l: 40, t: d.top + 360 }, { r: 40, t: d.top + 860 }, { l: 60, t: d.top + 1360 }];
+  // Zones masquées (ex. encart promo maison) : [x, y, w, h, couleur] en pixels de capture.
+  const k = innerW / d.captureW;
+  const masks = ((s.mask && s.mask[dev]) || []).map(([x, y, w, h, c]) =>
+    `<div style="position:absolute;left:${x * k}px;top:${y * k}px;width:${w * k}px;height:${h * k}px;background:${c}"></div>`).join('');
   const chipHtml = chips.map((c, k) => {
     const p = chipPos[k % chipPos.length], side = p.l !== undefined ? `left:${p.l}px` : `right:${p.r}px`;
     return `<div class="chip" style="${side};top:${p.t}px;transform:rotate(${k % 2 ? 3 : -3}deg)"><span class="dot" style="background:${[T.primary, T.accent, T.local][k % 3]}"></span>${esc(c)}</div>`;
@@ -59,11 +63,11 @@ body{width:${d.w}px;height:${d.h}px;position:relative;overflow:hidden;background
 .sub{margin-top:${Math.round(d.sub * .9)}px;font-size:${d.sub}px;font-weight:600;font-variation-settings:'wght' 600;color:${b.subInk};background:${b.sub};border:2px solid ${b.subBorder};border-radius:999px;padding:${Math.round(d.sub * .42)}px ${Math.round(d.sub * .95)}px;box-shadow:0 10px 30px rgba(10,20,60,.12)}
 .frame{position:absolute;left:50%;top:${d.top}px;width:${d.frameW}px;padding:${d.bezel}px;background:#0E1322;border-radius:${d.radius}px;transform:translateX(-50%);
  box-shadow:0 60px 120px rgba(8,18,60,.35),0 0 0 3px rgba(255,255,255,.18) inset}
-.screen{width:${innerW}px;height:${innerH}px;border-radius:${d.radius - d.bezel}px;overflow:hidden;background:url('${url(`${RAW}/${dev}/${lang}/${s.file}`)}') top/100% auto no-repeat}
+.screen{position:relative;width:${innerW}px;height:${innerH}px;border-radius:${d.radius - d.bezel}px;overflow:hidden;background:url('${url(`${RAW}/${dev}/${lang}/${s.file}`)}') top/100% auto no-repeat}
 .chip{position:absolute;z-index:2;display:flex;align-items:center;gap:${Math.round(d.chip * .45)}px;font-size:${d.chip}px;font-weight:700;font-variation-settings:'wght' 700;color:${T.ink};background:#fff;border-radius:${Math.round(d.chip * .7)}px;padding:${Math.round(d.chip * .5)}px ${Math.round(d.chip * .75)}px;box-shadow:0 18px 40px rgba(10,20,60,.22)}
 .dot{width:${Math.round(d.chip * .55)}px;height:${Math.round(d.chip * .55)}px;border-radius:50%}
 </style><div class="grid"></div>
-<div class="frame"><div class="screen"></div></div>${chipHtml}
+<div class="frame"><div class="screen">${masks}</div></div>${chipHtml}
 <div class="cap"><div class="t t1">${esc(l1)}</div>${l2 ? `<div class="t t2">${esc(l2)}</div>` : ''}${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>`;
 }
 
@@ -118,7 +122,8 @@ for (const lang of C.languages) {
 }
 if (!only) {
   // Icône 512 : logo sur fond opaque (Play refuse la transparence).
-  const html = `<!doctype html><style>*{margin:0}body{width:512px;height:512px;background:#fff;display:grid;place-items:center}</style><img src="${url(C.icon)}" style="width:512px;height:512px">`;
+  // Logo à 64 % sur fond blanc : entier même si la boutique découpe l'icône en cercle.
+  const html = `<!doctype html><style>*{margin:0}body{width:512px;height:512px;background:#fff;display:grid;place-items:center}</style><img src="${url(C.icon)}" style="width:${Math.round(512 * 0.64 * 512 / 425)}px;height:${Math.round(512 * 0.64 * 512 / 425)}px">`;
   await shoot(html, 512, 512, join(OUT, 'icon-512.png'), 'png');
 }
 await browser.close();

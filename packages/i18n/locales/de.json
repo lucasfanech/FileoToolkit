@@ -37,6 +37,7 @@
   "common.new": "Neu",
   "common.files": "{n} Dateien",
   "common.pages": "{n} Seiten",
+  "common.pagesOne": "{n} Seite",
   "common.page": "Seite {n}",
   "common.or": "oder",
   "badge.local": "Auf deinem Gerät",

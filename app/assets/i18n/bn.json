@@ -37,6 +37,7 @@
   "common.new": "নতুন",
   "common.files": "{n}টি ফাইল",
   "common.pages": "{n} পৃষ্ঠা",
+  "common.pagesOne": "{n} পৃষ্ঠা",
   "common.page": "পৃষ্ঠা {n}",
   "common.or": "অথবা",
   "badge.local": "আপনার ডিভাইসে",

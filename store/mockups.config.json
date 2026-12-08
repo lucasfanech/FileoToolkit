@@ -1,52 +1,182 @@
 {
   "name": "Fileo Toolkit",
-  "languages": ["fr"],
+  "languages": [
+    "fr"
+  ],
   "raw": "store/raw",
   "out": "store/play",
   "icon": "app/assets/images/logo.png",
-  "fonts": { "display": "app/assets/fonts/PlusJakartaSans-ExtraBold.ttf", "body": "app/assets/fonts/Inter-SemiBold.ttf" },
+  "fonts": {
+    "display": "app/assets/fonts/PlusJakartaSans-ExtraBold.ttf",
+    "body": "app/assets/fonts/Inter-SemiBold.ttf"
+  },
   "theme": {
-    "ink": "#161B26", "primary": "#2558D9", "accent": "#E85D3F", "local": "#1F9D61",
-    "bg1": "#3468F0", "bg2": "#2558D9", "bg3": "#16389E", "glow": "#8FB0FF",
-    "accentOnDark": "#FFC2B3", "cream": "#FAF9F6", "primarySoft": "#DCE4FF", "accentSoft": "#FFE4DD", "outline": "#DCE0EA"
+    "ink": "#161B26",
+    "primary": "#2558D9",
+    "accent": "#E85D3F",
+    "local": "#1F9D61",
+    "bg1": "#3468F0",
+    "bg2": "#2558D9",
+    "bg3": "#16389E",
+    "glow": "#8FB0FF",
+    "accentOnDark": "#FFC2B3",
+    "cream": "#FAF9F6",
+    "primarySoft": "#DCE4FF",
+    "accentSoft": "#FFE4DD",
+    "outline": "#DCE0EA"
   },
   "devices": {
-    "phone": { "captureW": 1080, "captureH": 2400, "crop": 0 },
-    "tablet": { "captureW": 1600, "captureH": 2560, "crop": 0 }
+    "phone": {
+      "captureW": 1080,
+      "captureH": 2400,
+      "crop": 0
+    },
+    "tablet": {
+      "captureW": 1600,
+      "captureH": 2560,
+      "crop": 112
+    }
   },
-  "devicesToRender": ["phone", "tablet"],
-  "feature": { "screen": "1-home.jpg" },
+  "devicesToRender": [
+    "phone",
+    "tablet"
+  ],
+  "feature": {
+    "screen": "1-home.jpg"
+  },
   "screens": [
-    { "key": "home", "file": "1-home.jpg" },
-    { "key": "pdf", "file": "2-pdf.jpg" },
-    { "key": "sign", "file": "3-sign.jpg" },
-    { "key": "image", "file": "4-image.jpg" },
-    { "key": "result", "file": "5-result.jpg" },
-    { "key": "scan", "file": "6-scan.jpg" },
-    { "key": "qr", "file": "7-qr.jpg" },
-    { "key": "history", "file": "8-history.jpg" }
+    {
+      "key": "home",
+      "file": "1-home.jpg"
+    },
+    {
+      "key": "pdf",
+      "file": "2-pdf.jpg"
+    },
+    {
+      "key": "sign",
+      "file": "3-sign.jpg"
+    },
+    {
+      "key": "image",
+      "file": "4-image.jpg"
+    },
+    {
+      "key": "result",
+      "file": "5-result.jpg",
+      "mask": {
+        "phone": [
+          [
+            0,
+            1905,
+            1080,
+            240,
+            "#FAF9F5"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "share",
+      "file": "6-scan.jpg"
+    },
+    {
+      "key": "qr",
+      "file": "7-qr.jpg"
+    },
+    {
+      "key": "history",
+      "file": "8-history.jpg"
+    }
   ],
   "copy": {
     "fr": {
-      "home": ["36 outils", "pour vos fichiers", "PDF · Images · Vidéo · Audio · ZIP"],
-      "pdf": ["Tout faire", "avec vos PDF", "Fusionner, diviser, compresser, protéger"],
-      "sign": ["Signez un PDF", "au doigt", "Sans imprimer ni scanner"],
-      "image": ["Convertissez", "vos photos", "HEIC, JPG, PNG, WebP, AVIF…"],
-      "result": ["Des fichiers", "plus légers", "Compressez PDF, photos et vidéos"],
-      "scan": ["Scannez", "vos documents", "Bords détectés, PDF multipage"],
-      "qr": ["Créez et lisez", "des QR codes", "Wi-Fi, lien, contact, SMS…"],
-      "history": ["Vos fichiers", "restent chez vous", "Traitement sur l'appareil · 15 langues"],
+      "home": [
+        "36 outils",
+        "pour vos fichiers",
+        "PDF · Images · Vidéo · Audio · ZIP"
+      ],
+      "pdf": [
+        "Tout faire",
+        "avec vos PDF",
+        "Fusionner, diviser, compresser, protéger"
+      ],
+      "sign": [
+        "Signez un PDF",
+        "au doigt",
+        "Sans imprimer ni scanner"
+      ],
+      "image": [
+        "Convertissez",
+        "vos photos",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Des fichiers",
+        "bien plus légers",
+        "Vidéo de 39 Mo à 5,7 Mo"
+      ],
+      "qr": [
+        "Créez et lisez",
+        "des QR codes",
+        "Wi-Fi, lien, contact, SMS…"
+      ],
+      "history": [
+        "Vos fichiers",
+        "restent chez vous",
+        "Traitement sur l'appareil · 15 langues"
+      ],
       "chips": {
-        "home": ["Convertir", "Compresser", "Signer"],
-        "pdf": ["Fusionner", "Mot de passe", "PDF en JPG"],
-        "sign": ["Signature", "Contrat", "PDF"],
-        "image": ["HEIC → JPG", "PNG → WebP", "Sans EXIF"],
-        "result": ["PDF −70 %", "Vidéo", "Photos"],
-        "scan": ["Scanner", "PDF", "Multipage"],
-        "qr": ["Wi-Fi", "Lien", "Contact"],
-        "history": ["Hors ligne", "Privé", "Sans compte"]
+        "home": [
+          "Convertir",
+          "Compresser",
+          "Signer"
+        ],
+        "pdf": [
+          "Fusionner",
+          "Mot de passe",
+          "PDF en JPG"
+        ],
+        "sign": [
+          "Signature",
+          "Contrat",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Sans EXIF"
+        ],
+        "result": [
+          "Vidéo −86 %",
+          "PDF −66 %",
+          "Photos"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Lien",
+          "Contact"
+        ],
+        "history": [
+          "Hors ligne",
+          "Privé",
+          "Sans compte"
+        ],
+        "share": [
+          "Ouvrir avec Fileo",
+          "PDF",
+          "Outil proposé"
+        ]
       },
-      "feature": ["Convertir, compresser et <em>signer</em><br>PDF, images et vidéos", "36 outils · sur votre téléphone · 15 langues"]
+      "feature": [
+        "Convertir, compresser et <em>signer</em><br>PDF, images et vidéos",
+        "36 outils · sur votre téléphone · 15 langues"
+      ],
+      "share": [
+        "Partagez un fichier",
+        "Fileo s'en occupe",
+        "Depuis vos mails, WhatsApp, Drive…"
+      ]
     }
   }
 }

@@ -37,6 +37,7 @@
   "common.new": "Новое",
   "common.files": "Файлов: {n}",
   "common.pages": "Страниц: {n}",
+  "common.pagesOne": "Страниц: {n}",
   "common.page": "Страница {n}",
   "common.or": "или",
   "badge.local": "На вашем устройстве",

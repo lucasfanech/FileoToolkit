@@ -37,6 +37,7 @@
   "common.new": "Baru",
   "common.files": "{n} file",
   "common.pages": "{n} halaman",
+  "common.pagesOne": "{n} halaman",
   "common.page": "Halaman {n}",
   "common.or": "atau",
   "badge.local": "Di perangkat Anda",

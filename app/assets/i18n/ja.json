@@ -37,6 +37,7 @@
   "common.new": "新着",
   "common.files": "{n} 個のファイル",
   "common.pages": "{n} ページ",
+  "common.pagesOne": "{n} ページ",
   "common.page": "{n} ページ目",
   "common.or": "または",
   "badge.local": "お使いの端末で処理",

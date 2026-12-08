@@ -37,6 +37,7 @@
   "common.new": "Yeni",
   "common.files": "{n} dosya",
   "common.pages": "{n} sayfa",
+  "common.pagesOne": "{n} sayfa",
   "common.page": "Sayfa {n}",
   "common.or": "veya",
   "badge.local": "Cihazınızda",

@@ -37,6 +37,7 @@
   "common.new": "नया",
   "common.files": "{n} फ़ाइलें",
   "common.pages": "{n} पेज",
+  "common.pagesOne": "{n} पेज",
   "common.page": "पेज {n}",
   "common.or": "या",
   "badge.local": "आपके डिवाइस पर",

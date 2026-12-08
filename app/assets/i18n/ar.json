@@ -37,6 +37,7 @@
   "common.new": "جديد",
   "common.files": "{n} ملفات",
   "common.pages": "{n} صفحات",
+  "common.pagesOne": "صفحة واحدة",
   "common.page": "الصفحة {n}",
   "common.or": "أو",
   "badge.local": "على جهازك",

@@ -37,6 +37,7 @@
   "common.new": "新",
   "common.files": "{n} 个文件",
   "common.pages": "{n} 页",
+  "common.pagesOne": "{n} 页",
   "common.page": "第 {n} 页",
   "common.or": "或",
   "badge.local": "在您的设备上",
