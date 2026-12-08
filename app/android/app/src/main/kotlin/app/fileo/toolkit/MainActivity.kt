@@ -25,21 +25,30 @@ class MainActivity : FlutterFragmentActivity() {
         when (intent.action) {
             Intent.ACTION_SEND -> {
                 val uri = stream(intent) ?: return
-                if (!readable(uri)) intent.removeExtra(Intent.EXTRA_STREAM)
+                if (!readable(uri)) drop(intent)
             }
             Intent.ACTION_SEND_MULTIPLE -> {
                 val uris = streams(intent) ?: return
                 val ok = ArrayList(uris.filter { readable(it) })
                 if (ok.size != uris.size) {
-                    if (ok.isEmpty()) intent.removeExtra(Intent.EXTRA_STREAM)
+                    if (ok.isEmpty()) drop(intent)
                     else intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, ok)
                 }
             }
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return
-                if (!readable(uri)) intent.data = null
+                if (!readable(uri)) {
+                    intent.data = null
+                    intent.action = Intent.ACTION_MAIN
+                }
             }
         }
+    }
+
+    // Plus rien à lire : on en fait un simple lancement, sinon le plugin y verrait un partage de texte vide.
+    private fun drop(intent: Intent) {
+        intent.removeExtra(Intent.EXTRA_STREAM)
+        intent.action = Intent.ACTION_MAIN
     }
 
     private fun readable(uri: Uri): Boolean = try {

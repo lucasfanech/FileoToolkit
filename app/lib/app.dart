@@ -70,6 +70,8 @@ class _FileoAppState extends ConsumerState<FileoApp> {
     ReceiveSharingIntent.instance.getInitialMedia().then((files) {
       _received(files);
       ReceiveSharingIntent.instance.reset();
+    }, onError: (_) {
+      ReceiveSharingIntent.instance.reset();
     });
     // Consentement publicitaire (RGPD) puis SDK AdMob, sans bloquer le démarrage.
     WidgetsBinding.instance.addPostFrameCallback((_) => Ads.instance.init());
