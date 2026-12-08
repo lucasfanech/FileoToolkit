@@ -37,7 +37,7 @@ Associer le Worker au domaine `api.<domaine>` dans le tableau de bord (Workers >
 
 ## 4. VPS
 
-Ubuntu LTS avec Docker. Dans `backend/runner` :
+Ubuntu LTS avec Docker. Lancer `docker compose` depuis `backend/runner` dans une copie complète du dépôt (le contexte de build remonte à la racine, pas de lien symbolique) :
 
 ```sh
 cp .env.example .env      # remplir : URL de l'API, RUNNER_TOKEN, identifiants de la file, jeton Queues, jeton du tunnel
