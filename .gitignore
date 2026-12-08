@@ -6,3 +6,4 @@ dist/
 *.local
 coverage/
 .DS_Store
+backend/api/worker-configuration.d.ts

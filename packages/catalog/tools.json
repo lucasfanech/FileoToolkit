@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "note": "Catalogue partagé site / app / API. Ici : les outils qui passent par le serveur. Les outils 100 % locaux seront ajoutés avec le front (même schéma, execution = \"local\").",
+  "tools": [
+    {
+      "id": "pdf.compress",
+      "family": "pdf",
+      "name": { "fr": "Compresser un PDF", "en": "Compress PDF" },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ghostscript",
+      "access": "account",
+      "inputs": { "mime": ["application/pdf"], "maxFiles": 1 },
+      "output": { "mime": "application/pdf", "ext": "pdf" },
+      "options": {
+        "level": { "type": "enum", "values": ["low", "recommended", "extreme"], "default": "recommended" }
+      },
+      "timeoutSec": 180
+    },
+    {
+      "id": "pdf.from-office",
+      "family": "pdf",
+      "name": { "fr": "Word, Excel, PowerPoint vers PDF", "en": "Office to PDF" },
+      "execution": "server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.ms-excel",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/rtf"
+        ],
+        "maxFiles": 1
+      },
+      "output": { "mime": "application/pdf", "ext": "pdf" },
+      "options": {},
+      "timeoutSec": 120
+    },
+    {
+      "id": "pdf.from-iwork",
+      "family": "pdf",
+      "name": { "fr": "Pages, Numbers, Keynote vers PDF", "en": "Pages, Numbers, Keynote to PDF" },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": ["application/vnd.apple.pages", "application/vnd.apple.numbers", "application/vnd.apple.keynote", "application/zip"],
+        "maxFiles": 1
+      },
+      "output": { "mime": "application/pdf", "ext": "pdf" },
+      "options": {},
+      "timeoutSec": 120
+    },
+    {
+      "id": "document.convert",
+      "family": "documents",
+      "name": { "fr": "Convertir un document (DOCX, ODT)", "en": "Convert document (DOCX, ODT)" },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/vnd.oasis.opendocument.text"
+        ],
+        "maxFiles": 1
+      },
+      "output": { "mime": "application/octet-stream", "ext": "auto" },
+      "options": { "to": { "type": "enum", "values": ["docx", "odt"], "default": "odt" } },
+      "timeoutSec": 120
+    },
+    {
+      "id": "document.ebook-convert",
+      "family": "documents",
+      "name": { "fr": "Convertir un livre numérique", "en": "Convert ebook" },
+      "execution": "server",
+      "priority": "V3",
+      "enabled": false,
+      "engine": "calibre",
+      "access": "account",
+      "inputs": {
+        "mime": ["application/epub+zip", "application/pdf", "application/x-mobipocket-ebook", "application/vnd.amazon.ebook"],
+        "maxFiles": 1
+      },
+      "output": { "mime": "application/octet-stream", "ext": "auto" },
+      "options": { "to": { "type": "enum", "values": ["epub", "pdf", "mobi", "azw3"], "default": "epub" } },
+      "timeoutSec": 300
+    },
+    {
+      "id": "image.raw-convert",
+      "family": "images",
+      "name": { "fr": "Convertir une photo RAW", "en": "Convert RAW photo" },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": false,
+      "engine": "imagemagick",
+      "access": "account",
+      "inputs": {
+        "mime": ["image/x-canon-cr2", "image/x-canon-cr3", "image/x-nikon-nef", "image/x-sony-arw", "image/x-adobe-dng", "image/x-fuji-raf", "image/x-panasonic-rw2", "application/octet-stream"],
+        "maxFiles": 1
+      },
+      "output": { "mime": "image/jpeg", "ext": "jpg" },
+      "options": {
+        "to": { "type": "enum", "values": ["jpg", "png", "tiff"], "default": "jpg" },
+        "quality": { "type": "int", "min": 50, "max": 100, "default": 90 }
+      },
+      "timeoutSec": 120
+    },
+    {
+      "id": "image.remove-background",
+      "family": "images",
+      "name": { "fr": "Supprimer l'arrière-plan", "en": "Remove background" },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "cf-images",
+      "access": "ai",
+      "inputs": { "mime": ["image/jpeg", "image/png", "image/webp"], "maxFiles": 1 },
+      "output": { "mime": "image/png", "ext": "png" },
+      "options": {},
+      "timeoutSec": 30
+    },
+    {
+      "id": "video.compress",
+      "family": "video",
+      "name": { "fr": "Compresser une vidéo", "en": "Compress video" },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ffmpeg",
+      "access": "account",
+      "inputs": { "mime": ["video/mp4", "video/quicktime", "video/x-matroska", "video/webm", "video/x-msvideo"], "maxFiles": 1 },
+      "output": { "mime": "video/mp4", "ext": "mp4" },
+      "options": {
+        "targetMb": { "type": "int", "min": 1, "max": 2000, "default": 25 }
+      },
+      "timeoutSec": 900
+    },
+    {
+      "id": "video.convert",
+      "family": "video",
+      "name": { "fr": "Convertir une vidéo", "en": "Convert video" },
+      "execution": "local_or_server",
+      "priority": "MVP",
+      "enabled": true,
+      "engine": "ffmpeg",
+      "access": "account",
+      "inputs": { "mime": ["video/mp4", "video/quicktime", "video/x-matroska", "video/webm", "video/x-msvideo"], "maxFiles": 1 },
+      "output": { "mime": "application/octet-stream", "ext": "auto" },
+      "options": {
+        "to": { "type": "enum", "values": ["mp4", "mov", "mkv", "webm", "avi"], "default": "mp4" }
+      },
+      "timeoutSec": 900
+    }
+  ]
+}

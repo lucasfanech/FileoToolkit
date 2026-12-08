@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { catalog, findTool, isServerTool, runsOnVps, validateOptions } from "../src/index.js";
+
+describe("catalogue", () => {
+  it("a des identifiants uniques", () => {
+    const ids = catalog.tools.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("donne un moteur à chaque outil serveur", () => {
+    for (const t of catalog.tools) {
+      if (t.execution !== "local") expect(t.engine, t.id).toBeDefined();
+    }
+  });
+
+  it("envoie la suppression de fond vers Cloudflare Images, pas vers le VPS", () => {
+    const t = findTool(catalog, "image.remove-background")!;
+    expect(isServerTool(t)).toBe(true);
+    expect(runsOnVps(t)).toBe(false);
+    expect(t.access).toBe("ai");
+  });
+
+  it("valide les options et applique les valeurs par défaut", () => {
+    const t = findTool(catalog, "pdf.compress")!;
+    expect(validateOptions(t, {})).toEqual({ ok: true, options: { level: "recommended" } });
+    expect(validateOptions(t, { level: "extreme" })).toEqual({ ok: true, options: { level: "extreme" } });
+    expect(validateOptions(t, { level: "max" }).ok).toBe(false);
+    expect(validateOptions(t, { foo: 1 }).ok).toBe(false);
+  });
+
+  it("refuse un entier hors bornes", () => {
+    const t = findTool(catalog, "video.compress")!;
+    expect(validateOptions(t, { targetMb: 0 }).ok).toBe(false);
+    expect(validateOptions(t, { targetMb: 8 })).toEqual({ ok: true, options: { targetMb: 8 } });
+  });
+});
