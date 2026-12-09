@@ -70,6 +70,8 @@ class _QrPanelState extends State<QrPanel> {
       'url' || 'website' => TextInputType.url,
       'email' => TextInputType.emailAddress,
       'phone' => TextInputType.phone,
+      // Saisie exacte, sans translittération du clavier (ex. Gboard en hindi) ni correction.
+      'ssid' || 'password' => TextInputType.visiblePassword,
       'lat' || 'lng' => const TextInputType.numberWithOptions(decimal: true, signed: true),
       'start' || 'end' => TextInputType.datetime,
       _ => k == 'text' || k == 'message' ? TextInputType.multiline : TextInputType.text,

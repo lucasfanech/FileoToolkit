@@ -508,7 +508,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                     Icon(mimeIcon(o.mime), color: p.accent),
                     const SizedBox(width: 10),
                     Expanded(child: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    Text(formatBytes(File(o.path).lengthSync(), lang), style: tt.bodySmall),
+                    Text(formatBytes(fileSize(File(o.path)), lang), style: tt.bodySmall),
                   ]),
                 ),
               ),
@@ -595,7 +595,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         const SizedBox(height: 6),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 360),
-          child: SingleChildScrollView(child: SelectableText(text, style: tt.bodyMedium)),
+          child: SingleChildScrollView(child: SelectableText(text, style: tt.bodyMedium, textDirection: _directionOf(text))),
         ),
         if (_truncated) ...[
           const SizedBox(height: 8),
@@ -622,4 +622,12 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       ]),
     );
   }
+}
+
+/// Sens d'écriture du texte produit (OCR, traduction) d'après son contenu, pas d'après la langue de l'interface :
+/// un texte anglais reste de gauche à droite dans l'app en arabe.
+TextDirection _directionOf(String text) {
+  final rtl = RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]').allMatches(text).length;
+  final ltr = RegExp(r'[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0900-\u0DFF\u3040-\u30FF\u4E00-\u9FFF]').allMatches(text).length;
+  return rtl > ltr ? TextDirection.rtl : TextDirection.ltr;
 }

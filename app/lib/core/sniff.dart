@@ -109,6 +109,16 @@ String baseName(String path) {
 
 String fileName(String path) => path.split(Platform.pathSeparator).last;
 
+/// Taille d'un fichier, ou -1 s'il a disparu (ex. cache du sélecteur vidé pendant que l'app était en arrière-plan).
+/// À utiliser dans build() : lengthSync() y lèverait une exception et afficherait un écran gris.
+int fileSize(File f) {
+  try {
+    return f.lengthSync();
+  } on FileSystemException {
+    return -1;
+  }
+}
+
 /// Unités de taille par langue (o/ko/Mo en français, Б/КБ/МБ en russe, B/KB/MB ailleurs).
 const _byteUnits = {
   'fr': ['o', 'ko', 'Mo', 'Go'],
@@ -116,6 +126,7 @@ const _byteUnits = {
 };
 
 String formatBytes(int n, String locale) {
+  if (n < 0) return '—';
   final units = _byteUnits[locale] ?? const ['B', 'KB', 'MB', 'GB'];
   var v = n.toDouble();
   var i = 0;

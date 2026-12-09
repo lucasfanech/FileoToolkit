@@ -135,7 +135,9 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
       final me = ref.read(sessionProvider).me;
       final max = (me?.isPremium ?? false) ? Config.localMaxMbPremium : Config.localMaxMbFree;
       for (final f in _files) {
-        if (f.file.lengthSync() > max * 1024 * 1024) return t('errors.tooLargeLocal', {'max': max});
+        final size = fileSize(f.file);
+        if (size < 0) return t('errors.unprocessable_file');
+        if (size > max * 1024 * 1024) return t('errors.tooLargeLocal', {'max': max});
       }
     }
     return null;
@@ -249,7 +251,7 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(f.name, style: tt.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text('${f.ext.toUpperCase()} · ${formatBytes(f.file.lengthSync(), lang)}', style: tt.bodySmall),
+                Text('${f.ext.toUpperCase()} · ${formatBytes(fileSize(f.file), lang)}', style: tt.bodySmall),
               ]),
             ),
             IconButton(tooltip: t('common.remove'), icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _files.removeAt(i))),
