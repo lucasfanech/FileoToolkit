@@ -9,7 +9,7 @@ const ui = `home grid_view history settings search upload_file photo_camera tran
 star check_circle download share open_in_new chevron_right verified_user mobile cloud_upload add_photo_alternate delete lock
 play_circle cloud_sync add drag_indicator rotate_left rotate_right content_copy check error info keyboard_arrow_down menu dark_mode light_mode
 logout login account_circle qr_code_scanner android cloud_done schedule folder link map draw keyboard upload image picture_as_pdf refresh
-select_all deselect description movie graphic_eq folder_zip background_replace gavel cookie mail shield_lock bolt devices language`.split(/\s+/);
+select_all deselect description movie graphic_eq folder_zip background_replace gavel cookie mail shield_lock bolt devices language wand_stars`.split(/\s+/);
 const FILLED = new Set(["star", "check_circle", "home", "grid_view", "history", "settings", "play_circle", "verified_user", "error", "info"]);
 const names = [...new Set([...ui, ...catalog.tools.map((t) => t.icon).filter(Boolean)])].sort();
 const out = {};

@@ -7,7 +7,7 @@ export const WEB_TOOLS: Tool[] = toolsFor(catalog, "web");
 export const ANDROID_ONLY: Tool[] = toolsFor(catalog, "android").filter((t) => !WEB_TOOLS.includes(t));
 export const ALL_VISIBLE: Tool[] = [...WEB_TOOLS, ...ANDROID_ONLY];
 
-export const FAMILIES = ["pdf", "scan", "images", "video", "audio", "archives", "qr", "utilities"] as const;
+export const FAMILIES = ["pdf", "scan", "images", "ai", "video", "audio", "archives", "qr", "utilities"] as const;
 export type Family = (typeof FAMILIES)[number];
 
 export function findWebTool(id: string): Tool | undefined {
@@ -29,6 +29,19 @@ export function runsWhere(t: Tool): "local" | "server" | "local_or_server" {
 }
 export function isAi(t: Tool): boolean {
   return t.access === "ai";
+}
+
+/** Taille maximale envoyée à Workers AI (LIMITS.aiMaxInputMb côté API). */
+export const AI_MAX_MB = 25;
+
+/** Options de langue (résumé, traduction) : valeur par défaut = langue de l'interface. */
+export const LANG_OPTIONS = new Set(["lang", "target"]);
+export function langDefaults(t: Tool, lang: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, spec] of Object.entries(t.options)) {
+    if (LANG_OPTIONS.has(k) && spec.type === "enum" && spec.values.includes(lang)) out[k] = lang;
+  }
+  return out;
 }
 
 /** Extensions reconnues par type MIME (détection et filtre du sélecteur). */
@@ -84,6 +97,8 @@ export const EXT_BY_MIME: Record<string, string[]> = {
   "application/vnd.oasis.opendocument.spreadsheet": ["ods"],
   "application/vnd.oasis.opendocument.presentation": ["odp"],
   "application/rtf": ["rtf"],
+  "text/plain": ["txt"],
+  "text/markdown": ["md"],
 };
 
 /** Valeur de l'attribut accept du sélecteur de fichiers. */

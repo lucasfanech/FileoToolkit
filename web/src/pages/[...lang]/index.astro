@@ -13,7 +13,7 @@ const t = tFor(lang);
 const strings = islandStrings(lang);
 const popular = ALL_VISIBLE.filter((x) => x.popular && x.platforms?.includes("web"));
 const tones = ["bg-accent-container", "bg-primary-container", "bg-surface-high", "bg-surface-high"];
-const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", scan: "document_scanner", images: "image", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info" };
+const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", scan: "document_scanner", images: "image", ai: "wand_stars", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info" };
 const jsonLd = [{
   "@context": "https://schema.org", "@type": "WebApplication", name: t("app.name"), url: `${CONFIG.siteUrl}${localePath(lang, "/")}`,
   applicationCategory: "UtilitiesApplication", operatingSystem: "Web, Android", inLanguage: lang,
@@ -50,7 +50,7 @@ const jsonLd = [{
       <h2 class="font-display text-headline-md">{t("home.categories")}</h2>
       <span class="text-label-md text-muted">{t("home.familiesCount", { n: FAMILIES.length })}</span>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {FAMILIES.map((f) => (
         <a href={`${localePath(lang, "/tools/")}#${f}`} class="card flex flex-col items-center gap-2 py-5 hover:border-primary/60">
           <Icon name={FAMILY_ICON[f]} class={`size-7 ${f === "pdf" || f === "video" || f === "qr" ? "text-accent" : "text-primary"}`} />

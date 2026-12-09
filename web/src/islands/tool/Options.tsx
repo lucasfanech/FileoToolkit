@@ -1,4 +1,5 @@
-import type { Tool } from "../../lib/catalog";
+import { LANG_OPTIONS, type Tool } from "../../lib/catalog";
+import { LANGS } from "../../../../packages/i18n/src/index.ts";
 import type { T } from "../../lib/i18n";
 import type { Opts } from "../../engines/types";
 import { Icon, Segmented } from "../ui";
@@ -87,13 +88,14 @@ export function Options({ tool, t, value, onChange, extra, setExtra, estimate }:
 }
 
 function Field({ name, spec, t, value, onChange, toolId }: { name: string; spec: Spec; t: T; value: unknown; onChange: (v: string | number | boolean) => void; toolId: string }) {
-  const labelKey = toolId === "pdf.page-numbers" && name === "start" ? "opt.startPage" : toolId === "archive.zip" && name === "level" ? "opt.compressionLevel" : `opt.${name}`;
+  const labelKey = toolId === "pdf.page-numbers" && name === "start" ? "opt.startPage" : toolId === "archive.zip" && name === "level" ? "opt.compressionLevel"
+    : toolId === "audio.transcribe" && name === "to" ? "opt.textFormat" : `opt.${name}`;
   const label = t(labelKey);
   const hintKey = name === "height" && toolId === "image.resize" ? "opt.height.auto" : (name === "start" || name === "end") && toolId !== "pdf.page-numbers" ? (name === "end" ? "opt.end.hint" : "opt.time.hint") : `opt.${name}.hint`;
   const hint = has(t, hintKey) ? t(hintKey) : null;
   const id = `opt-${name}`;
   if (spec.type === "enum") {
-    const opts = spec.values.map((v) => ({ value: v, label: has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : v.toUpperCase() }));
+    const opts = spec.values.map((v) => ({ value: v, label: LANG_OPTIONS.has(name) ? (LANGS.find((l) => l.code === v)?.native ?? v) : has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : v.toUpperCase() }));
     if (opts.length <= 6 && opts.every((o) => o.label.length < 28)) {
       return (
         <div>

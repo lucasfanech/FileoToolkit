@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { makeT, type Dict } from "../../../../packages/i18n/src/index.ts";
-import { ALL_VISIBLE, acceptFor, findWebTool, toolUrl, type Tool } from "../../lib/catalog";
+import { AI_MAX_MB, ALL_VISIBLE, acceptFor, findWebTool, langDefaults, toolUrl, type Tool } from "../../lib/catalog";
 import { CONFIG } from "../../lib/config";
 import { formatBytes, localePath, type LangCode } from "../../lib/i18n";
 import { ApiError, deleteJob, fetchMe, runServerJob, session, type JobView } from "../../lib/api";
@@ -28,7 +28,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   const tool = findWebTool(toolId)!;
   const [items, setItems] = useState<Item[]>([]);
   const [phase, setPhase] = useState<Phase>("select");
-  const [opts, setOpts] = useState<Opts>(() => defaults(tool, preset));
+  const [opts, setOpts] = useState<Opts>(() => defaults(tool, { ...langDefaults(tool, lang), ...(preset ?? {}) }));
   const [extra, setExtra] = useState<Record<string, any>>({ target2mb: true });
   const [useServer, setUseServer] = useState(tool.execution === "server");
   const [progress, setProgress] = useState({ ratio: 0, label: "", stage: "local" as "local" | "engine" | "upload" | "queued" | "running", queue: 0 });
@@ -126,7 +126,8 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
       if (code === "premium_required") { location.href = localePath(lang, "/pricing/"); return; }
       if (code === "archive_password") { setError({ code: "archive_password" }); setPhase("ready"); return; }
       console.error(e);
-      setError({ code: code.startsWith("images_budget") ? "images_budget" : code, params: code === "file_too_large" ? { max: session.me && !session.me.ads ? 500 : 100 } : e?.params });
+      const maxMb = tool.engine === "workers-ai" ? AI_MAX_MB : session.me && !session.me.ads ? 500 : 100;
+      setError({ code: code.startsWith("images_budget") || code.startsWith("ai_budget") ? "images_budget" : code, params: code === "file_too_large" ? { max: maxMb } : e?.params });
       setPhase("error");
     }
   };
@@ -151,7 +152,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     >
       <span class="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-primary text-on-primary"><Icon name="cloud_upload" class="size-7" /></span>
       <p class="font-display text-title-lg text-on-primary-container">{multiple ? t("tool.dropHere") : t("tool.dropHereOne")}</p>
-      <p class="text-body-md text-muted mt-1">{multiple ? `${t("tool.maxFiles", { n: maxFiles })} · ` : ""}{t("tool.maxSize", { n: isServer ? 100 : CONFIG.localMaxMb })}</p>
+      <p class="text-body-md text-muted mt-1">{multiple ? `${t("tool.maxFiles", { n: maxFiles })} · ` : ""}{t("tool.maxSize", { n: tool.engine === "workers-ai" ? AI_MAX_MB : isServer ? 100 : CONFIG.localMaxMb })}</p>
       <button type="button" class="btn-primary mt-4" onClick={() => inputRef.current?.click()}>{multiple ? t("tool.choose") : t("tool.chooseOne")}</button>
       <input ref={inputRef} type="file" class="sr-only" multiple={multiple} accept={accept ?? acceptFor(tool)} onChange={(e) => { e.currentTarget.files && addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} data-testid="file-input" />
     </div>
@@ -304,6 +305,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
   };
   const open = () => { const u = URL.createObjectURL(outputs[0].blob); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60_000); };
   const outMime = outputs[0]?.blob.type ?? "";
+  const isText = outMime.startsWith("text/") || /\.(txt|srt|md)$/.test(outputs[0]?.name ?? "");
   const chain = single ? ALL_VISIBLE.filter((x) => x.id !== tool.id && x.platforms?.includes("web") && x.inputs.mime.includes(outMime) && x.execution !== "server").slice(0, 4) : [];
   const ads = session.me ? session.me.ads : true;
 
@@ -326,6 +328,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
         <button type="button" class="btn-outline flex-col !py-4" disabled={!canShare} onClick={() => navigator.share({ files: files.slice(0, 10) }).catch(() => {})}><Icon name="share" />{t("result.share")}</button>
         <button type="button" class="btn-outline flex-col !py-4" disabled={!single} onClick={open}><Icon name="open_in_new" />{t("result.open")}</button>
       </div>
+      {single && isText && <TextPreview t={t} blob={outputs[0].blob} ai={tool.access === "ai"} />}
       {!single && (
         <ul class="card divide-y divide-outline max-h-80 overflow-auto">
           {outputs.map((o, i) => (
@@ -364,6 +367,25 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
         </a>
       )}
       {ads && CONFIG.adsenseClient && <AdSlot />}
+    </div>
+  );
+}
+
+/** Aperçu d'un résultat texte (transcription, résumé, traduction, OCR), avec copie. */
+function TextPreview({ t, blob, ai }: { t: ReturnType<typeof makeT>; blob: Blob; ai: boolean }) {
+  const [text, setText] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { blob.text().then(setText).catch(() => setText("")); }, [blob]);
+  if (!text) return null;
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
+  return (
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="font-display text-title-md">{t("result.textPreview")}</h3>
+        <button type="button" class="btn-ghost text-label-md" onClick={copy} data-testid="copy-text"><Icon name={copied ? "check" : "content_copy"} class="size-4" />{copied ? t("common.copied") : t("common.copy")}</button>
+      </div>
+      <pre dir="auto" class="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-surface-low p-3 text-body-md font-sans">{text.length > 50_000 ? `${text.slice(0, 50_000)}…` : text}</pre>
+      {ai && <p class="text-label-md text-muted flex gap-2"><Icon name="info" class="size-4 mt-0.5" />{t("result.aiNote")}</p>}
     </div>
   );
 }

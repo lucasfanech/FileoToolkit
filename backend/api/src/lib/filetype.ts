@@ -122,6 +122,7 @@ const MIME_KIND: Record<string, Kind> = {
   "audio/ogg": "ogg",
   "audio/webm": "matroska",
   "text/plain": "text",
+  "text/markdown": "text",
 };
 
 /** Le contenu réel correspond-il à l'un des types MIME acceptés par l'outil ? */
@@ -154,6 +155,7 @@ export function extensionFor(declaredMime: string): string {
     "audio/webm": "webm",
     "audio/ogg": "ogg",
     "text/plain": "txt",
+    "text/markdown": "md",
     "image/x-canon-cr2": "cr2",
     "image/x-canon-cr3": "cr3",
     "image/x-nikon-nef": "nef",
