@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog, findTool, isServerTool, runsOnVps, toolsFor, validateOptions } from "../src/index.js";
+import { catalog, findTool, isServerTool, runsOnVps, runsOnWorkersAi, toolsFor, validateOptions } from "../src/index.js";
 
 describe("catalogue", () => {
   it("a des identifiants uniques", () => {
@@ -18,6 +18,20 @@ describe("catalogue", () => {
     expect(isServerTool(t)).toBe(true);
     expect(runsOnVps(t)).toBe(false);
     expect(t.access).toBe("ai");
+  });
+
+  it("envoie les outils IA texte et son vers Workers AI, jamais vers le VPS", () => {
+    for (const id of ["ai.summarize", "ai.translate", "ai.transcribe"]) {
+      const t = findTool(catalog, id)!;
+      expect(runsOnWorkersAi(t), id).toBe(true);
+      expect(runsOnVps(t), id).toBe(false);
+      expect(t.access, id).toBe("ai");
+    }
+    const ocr = findTool(catalog, "ai.ocr")!;
+    expect(ocr.execution).toBe("local");
+    expect(isServerTool(ocr)).toBe(false);
+    expect(validateOptions(findTool(catalog, "ai.translate")!, { target: "ja" })).toEqual({ ok: true, options: { target: "ja" } });
+    expect(validateOptions(findTool(catalog, "ai.translate")!, { target: "xx" }).ok).toBe(false);
   });
 
   it("valide les options et applique les valeurs par défaut", () => {
