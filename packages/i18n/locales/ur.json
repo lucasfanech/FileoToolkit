@@ -37,7 +37,7 @@
   "common.new": "نیا",
   "common.files": "{n} فائلیں",
   "common.pages": "{n} صفحات",
-  "common.pagesOne": "ایک صفحہ",
+  "common.pagesOne": "{n} صفحہ",
   "common.page": "صفحہ {n}",
   "common.or": "یا",
   "badge.local": "آپ کے آلے پر",
