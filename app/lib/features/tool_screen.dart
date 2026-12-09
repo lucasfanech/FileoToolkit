@@ -38,7 +38,7 @@ class ToolScreen extends ConsumerStatefulWidget {
 class _ToolScreenState extends ConsumerState<ToolScreen> {
   late final Tool? tool = ref.read(catalogProvider).byId(widget.toolId);
   final _files = <InFile>[];
-  late final Map<String, Object?> _values = tool?.defaults() ?? {};
+  late final Map<String, Object?> _values = tool?.defaultsFor(ref.read(settingsProvider).lang) ?? {};
   bool _useServer = false;
   bool _target2mb = false;
   String _password = '';

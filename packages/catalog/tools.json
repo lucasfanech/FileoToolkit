@@ -1665,6 +1665,7 @@
           "audio/wav",
           "audio/x-wav",
           "audio/ogg",
+          "audio/opus",
           "audio/webm"
         ],
         "maxFiles": 1

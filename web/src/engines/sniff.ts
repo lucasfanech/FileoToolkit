@@ -68,7 +68,24 @@ export function sniffBytes(b: Uint8Array, name = ""): Sniffed | null {
   if (ascii(b, 0, "{\\rtf")) return { mime: "application/rtf", ext: "rtf" };
   const text = new TextDecoder().decode(b.slice(0, 512)).trimStart();
   if (text.startsWith("<svg") || (text.startsWith("<?xml") && text.includes("<svg"))) return { mime: "image/svg+xml", ext: "svg" };
-  return byExt(ext);
+  return byExt(ext) ?? (looksLikeText(b) ? { mime: "text/plain", ext: "txt" } : null);
+}
+
+/** Texte brut : UTF-8 valide (fin de tampon tolérée) sans octet de contrôle binaire. */
+function looksLikeText(b: Uint8Array): boolean {
+  if (!b.length) return false;
+  const n = Math.min(b.length, 4096);
+  for (let i = 0; i < n; i++) {
+    const c = b[i];
+    if (c === 0x09 || c === 0x0a || c === 0x0d || c === 0x0c) continue;
+    if (c < 0x20 || c === 0x7f) return false;
+  }
+  let end = n;
+  for (let i = n - 1; i >= Math.max(0, n - 4); i--) {
+    if ((b[i] & 0xc0) === 0xc0) { end = i; break; }
+    if ((b[i] & 0x80) === 0) break;
+  }
+  try { new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(0, end)); return true; } catch { return false; }
 }
 
 const EXT: Record<string, string> = {

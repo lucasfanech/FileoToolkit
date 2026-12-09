@@ -72,7 +72,17 @@ class Tool {
   }
 
   Map<String, Object?> defaults() => {for (final o in options) if (o.def != null) o.key: o.def};
+
+  /// Valeurs par défaut, avec la langue de l'interface pour les options de langue (résumé, traduction).
+  Map<String, Object?> defaultsFor(String lang) => {
+        ...defaults(),
+        for (final o in options)
+          if (langOptions.contains(o.key) && o.values.contains(lang)) o.key: lang,
+      };
 }
+
+/// Options dont les valeurs sont des codes de langue (affichées avec le nom natif).
+const langOptions = {'lang', 'target'};
 
 class Catalog {
   Catalog(this.tools);
@@ -93,4 +103,4 @@ class Catalog {
     ..sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
 }
 
-const families = ['pdf', 'scan', 'images', 'video', 'audio', 'archives', 'qr', 'utilities'];
+const families = ['pdf', 'scan', 'images', 'ai', 'video', 'audio', 'archives', 'qr', 'utilities'];

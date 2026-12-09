@@ -62,14 +62,14 @@ class Api {
   String? get token => _prefs.getString(_tokenKey);
   set token(String? v) => v == null ? _prefs.remove(_tokenKey) : _prefs.setString(_tokenKey, v);
 
-  Future<dynamic> _call(String path, {String method = 'GET', Object? body, bool auth = true}) async {
+  Future<dynamic> _call(String path, {String method = 'GET', Object? body, bool auth = true, Duration timeout = const Duration(seconds: 30)}) async {
     final headers = <String, String>{if (body != null) 'content-type': 'application/json'};
     if (auth && token != null) headers['authorization'] = 'Bearer $token';
     final req = http.Request(method, Uri.parse('${Config.apiUrl}$path'))..headers.addAll(headers);
     if (body != null) req.body = jsonEncode(body);
     http.Response res;
     try {
-      res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 30)));
+      res = await http.Response.fromStream(await _client.send(req).timeout(timeout));
     } on Object {
       throw ApiError('network', 0);
     }
@@ -137,7 +137,9 @@ class Api {
     final up = created['upload'] as Map<String, dynamic>;
     await _upload(up['url'] as String, (up['headers'] as Map).cast<String, String>(), input, size, (p) => onUpdate('upload', p, null));
     if (cancelled()) throw ToolError('cancelled');
-    var job = JobView(await _call('/v1/jobs/${created['id']}/start', method: 'POST') as Map<String, dynamic>);
+    // Les outils exécutés par le Worker (IA, Images) répondent une fois le résultat prêt : délai plus long.
+    onUpdate('running', 0, null);
+    var job = JobView(await _call('/v1/jobs/${created['id']}/start', method: 'POST', timeout: const Duration(minutes: 5)) as Map<String, dynamic>);
     job = await _wait(job, onUpdate, cancelled);
     final dl = job.download;
     if (job.status != 'done' || dl == null) throw ApiError(job.error ?? 'engine_error', 500);

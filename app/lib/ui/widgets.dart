@@ -23,6 +23,8 @@ const _icons = <String, IconData>{
   'picture_as_pdf': Icons.picture_as_pdf_rounded, 'qr_code_2': Icons.qr_code_2_rounded, 'qr_code_scanner': Icons.qr_code_scanner_rounded,
   'signature': Icons.draw_rounded, 'unarchive': Icons.unarchive_rounded, 'video_settings': Icons.video_settings_rounded,
   'view_module': Icons.view_module_rounded, 'volume_off': Icons.volume_off_rounded,
+  'speech_to_text': Icons.record_voice_over_rounded, 'summarize': Icons.summarize_rounded, 'translate': Icons.translate_rounded,
+  'text_fields': Icons.text_fields_rounded,
 };
 
 IconData toolIcon(String name) => _icons[name] ?? Icons.bolt_rounded;
@@ -30,7 +32,7 @@ IconData toolIcon(String name) => _icons[name] ?? Icons.bolt_rounded;
 const familyIcons = <String, IconData>{
   'pdf': Icons.picture_as_pdf_rounded, 'scan': Icons.document_scanner_rounded, 'images': Icons.image_rounded,
   'video': Icons.movie_rounded, 'audio': Icons.graphic_eq_rounded, 'archives': Icons.folder_zip_rounded,
-  'qr': Icons.qr_code_2_rounded, 'utilities': Icons.info_rounded,
+  'qr': Icons.qr_code_2_rounded, 'utilities': Icons.info_rounded, 'ai': Icons.auto_awesome_rounded,
 };
 
 /// Couleurs des tuiles par famille (fond, encre).
@@ -38,7 +40,7 @@ const familyIcons = <String, IconData>{
   final p = c.pal;
   return switch (family) {
     'pdf' => (p.accentContainer, p.onAccentContainer),
-    'scan' || 'images' => (p.primaryContainer, p.onPrimaryContainer),
+    'scan' || 'images' || 'ai' => (p.primaryContainer, p.onPrimaryContainer),
     _ => (p.surfaceHigh, p.ink),
   };
 }
@@ -201,7 +203,7 @@ String errorText(Strings t, Object e) {
   if (e is ToolError) {
     final key = 'errors.${e.code}';
     if (t.has(key)) return t(key, e.params);
-    if (e is ApiError && e.code.startsWith('images_budget')) return t('errors.images_budget');
+    if (e is ApiError && (e.code.startsWith('images_budget') || e.code.startsWith('ai_budget'))) return t('errors.images_budget');
   }
   return t('errors.generic');
 }

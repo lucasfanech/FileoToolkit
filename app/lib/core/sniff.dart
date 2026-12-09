@@ -88,7 +88,31 @@ Sniffed? sniffBytes(Uint8List b, [String name = '']) {
   if (_ascii(b, 0, '{\\rtf')) return const Sniffed('application/rtf', 'rtf');
   final text = utf8.decode(b.sublist(0, b.length < 512 ? b.length : 512), allowMalformed: true).trimLeft();
   if (text.startsWith('<svg') || (text.startsWith('<?xml') && text.contains('<svg'))) return const Sniffed('image/svg+xml', 'svg');
-  return _byExt(ext);
+  return _byExt(ext) ?? (_looksLikeText(b) ? const Sniffed('text/plain', 'txt') : null);
+}
+
+/// Texte brut : UTF-8 valide (fin de tampon tolérée) sans octet de contrôle binaire.
+bool _looksLikeText(Uint8List b) {
+  final n = b.length < 4096 ? b.length : 4096;
+  for (var i = 0; i < n; i++) {
+    final c = b[i];
+    if (c == 0x09 || c == 0x0a || c == 0x0d || c == 0x0c) continue;
+    if (c < 0x20 || c == 0x7f) return false;
+  }
+  var end = n;
+  for (var i = n - 1; i >= 0 && i >= n - 4; i--) {
+    if ((b[i] & 0xc0) == 0xc0) {
+      end = i;
+      break;
+    }
+    if ((b[i] & 0x80) == 0) break;
+  }
+  try {
+    utf8.decode(b.sublist(0, end));
+    return true;
+  } on FormatException {
+    return false;
+  }
 }
 
 Sniffed? _byExt(String ext) {

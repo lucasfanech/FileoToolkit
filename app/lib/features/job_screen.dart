@@ -1,8 +1,10 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -383,6 +385,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
               Expanded(child: _action(context, Icons.open_in_new_rounded, t('result.open'), () => _open(e.outputs.first))),
             ],
           ]),
+          if (single && e.outputs.first.mime.startsWith('text/')) ...[
+            const SizedBox(height: 14),
+            _TextPreview(path: e.outputs.first.path, ai: catalog.byId(e.toolId)?.isAi ?? false),
+          ],
           if (!single) ...[
             const SizedBox(height: 14),
             for (final o in e.outputs.take(100))
@@ -473,6 +479,69 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         const SizedBox(height: 6),
         Text(label, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontWeight: FontWeight.w600, color: primary ? p.onPrimary : p.ink)),
       ]),
+    );
+  }
+}
+
+/// Aperçu d'un résultat texte (transcription, résumé, traduction, OCR), avec copie.
+class _TextPreview extends ConsumerStatefulWidget {
+  const _TextPreview({required this.path, required this.ai});
+  final String path;
+  final bool ai;
+  @override
+  ConsumerState<_TextPreview> createState() => _TextPreviewState();
+}
+
+class _TextPreviewState extends ConsumerState<_TextPreview> {
+  late final Future<String> _text = _read();
+
+  Future<String> _read() async {
+    final bytes = await File(widget.path).readAsBytes();
+    final s = utf8.decode(bytes, allowMalformed: true);
+    return s.length > 50000 ? '${s.substring(0, 50000)}…' : s;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ref.watch(tProvider);
+    final p = context.pal;
+    final tt = Theme.of(context).textTheme;
+    return FutureBuilder<String>(
+      future: _text,
+      builder: (context, snap) {
+        final text = snap.data;
+        if (text == null || text.trim().isEmpty) return const SizedBox.shrink();
+        return Tile(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text(t('result.textPreview'), style: tt.titleMedium)),
+              TextButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: text));
+                  if (context.mounted) toast(context, t('common.copied'));
+                },
+                icon: const Icon(Icons.content_copy_rounded, size: 18),
+                label: Text(t('common.copy')),
+              ),
+            ]),
+            const SizedBox(height: 8),
+            Container(
+              constraints: const BoxConstraints(maxHeight: 360),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: p.surfaceLow, borderRadius: BorderRadius.circular(14)),
+              child: SingleChildScrollView(child: SelectableText(text, style: tt.bodyMedium)),
+            ),
+            if (widget.ai) ...[
+              const SizedBox(height: 8),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.info_outline_rounded, size: 16, color: p.muted),
+                const SizedBox(width: 6),
+                Expanded(child: Text(t('result.aiNote'), style: tt.bodySmall?.copyWith(color: p.muted))),
+              ]),
+            ],
+          ]),
+        );
+      },
     );
   }
 }

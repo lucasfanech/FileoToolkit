@@ -36,7 +36,7 @@ const mimeByExt = {
   'heic': 'image/heic', 'svg': 'image/svg+xml', 'zip': 'application/zip', 'json': 'application/json', 'txt': 'text/plain',
   'mp4': 'video/mp4', 'mov': 'video/quicktime', 'mkv': 'video/x-matroska', 'webm': 'video/webm', 'avi': 'video/x-msvideo',
   'mp3': 'audio/mpeg', 'aac': 'audio/aac', 'm4a': 'audio/mp4', 'wav': 'audio/wav', 'flac': 'audio/flac', 'ogg': 'audio/ogg',
-  'opus': 'audio/opus',
+  'opus': 'audio/opus', 'srt': 'text/plain', 'md': 'text/markdown',
 };
 
 String mimeOf(String name) => mimeByExt[name.split('.').last.toLowerCase()] ?? 'application/octet-stream';

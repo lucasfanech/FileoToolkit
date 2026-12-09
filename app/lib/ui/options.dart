@@ -48,6 +48,7 @@ class OptionsForm extends StatelessWidget {
   String _label(String key) {
     if (tool.id == 'pdf.page-numbers' && key == 'start') return t('opt.startPage');
     if (tool.id == 'archive.zip' && key == 'level') return t('opt.compressionLevel');
+    if (tool.id == 'audio.transcribe' && key == 'to') return t('opt.textFormat');
     return t('opt.$key');
   }
 
@@ -61,6 +62,7 @@ class OptionsForm extends StatelessWidget {
   }
 
   String _valueLabel(String key, String v) {
+    if (langOptions.contains(key)) return langOf(v).native;
     final k = 'optv.$key.$v';
     if (t.has(k)) return t(k);
     if (key == 'rotate') return '$v°';
@@ -78,6 +80,17 @@ class OptionsForm extends StatelessWidget {
         final hidden = server ? const <String>{} : androidHiddenValues[tool.id]?[o.key] ?? const <String>{};
         final vals = o.values.where((x) => !hidden.contains(x)).toList();
         final labels = [for (final x in vals) _valueLabel(o.key, x)];
+        if (langOptions.contains(o.key)) {
+          // 15 langues : liste déroulante plutôt que des puces.
+          return DropdownButtonFormField<String>(
+            key: ValueKey('${tool.id}.${o.key}'),
+            initialValue: vals.contains('$v') ? '$v' : vals.first,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: label),
+            items: [for (var i = 0; i < vals.length; i++) DropdownMenuItem(value: vals[i], child: Text(labels[i]))],
+            onChanged: (x) => onChanged(o.key, x),
+          );
+        }
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: tt.labelLarge),
           const SizedBox(height: 8),
