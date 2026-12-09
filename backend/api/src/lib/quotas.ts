@@ -39,10 +39,37 @@ export async function takeCounter(db: D1Database, owner: string, period: string,
   return row !== null;
 }
 
-export async function giveBackCounter(db: D1Database, owner: string, period: string, kind: string): Promise<void> {
+export async function giveBackCounter(db: D1Database, owner: string, period: string, kind: string, amount = 1): Promise<void> {
   await db
-    .prepare(`UPDATE usage_counters SET count = MAX(count - 1, 0) WHERE owner = ?1 AND period = ?2 AND kind = ?3`)
-    .bind(owner, period, kind)
+    .prepare(`UPDATE usage_counters SET count = MAX(count - ?4, 0) WHERE owner = ?1 AND period = ?2 AND kind = ?3`)
+    .bind(owner, period, kind, amount)
+    .run();
+}
+
+/** Ajoute `amount` au compteur si le total reste sous `limit`. Renvoie false sinon (rien n'est ajouté). */
+export async function takeAmount(db: D1Database, owner: string, period: string, kind: string, amount: number, limit: number): Promise<boolean> {
+  if (amount <= 0) return true;
+  if (amount > limit) return false;
+  const row = await db
+    .prepare(
+      `INSERT INTO usage_counters (owner, period, kind, count) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT (owner, period, kind) DO UPDATE SET count = count + ?4 WHERE count + ?4 <= ?5
+       RETURNING count`,
+    )
+    .bind(owner, period, kind, amount, limit)
+    .first<{ count: number }>();
+  return row !== null;
+}
+
+/** Ajoute `amount` sans plafond (régularisation après coup d'une consommation réelle). */
+export async function addAmount(db: D1Database, owner: string, period: string, kind: string, amount: number): Promise<void> {
+  if (amount <= 0) return;
+  await db
+    .prepare(
+      `INSERT INTO usage_counters (owner, period, kind, count) VALUES (?1, ?2, ?3, ?4)
+       ON CONFLICT (owner, period, kind) DO UPDATE SET count = count + ?4`,
+    )
+    .bind(owner, period, kind, amount)
     .run();
 }
 
@@ -91,7 +118,7 @@ export async function availableCredits(db: D1Database, userId: string, now = Dat
  * le rendre si le traitement échoue de notre fait.
  */
 export type Charge =
-  | { type: "counter"; owner: string; period: string; kind: string }
+  | { type: "counter"; owner: string; period: string; kind: string; amount?: number }
   | { type: "credit"; id: string };
 
 export function serverJobLimit(plan: Plan, l: Limits): number {
@@ -152,7 +179,7 @@ export async function reserve(
 }
 
 export async function refund(env: AppEnv, charge: Charge): Promise<void> {
-  if (charge.type === "counter") await giveBackCounter(env.DB, charge.owner, charge.period, charge.kind);
+  if (charge.type === "counter") await giveBackCounter(env.DB, charge.owner, charge.period, charge.kind, charge.amount ?? 1);
   else await giveBackCredit(env.DB, charge.id);
 }
 
@@ -178,7 +205,37 @@ export async function reserveImagesBudget(env: AppEnv, now = Date.now()): Promis
   ];
 }
 
+/* ---------- Budget global Workers AI (10 000 neurones gratuits par jour) ---------- */
+
+/**
+ * Réserve une estimation de neurones dans le budget du jour. Au-delà du plafond,
+ * la fonction est indisponible plutôt que facturée. La réservation est ensuite
+ * ajustée à la consommation réelle (voir settleAiBudget).
+ */
+export async function reserveAiBudget(env: AppEnv, neurons: number, now = Date.now()): Promise<Charge> {
+  const l = limits(env);
+  const day = dayKey(now);
+  const amount = Math.max(1, Math.ceil(neurons));
+  if (!(await takeAmount(env.DB, GLOBAL, day, "ai_neurons", amount, l.aiNeuronsDailyCap ?? 9000))) {
+    throw unavailable("ai_budget_day", "Cette fonction IA est très demandée aujourd'hui. Réessayez demain.");
+  }
+  return { type: "counter", owner: GLOBAL, period: day, kind: "ai_neurons", amount };
+}
+
+/** Remplace la réservation par la consommation réelle. Renvoie la charge mise à jour. */
+export async function settleAiBudget(env: AppEnv, charge: Charge, actual: number): Promise<Charge> {
+  if (charge.type !== "counter" || charge.kind !== "ai_neurons") return charge;
+  const reserved = charge.amount ?? 1;
+  const real = Math.max(1, Math.ceil(actual));
+  if (real < reserved) await giveBackCounter(env.DB, charge.owner, charge.period, charge.kind, reserved - real);
+  else if (real > reserved) await addAmount(env.DB, charge.owner, charge.period, charge.kind, real - reserved);
+  return { ...charge, amount: real };
+}
+
 export function maxInputBytes(plan: Plan, tool: Tool, l: Limits): number {
-  const mb = tool.engine === "cf-images" ? l.cfImagesMaxInputMb : isPaid(plan) ? l.premiumMaxInputMb : l.freeMaxInputMb;
+  const mb =
+    tool.engine === "cf-images" ? l.cfImagesMaxInputMb
+    : tool.engine === "workers-ai" ? (l.aiMaxInputMb ?? 25)
+    : isPaid(plan) ? l.premiumMaxInputMb : l.freeMaxInputMb;
   return mb * 1024 * 1024;
 }

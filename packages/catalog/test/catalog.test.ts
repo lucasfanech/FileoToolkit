@@ -20,6 +20,27 @@ describe("catalogue", () => {
     expect(t.access).toBe("ai");
   });
 
+  it("exécute les outils IA de texte dans le Worker via Workers AI", () => {
+    const ids = ["audio.transcribe", "document.summarize", "document.translate", "image.ocr"];
+    for (const id of ids) {
+      const t = findTool(catalog, id)!;
+      expect(t, id).toBeDefined();
+      expect(t.engine, id).toBe("workers-ai");
+      expect(t.access, id).toBe("ai");
+      expect(t.family, id).toBe("ai");
+      expect(runsOnVps(t), id).toBe(false);
+      expect(isServerTool(t), id).toBe(true);
+    }
+    expect(validateOptions(findTool(catalog, "audio.transcribe")!, { to: "srt" })).toEqual({ ok: true, options: { to: "srt" } });
+    expect(validateOptions(findTool(catalog, "document.translate")!, { target: "xx" }).ok).toBe(false);
+    expect(validateOptions(findTool(catalog, "document.summarize")!, {})).toEqual({ ok: true, options: { length: "short", lang: "en" } });
+  });
+
+  it("compte 40 outils sur Android et 39 sur le web", () => {
+    expect(toolsFor(catalog, "android")).toHaveLength(40);
+    expect(toolsFor(catalog, "web")).toHaveLength(39);
+  });
+
   it("valide les options et applique les valeurs par défaut", () => {
     const t = findTool(catalog, "pdf.compress")!;
     expect(validateOptions(t, {})).toEqual({ ok: true, options: { level: "recommended" } });

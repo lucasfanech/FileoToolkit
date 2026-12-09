@@ -7,10 +7,12 @@ export type Priority = "MVP" | "V2" | "V3";
 /**
  * Moteur qui exécute un outil serveur.
  * - cf-images : Cloudflare Images, appelé directement par le Worker (synchrone).
+ * - workers-ai : modèles Workers AI (Whisper, LLM), appelés directement par le Worker (synchrone).
  * - les autres : conteneur jetable sur le VPS, via la file Queues.
  */
 export type Engine =
   | "cf-images"
+  | "workers-ai"
   | "libreoffice"
   | "ffmpeg"
   | "ghostscript"
@@ -73,9 +75,12 @@ export function isServerTool(t: Tool): boolean {
   return t.execution !== "local" && t.engine !== undefined;
 }
 
+/** Moteurs appelés directement par le Worker, sans passer par la file ni le VPS. */
+export const WORKER_ENGINES: readonly Engine[] = ["cf-images", "workers-ai"];
+
 /** Le moteur tourne-t-il sur le VPS (donc via la file) ? */
 export function runsOnVps(t: Tool): boolean {
-  return isServerTool(t) && t.engine !== "cf-images";
+  return isServerTool(t) && !WORKER_ENGINES.includes(t.engine!);
 }
 
 /**

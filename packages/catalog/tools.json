@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
-  "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS ou Cloudflare Images), local_or_server. platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
+  "updatedAt": "2026-12-09",
+  "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS, Cloudflare Images ou Workers AI), local_or_server. platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
   "tools": [
     {
       "id": "pdf.merge",
@@ -1639,6 +1639,202 @@
       "options": {},
       "icon": "description",
       "slug": "file-info",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.transcribe",
+      "family": "ai",
+      "name": {
+        "fr": "Transcrire un audio en texte",
+        "en": "Transcribe audio to text"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/aac",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/ogg",
+          "audio/webm"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "txt",
+            "srt"
+          ],
+          "default": "txt"
+        }
+      },
+      "timeoutSec": 120,
+      "icon": "speech_to_text",
+      "slug": "audio-to-text",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "document.summarize",
+      "family": "ai",
+      "name": {
+        "fr": "Résumer un document",
+        "en": "Summarize a document"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "text/plain"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "length": {
+          "type": "enum",
+          "values": [
+            "short",
+            "detailed"
+          ],
+          "default": "short"
+        },
+        "lang": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 120,
+      "icon": "summarize",
+      "slug": "summarize-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "document.translate",
+      "family": "ai",
+      "name": {
+        "fr": "Traduire un document",
+        "en": "Translate a document"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "text/plain"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "target": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 120,
+      "icon": "translate",
+      "slug": "translate-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.ocr",
+      "family": "ai",
+      "name": {
+        "fr": "Extraire le texte d'une image (OCR)",
+        "en": "Image to text (OCR)"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {},
+      "timeoutSec": 120,
+      "icon": "text_fields",
+      "slug": "image-to-text",
       "platforms": [
         "web",
         "android"

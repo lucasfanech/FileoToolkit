@@ -22,6 +22,10 @@ export interface Limits {
   freeMaxInputMb: number;
   premiumMaxInputMb: number;
   cfImagesMaxInputMb: number;
+  /** Taille maximale d'un fichier envoyé à Workers AI (transcription, résumé, traduction, OCR). */
+  aiMaxInputMb: number;
+  /** Budget global Workers AI par jour UTC, en neurones (10 000 gratuits par jour chez Cloudflare). */
+  aiNeuronsDailyCap: number;
 }
 
 export function limits(env: AppEnv): Limits {

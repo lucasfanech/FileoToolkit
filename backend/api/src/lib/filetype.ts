@@ -18,6 +18,11 @@ export type Kind =
   | "raf"
   | "rw2"
   | "mobi"
+  | "mp3"
+  | "aac" // flux ADTS
+  | "wav"
+  | "ogg"
+  | "text" // texte brut UTF-8 (aucune signature : absence d'octets de contrôle binaires)
   | "unknown";
 
 const ascii = (b: Uint8Array, start: number, len: number) => String.fromCharCode(...b.subarray(start, start + len));
@@ -40,7 +45,37 @@ export function sniff(b: Uint8Array): Kind {
   if (ascii(b, 0, 4) === "II*\0" || ascii(b, 0, 4) === "MM\0*") return "tiff";
   if (ascii(b, 0, 15) === "FUJIFILMCCD-RAW") return "raf";
   if (b.length >= 68 && ascii(b, 60, 8) === "BOOKMOBI") return "mobi";
+  if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 4) === "WAVE") return "wav";
+  if (ascii(b, 0, 4) === "OggS") return "ogg";
+  if (ascii(b, 0, 3) === "ID3") return "mp3";
+  // Synchronisation de trame MPEG : couche 00 = AAC (ADTS), sinon MP3.
+  if (b[0] === 0xff && (b[1]! & 0xe0) === 0xe0) return (b[1]! & 0x06) === 0 ? "aac" : "mp3";
+  if (looksLikeText(b)) return "text";
   return "unknown";
+}
+
+/** Texte brut : UTF-8 (BOM accepté) sans octet de contrôle binaire. */
+function looksLikeText(b: Uint8Array): boolean {
+  for (const c of b) {
+    if (c === 0x09 || c === 0x0a || c === 0x0d || c === 0x0c) continue;
+    if (c < 0x20 || c === 0x7f) return false;
+  }
+  // Les premiers octets peuvent couper un caractère multi-octets en fin de tampon : on tolère la fin.
+  try {
+    new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(trimPartial(b));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function trimPartial(b: Uint8Array): Uint8Array {
+  let end = b.length;
+  for (let i = b.length - 1; i >= Math.max(0, b.length - 4); i--) {
+    if ((b[i]! & 0xc0) === 0xc0) { end = i; break; } // début d'une séquence possiblement incomplète
+    if ((b[i]! & 0x80) === 0) break;
+  }
+  return b.subarray(0, end);
 }
 
 const MIME_KIND: Record<string, Kind> = {
@@ -78,6 +113,15 @@ const MIME_KIND: Record<string, Kind> = {
   "image/x-adobe-dng": "tiff",
   "image/x-fuji-raf": "raf",
   "image/x-panasonic-rw2": "rw2",
+  "audio/mpeg": "mp3",
+  "audio/aac": "aac",
+  "audio/mp4": "isobmff",
+  "audio/x-m4a": "isobmff",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/webm": "matroska",
+  "text/plain": "text",
 };
 
 /** Le contenu réel correspond-il à l'un des types MIME acceptés par l'outil ? */
@@ -105,6 +149,11 @@ export function extensionFor(declaredMime: string): string {
     "application/epub+zip": "epub",
     "video/quicktime": "mov",
     "video/webm": "webm",
+    "audio/mp4": "m4a",
+    "audio/x-m4a": "m4a",
+    "audio/webm": "webm",
+    "audio/ogg": "ogg",
+    "text/plain": "txt",
     "image/x-canon-cr2": "cr2",
     "image/x-canon-cr3": "cr3",
     "image/x-nikon-nef": "nef",
@@ -114,6 +163,7 @@ export function extensionFor(declaredMime: string): string {
   const byKind: Partial<Record<Kind, string>> = {
     pdf: "pdf", rtf: "rtf", jpeg: "jpg", png: "png", webp: "webp", gif: "gif",
     isobmff: "mp4", matroska: "mkv", avi: "avi", raf: "raf", rw2: "rw2", mobi: "mobi", tiff: "tiff", zip: "zip", ole: "bin",
+    mp3: "mp3", aac: "aac", wav: "wav", ogg: "ogg", text: "txt",
   };
   return byMime[declaredMime] ?? byKind[kind] ?? "bin";
 }

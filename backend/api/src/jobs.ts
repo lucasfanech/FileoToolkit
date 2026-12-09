@@ -2,10 +2,11 @@ import { runsOnVps, type Tool } from "@fileo/catalog";
 import { limits, type AppEnv, type SessionUser } from "./env";
 import type { JobUpdate } from "./do/job-progress";
 import { badRequest, conflict, notFound, tooLarge, ApiError } from "./lib/errors";
-import { extensionFor, matchesAccepted, sniff } from "./lib/filetype";
+import { extensionFor, matchesAccepted, sniff, type Kind } from "./lib/filetype";
+import { AiInputError, estimateNeurons, isBudgetError, runAiTool, type AiBinding } from "./ai";
 import { hmacSha256, randomId, safeEqual } from "./lib/ids";
 import { presignGet, presignPut } from "./lib/presign";
-import { maxInputBytes, refund, reserve, reserveImagesBudget, resolvePlan, type Charge } from "./lib/quotas";
+import { maxInputBytes, refund, reserve, reserveAiBudget, reserveImagesBudget, resolvePlan, settleAiBudget, type Charge } from "./lib/quotas";
 import { MINUTE } from "./lib/time";
 
 export type JobStatus = JobUpdate["status"];
@@ -58,6 +59,8 @@ const OUTPUT_MIME: Record<string, string> = {
   epub: "application/epub+zip",
   mobi: "application/x-mobipocket-ebook",
   azw3: "application/vnd.amazon.ebook",
+  txt: "text/plain; charset=utf-8",
+  srt: "text/plain; charset=utf-8",
 };
 
 /** Extension et type du fichier produit (option « to » quand l'outil en a une). */
@@ -148,6 +151,7 @@ export async function startJob(env: AppEnv, user: SessionUser, tool: Tool, job: 
   const charges: Charge[] = [await reserve(env, user, plan, tool, job.id, now)];
   try {
     if (tool.engine === "cf-images") charges.push(...(await reserveImagesBudget(env, now)));
+    if (tool.engine === "workers-ai") charges.push(await reserveAiBudget(env, estimateNeurons(tool, head.size), now));
   } catch (e) {
     await Promise.all(charges.map((c) => refund(env, c)));
     throw e;
@@ -166,10 +170,13 @@ export async function startJob(env: AppEnv, user: SessionUser, tool: Tool, job: 
     return queued;
   }
 
-  // Cloudflare Images : traitement synchrone dans le Worker (flux, sans charger l'image en mémoire).
   await env.DB.prepare(`UPDATE jobs SET status = 'running', input_size = ?2, charge_json = ?3, started_at = ?4 WHERE id = ?1`)
     .bind(job.id, head.size, JSON.stringify(charges), now)
     .run();
+
+  if (tool.engine === "workers-ai") return runWorkersAiJob(env, tool, job, kind, head.size, charges);
+
+  // Cloudflare Images : traitement synchrone dans le Worker (flux, sans charger l'image en mémoire).
   try {
     const { ext, mime } = outputFor(tool, JSON.parse(job.options_json));
     const outputKey = `out/${job.id}/result.${ext}`;
@@ -183,6 +190,50 @@ export async function startJob(env: AppEnv, user: SessionUser, tool: Tool, job: 
   } catch (e) {
     console.error("cf-images", job.id, String(e));
     return await failJob(env, job.id, "engine_error", true);
+  }
+}
+
+/**
+ * Workers AI : traitement synchrone dans le Worker, résultat texte (UTF-8) écrit dans R2.
+ * Le budget de neurones réservé est ramené à la consommation réelle. En cas d'échec,
+ * le quota ou le crédit de l'utilisateur est rendu ; les neurones déjà consommés restent comptés.
+ */
+async function runWorkersAiJob(env: AppEnv, tool: Tool, job: JobRow, kind: Kind, size: number, charges: Charge[]): Promise<JobRow> {
+  let called = false;
+  const ai: AiBinding = {
+    run: (model, inputs) => {
+      called = true;
+      return (env.AI as unknown as AiBinding).run(model, inputs);
+    },
+    toMarkdown: (doc, options) => (env.AI as unknown as AiBinding).toMarkdown(doc, options),
+  };
+  const read = async () => {
+    const src = await env.FILES.get(job.input_key);
+    if (!src) throw new Error("entrée disparue");
+    return src;
+  };
+  const budgetIndex = charges.findIndex((c) => c.type === "counter" && c.kind === "ai_neurons");
+  try {
+    const options = JSON.parse(job.options_json) as Record<string, unknown>;
+    const { ext, mime } = outputFor(tool, options);
+    const result = await runAiTool(ai, tool, options, { kind, mime: job.input_mime, size, read });
+    if (budgetIndex >= 0) {
+      charges[budgetIndex] = await settleAiBudget(env, charges[budgetIndex]!, result.neurons);
+      await env.DB.prepare(`UPDATE jobs SET charge_json = ?2 WHERE id = ?1`).bind(job.id, JSON.stringify(charges)).run();
+    }
+    const outputKey = `out/${job.id}/result.${ext}`;
+    const body = new TextEncoder().encode(result.text.endsWith("\n") ? result.text : `${result.text}\n`);
+    const put = await env.FILES.put(outputKey, body, { httpMetadata: { contentType: mime } });
+    return await completeJob(env, job.id, { outputKey, outputMime: mime, outputSize: put?.size ?? body.byteLength });
+  } catch (e) {
+    const code = e instanceof AiInputError ? e.code : isBudgetError(e) ? "ai_budget_day" : "engine_error";
+    if (!(e instanceof AiInputError)) console.error("workers-ai", job.id, tool.id, String(e));
+    if (called && budgetIndex >= 0 && code !== "ai_budget_day") {
+      // Le modèle a tourné : on garde la réservation de neurones, on ne rend que la part de l'utilisateur.
+      const userCharges = charges.filter((_, i) => i !== budgetIndex);
+      await env.DB.prepare(`UPDATE jobs SET charge_json = ?2 WHERE id = ?1`).bind(job.id, JSON.stringify(userCharges)).run();
+    }
+    return await failJob(env, job.id, code, true);
   }
 }
 
