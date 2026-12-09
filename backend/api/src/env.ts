@@ -14,7 +14,6 @@ export interface Limits {
   guestServerJobsPerDay: number;
   freeServerJobsPerDay: number;
   premiumServerJobsPerDay: number;
-  freeRewardsPerDay: number;
   premiumAiPerDay: number;
   lifetimeAiPerMonth: number;
   imagesMonthlyCap: number;
