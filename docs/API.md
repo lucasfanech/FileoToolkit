@@ -41,10 +41,26 @@ Codes d'erreur utiles à l'interface :
 | `premium_required` | 403 | Écran Premium |
 | `file_too_large` | 413 | Taille maximale de l'offre |
 | `file_type_mismatch` | 415 | Le fichier n'est pas du format annoncé |
-| `images_budget_day`, `images_budget_month` | 503 | Fonction momentanément indisponible |
+| `images_budget_day`, `images_budget_month`, `ai_budget_day` | 503 | Fonction momentanément indisponible |
 | `rate_limited` | 429 | Réessayer dans une minute |
 
 Erreurs de tâche (`error` quand `status = "failed"`) : `unprocessable_file` (fichier en cause, quota consommé), `timeout`, `engine_error`, `engine_unavailable` (quota rendu).
+
+## Outils IA sans fichier (Workers AI)
+
+Résumé, traduction et transcription ne passent pas par `/v1/jobs` (réponse `400 use_ai_endpoint`) : le client prépare le contenu sur l'appareil et l'envoie dans la requête. Rien n'est stocké.
+
+```
+POST /v1/ai/run { tool: "ai.summarize", options: { length: "short" | "detailed", lang }, text }  -> { text }
+POST /v1/ai/run { tool: "ai.translate", options: { target }, text }                             -> { text }
+POST /v1/ai/run { tool: "ai.transcribe", audio }                                                -> { text, srt, language?, duration? }
+```
+
+- `text` : texte extrait du PDF, DOCX, TXT ou MD ; 60 000 caractères au plus pour le résumé, 30 000 pour la traduction (découpée en morceaux côté serveur). `lang` et `target` : un des 15 codes de langue.
+- `audio` : MP3 mono 16 kHz 32 kbit/s en base64, 10 minutes au plus (6 Mo).
+- Accès comme la suppression de fond : Premium (quota IA du jour ou du mois) ou un crédit de pub récompensée, sinon `403 reward_required`. Échec du modèle : quota ou crédit rendu.
+- Erreurs propres : `no_text` (422, document sans texte : passer par l'OCR), `text_too_long` (413, `details.max`), `file_type_mismatch` (415, le son n'est pas un MP3), `ai_budget_day` (503, plafond global du jour), `engine_error` (502).
+- L'OCR (`ai.ocr`) tourne entièrement sur l'appareil (ML Kit, tesseract.js) : aucun appel.
 
 ## Récompenses (app Android)
 

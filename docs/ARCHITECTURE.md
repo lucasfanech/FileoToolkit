@@ -18,6 +18,7 @@ flowchart LR
     Q[[Queues<br/>fileo-jobs]]
     DO[Durable Object<br/>progression WebSocket]
     IMG[Cloudflare Images<br/>segment=foreground]
+    WAI[Workers AI<br/>Gemma 4, Whisper]
     CRON((Cron<br/>toutes les 15 min))
   end
   subgraph VPS["VPS Hostinger KVM 1 (UE)"]
@@ -34,6 +35,7 @@ flowchart LR
   API --> KV
   API -- outils VPS --> Q
   API -- outils Images --> IMG
+  API -- résumé, traduction, transcription --> WAI
   IMG --> R2
   RUN -- HTTP pull --> Q
   RUN -- claim / complete --> API
@@ -71,6 +73,16 @@ Le Worker ne touche jamais au contenu d'un fichier lourd : en offre gratuite, il
 7. En cas d'échec dû au service (délai, panne), le quota ou le crédit est **rendu**. S'il est dû au fichier (corrompu, protégé), il ne l'est pas.
 
 Une tâche bloquée plus de 6 h est abandonnée par le Cron, avec remboursement.
+
+## Outils IA
+
+| Outil | Où | Moteur |
+|---|---|---|
+| `ai.ocr` (texte d'une image) | Appareil, gratuit | ML Kit (Android : latin, chinois, japonais, devanagari selon la langue) ; tesseract.js dans le navigateur |
+| `ai.summarize`, `ai.translate` | Texte extrait sur l'appareil, puis `POST /v1/ai/run` | Workers AI `@cf/google/gemma-4-26b-a4b-it` (traduction par morceaux de 3 500 caractères) |
+| `ai.transcribe` | Son réencodé en MP3 mono 16 kHz sur l'appareil (FFmpegKit, ffmpeg.wasm), 10 min, puis `POST /v1/ai/run` | Workers AI `@cf/openai/whisper-large-v3-turbo` (texte + SRT) |
+
+Pas de fichier dans R2 ni de tâche en D1 : le contenu arrive dans la requête et le résultat repart dans la réponse. Accès `ai` (Premium ou crédit de pub), même compteur que la suppression de fond, plus un plafond global `aiGlobalDailyCap` pour rester dans les 10 000 neurones gratuits par jour (un appel coûte de 200 à 500 neurones). Le modèle est prévenu que le document est une donnée, pas une consigne. Les modèles tournent sur le réseau Cloudflare, sans garantie de région UE : la FAQ des outils IA le dit sans parler de « serveurs UE ».
 
 ## Zéro rétention
 
