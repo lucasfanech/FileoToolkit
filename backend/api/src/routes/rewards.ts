@@ -17,6 +17,7 @@ rewardRoutes.get("/admob/ssv", async (c) => {
   const rawQuery = new URL(c.req.url).search.replace(/^\?/, "");
   const reward = await verifyAdmobCallback(rawQuery, await fetchAdmobKeys());
   if (!reward) return c.text("invalid signature", 400);
+  if (!reward.userId) return c.text("ok");
 
   const allowedUnits = list(c.env.ADMOB_AD_UNIT_IDS);
   if (allowedUnits.length && !allowedUnits.includes(reward.adUnit)) return c.text("unknown ad unit", 400);

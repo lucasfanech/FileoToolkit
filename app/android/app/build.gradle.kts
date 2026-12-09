@@ -34,7 +34,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Identifiant d'app AdMob : celui de test par défaut (-PadmobAppId=... en production).
+        // Identifiant d'app AdMob : celui de test en debug, celui de Fileo en release (-PadmobAppId=... pour forcer).
         manifestPlaceholders["admobAppId"] = (project.findProperty("admobAppId") as String?) ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
@@ -51,6 +51,7 @@ android {
 
     buildTypes {
         release {
+            manifestPlaceholders["admobAppId"] = (project.findProperty("admobAppId") as String?) ?: "ca-app-pub-3147810181691109~4038545138"
             signingConfig = if (keyFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true

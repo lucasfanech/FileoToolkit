@@ -7,9 +7,14 @@ class Config {
   static const googleServerClientId = String.fromEnvironment('FILEO_GOOGLE_SERVER_CLIENT_ID', defaultValue: '865824813329-87qvanib5655n0kd94s72pp9sh1l4j5d.apps.googleusercontent.com');
   /// Clé publique RevenueCat pour Google Play (goog_...).
   static const revenueCatKey = String.fromEnvironment('FILEO_REVENUECAT_KEY');
-  static const admobBanner = String.fromEnvironment('FILEO_ADMOB_BANNER', defaultValue: 'ca-app-pub-3940256099942544/9214589741');
-  static const admobInterstitial = String.fromEnvironment('FILEO_ADMOB_INTERSTITIAL', defaultValue: 'ca-app-pub-3940256099942544/1033173712');
-  static const admobRewarded = String.fromEnvironment('FILEO_ADMOB_REWARDED', defaultValue: 'ca-app-pub-3940256099942544/5224354917');
+  // Blocs AdMob : ceux de Fileo en release, ceux de test de Google en debug (jamais de vraies pubs en développement).
+  static const _release = bool.fromEnvironment('dart.vm.product');
+  static const admobBanner = String.fromEnvironment('FILEO_ADMOB_BANNER',
+      defaultValue: _release ? 'ca-app-pub-3147810181691109/9618174871' : 'ca-app-pub-3940256099942544/9214589741');
+  static const admobInterstitial = String.fromEnvironment('FILEO_ADMOB_INTERSTITIAL',
+      defaultValue: _release ? 'ca-app-pub-3147810181691109/3730268428' : 'ca-app-pub-3940256099942544/1033173712');
+  static const admobRewarded = String.fromEnvironment('FILEO_ADMOB_REWARDED',
+      defaultValue: _release ? 'ca-app-pub-3147810181691109/7505861900' : 'ca-app-pub-3940256099942544/5224354917');
   static const contactEmail = String.fromEnvironment('FILEO_CONTACT', defaultValue: 'contact@alpinecode.tech');
   static const version = '1.0.0';
 
