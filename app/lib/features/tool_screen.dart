@@ -13,6 +13,7 @@ import '../core/config.dart';
 import '../core/i18n.dart';
 import '../core/sniff.dart';
 import '../core/state.dart';
+import '../engines/ai.dart' as ai;
 import '../engines/info.dart';
 import '../engines/qr.dart' as qr;
 import '../engines/types.dart';
@@ -63,6 +64,11 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
     super.initState();
     if (tool != null) {
       if (tool!.isServerOnly) _useServer = true;
+      // Outils IA : langue du résumé et langue cible = langue de l'interface par défaut.
+      final lang = ref.read(settingsProvider).lang;
+      for (final key in const ['target', 'lang']) {
+        if (tool!.options.any((o) => o.key == key)) _values[key] = lang;
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(settingsProvider.notifier).used(tool!.id);
         _add(widget.initial);
@@ -177,7 +183,12 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
         ],
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 120), children: [
-        PrivacyBanner(server: _useServer, text: _useServer ? t('tool.server') : (tool_.canUseServer && !_useServer ? t('tool.local') : privacy)),
+        PrivacyBanner(
+          server: _useServer,
+          text: tool_.engine == 'workers-ai'
+              ? t(tool_.id == 'ai.transcribe' ? 'tool.aiAudio' : 'tool.ai')
+              : _useServer ? t('tool.server') : (tool_.canUseServer && !_useServer ? t('tool.local') : privacy),
+        ),
         const SizedBox(height: 14),
         Text(t('tools.${tool_.id}.desc'), style: tt.bodyMedium?.copyWith(color: p.muted)),
         const SizedBox(height: 14),
@@ -376,8 +387,19 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
             ),
           ),
         ),
+      if (_aiHint(tool) case final hint?)
+        Padding(padding: const EdgeInsets.only(top: 8), child: Text(hint, style: tt.bodySmall?.copyWith(color: p.muted))),
     ];
   }
+
+  /// Précision sous les options des outils IA (plafonds, conseils).
+  String? _aiHint(Tool tool) => switch (tool.id) {
+        'ai.ocr' => t('ai.ocrNote'),
+        'ai.summarize' => t('ai.textLimit', {'n': ai.summaryMaxChars}),
+        'ai.translate' => t('ai.textLimit', {'n': ai.translateMaxChars}),
+        'ai.transcribe' => t('ai.audioLimit'),
+        _ => null,
+      };
 
   List<Widget> _infoResults(BuildContext context) {
     final tt = Theme.of(context).textTheme;

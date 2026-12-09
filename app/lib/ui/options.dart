@@ -17,6 +17,8 @@ Set<String> hiddenOptions(String toolId, Map<String, Object?> o) => switch (tool
       'pdf.compress' => {'level'},
       'pdf.protect' || 'pdf.unlock' || 'archive.extract' => {'password'},
       'qr.generate' => {'type', 'format'},
+      // Langue du résumé : celle de l'interface.
+      'ai.summarize' => {'lang'},
       _ => {},
     };
 
@@ -61,6 +63,8 @@ class OptionsForm extends StatelessWidget {
   }
 
   String _valueLabel(String key, String v) {
+    // Langues : leur nom dans la langue elle-même.
+    if (key == 'target' || key == 'lang') return langOf(v).native;
     final k = 'optv.$key.$v';
     if (t.has(k)) return t(k);
     if (key == 'rotate') return '$v°';

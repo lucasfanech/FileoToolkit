@@ -5,6 +5,7 @@ import { list, type AppEnv, type HonoEnv } from "./env";
 import { ApiError } from "./lib/errors";
 import { getCatalog } from "./catalog";
 import { dailyCleanup, purgeExpiredFiles } from "./cron/purge";
+import { aiRoutes } from "./routes/ai";
 import { authRoutes } from "./routes/auth";
 import { internalRoutes } from "./routes/internal";
 import { jobRoutes } from "./routes/jobs";
@@ -38,6 +39,7 @@ app.get("/v1/catalog", async (c) => {
 app.route("/v1/auth", authRoutes);
 app.route("/v1/me", meRoutes);
 app.route("/v1/jobs", jobRoutes);
+app.route("/v1/ai", aiRoutes);
 app.route("/v1/rewards", rewardRoutes);
 app.route("/v1/webhooks", webhookRoutes);
 app.route("/internal", internalRoutes);

@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { findTool, isServerTool, validateOptions } from "@fileo/catalog";
+import { findTool, isServerTool, runsOnWorkersAi, validateOptions } from "@fileo/catalog";
 import type { HonoEnv } from "../env";
 import { rateLimit, requireUser } from "../auth";
 import { getCatalog } from "../catalog";
@@ -32,6 +32,7 @@ jobRoutes.post("/", async (c) => {
   const tool = findTool(await getCatalog(c.env), body.tool);
   if (!tool || !tool.enabled) throw notFound("Outil inconnu ou désactivé");
   if (!isServerTool(tool)) throw badRequest("local_only", "Cet outil s'exécute sur l'appareil, pas sur le serveur.");
+  if (runsOnWorkersAi(tool)) throw badRequest("use_ai_endpoint", "Cet outil IA passe par POST /v1/ai/run, sans fichier envoyé.");
   const opts = validateOptions(tool, body.options);
   if (!opts.ok) throw badRequest("invalid_options", "Options invalides", opts.errors);
   const job = await createJob(c.env, c.get("user"), tool, opts.options, { mime: body.input.mime, size: body.input.size });

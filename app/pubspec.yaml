@@ -36,6 +36,7 @@ dependencies:
   qr: ^3.0.2
   mobile_scanner: ^7.5.0
   google_mlkit_document_scanner: ^0.7.2
+  google_mlkit_text_recognition: ^1.0.3
   # Comptes, paiement, publicité
   google_sign_in: ^7.2.0
   purchases_flutter: ^12.1.0
