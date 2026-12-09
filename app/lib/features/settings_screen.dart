@@ -66,6 +66,15 @@ class SettingsScreen extends ConsumerWidget {
                 Expanded(child: Text(t('settings.serverToday', {'left': me.serverLeft, 'max': me.serverLimit}), style: tt.bodyMedium)),
                 if (me.rewardCredits > 0) Text(t('settings.credits', {'n': me.rewardCredits}), style: tt.bodySmall),
               ]),
+              // Comptes gratuits : autant de vidéos que voulu, chacune ajoute un crédit (valable 24 h).
+              if (!me.isPremium) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => showRewardSheet(context, ref),
+                  icon: const Icon(Icons.play_circle_rounded),
+                  label: Text(t('premium.rewarded')),
+                ),
+              ],
             ],
             const SizedBox(height: 12),
             if (me?.isGoogle != true)

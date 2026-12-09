@@ -52,7 +52,7 @@
     "ADMOB_AD_UNIT_IDS": "",
     "FILE_TTL_MINUTES": "45",
     "SIGNED_URL_TTL_SECONDS": "900",
-    "LIMITS": "{\"guestServerJobsPerDay\":1,\"freeServerJobsPerDay\":3,\"premiumServerJobsPerDay\":100,\"freeRewardsPerDay\":3,\"premiumAiPerDay\":30,\"lifetimeAiPerMonth\":100,\"imagesMonthlyCap\":4500,\"imagesDailyCap\":150,\"freeMaxInputMb\":100,\"premiumMaxInputMb\":500,\"cfImagesMaxInputMb\":20,\"aiGlobalDailyCap\":25}"
+    "LIMITS": "{\"guestServerJobsPerDay\":1,\"freeServerJobsPerDay\":3,\"premiumServerJobsPerDay\":100,\"freeRewardsPerDay\":50,\"premiumAiPerDay\":30,\"lifetimeAiPerMonth\":100,\"imagesMonthlyCap\":4500,\"imagesDailyCap\":150,\"freeMaxInputMb\":100,\"premiumMaxInputMb\":500,\"cfImagesMaxInputMb\":20,\"aiGlobalDailyCap\":25}"
   }
 
   // Secrets (wrangler secret put …), jamais dans ce fichier :

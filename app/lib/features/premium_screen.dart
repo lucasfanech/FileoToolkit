@@ -175,8 +175,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: () async {
+              // On reste sur l'écran : l'utilisateur peut enchaîner plusieurs vidéos pour cumuler des crédits.
               final r = await showRewardSheet(context, ref);
-              if (r == RewardChoice.watched && context.mounted) Navigator.pop(context);
+              final n = ref.read(sessionProvider).me?.rewardCredits ?? 0;
+              if (r == RewardChoice.watched && context.mounted) toast(context, t('settings.credits', {'n': n}));
             },
             icon: const Icon(Icons.play_circle_rounded),
             label: Text(t('premium.rewarded')),
