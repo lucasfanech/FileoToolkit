@@ -3,7 +3,7 @@ import { makeT, type Dict } from "../../../../packages/i18n/src/index.ts";
 import { ALL_VISIBLE, acceptFor, findWebTool, toolUrl, type Tool } from "../../lib/catalog";
 import { CONFIG } from "../../lib/config";
 import { formatBytes, localePath, type LangCode } from "../../lib/i18n";
-import { ApiError, deleteJob, fetchMe, runServerJob, session, type JobView } from "../../lib/api";
+import { ApiError, deleteJob, fetchMe, runAi, runServerJob, session, type JobView } from "../../lib/api";
 import { putHandoff, takeHandoff } from "../../lib/handoff";
 import { accepts, baseName, sniff, type Sniffed } from "../../engines/sniff";
 import { ToolError, type OutFile, type Opts } from "../../engines/types";
@@ -22,17 +22,21 @@ interface Item { file: File; kind: Sniffed | null }
 const MEDIA = /^(video|audio)\./;
 const REORDER = new Set(["pdf.merge", "pdf.from-images", "archive.zip"]);
 const AUTO_INFO = new Set(["image.metadata", "file.info", "qr.scan"]);
+type Stage = "local" | "engine" | "upload" | "queued" | "running" | "extract" | "audio" | "ai";
 
 export default function ToolApp({ toolId, lang, strings, preset, accept }: Props) {
   const t = useMemo(() => makeT(strings, strings), [strings]);
   const tool = findWebTool(toolId)!;
   const [items, setItems] = useState<Item[]>([]);
   const [phase, setPhase] = useState<Phase>("select");
-  const [opts, setOpts] = useState<Opts>(() => defaults(tool, preset));
+  // Outils IA : langue du résumé et langue cible = langue de l'interface par défaut.
+  const [opts, setOpts] = useState<Opts>(() => defaults(tool, { ...(tool.options.target ? { target: lang } : {}), ...(tool.options.lang ? { lang } : {}), ...(preset ?? {}) }));
   const [extra, setExtra] = useState<Record<string, any>>({ target2mb: true });
   const [useServer, setUseServer] = useState(tool.execution === "server");
-  const [progress, setProgress] = useState({ ratio: 0, label: "", stage: "local" as "local" | "engine" | "upload" | "queued" | "running", queue: 0 });
+  const [progress, setProgress] = useState({ ratio: 0, label: "", stage: "local" as Stage, queue: 0 });
   const [outputs, setOutputs] = useState<OutFile[]>([]);
+  const [resultText, setResultText] = useState<string | null>(null);
+  const [truncated, setTruncated] = useState(false);
   const [job, setJob] = useState<JobView | null>(null);
   const [error, setError] = useState<{ code: string; params?: Record<string, string | number> } | null>(null);
   const [modal, setModal] = useState<null | "login" | "quota" | "ai">(null);
@@ -43,6 +47,8 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   const maxFiles = Math.max(1, tool.inputs.maxFiles);
   const multiple = maxFiles > 1;
   const isServer = tool.execution === "server" || (tool.execution === "local_or_server" && useServer);
+  /** Outil IA sans fichier envoyé : texte ou son préparé ici, puis POST /v1/ai/run. */
+  const aiServer = tool.engine === "workers-ai";
 
   useEffect(() => {
     takeHandoff().then((files) => files.length && addFiles(files));
@@ -65,7 +71,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     if (tool.id === "pdf.pages") setExtra((e) => ({ ...e, pages: [] }));
   };
 
-  const reset = () => { setItems([]); setOutputs([]); setPhase("select"); setError(null); setJob(null); setDeleted(false); };
+  const reset = () => { setItems([]); setOutputs([]); setResultText(null); setTruncated(false); setPhase("select"); setError(null); setJob(null); setDeleted(false); };
 
   const canRun = () => {
     if (!items.length) return false;
@@ -92,10 +98,46 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     if (!isServer && tooBig) { setError({ code: "tooLargeLocal", params: { max: CONFIG.localMaxMb } }); return; }
     if (isServer && !session.token) { setModal("login"); return; }
     setPhase("processing");
-    setProgress({ ratio: 0, label: "", stage: isServer ? "upload" : "local", queue: 0 });
+    setProgress({ ratio: 0, label: "", stage: aiServer ? (tool.id === "ai.transcribe" ? "audio" : "extract") : isServer ? "upload" : "local", queue: 0 });
+    setResultText(null);
+    setTruncated(false);
     try {
       let outs: OutFile[];
-      if (isServer) {
+      let text: string | null = null;
+      const localProgress = (ratio: number, label?: string) =>
+        setProgress((p) => ({ ...p, ratio, label: label === "engine" ? t("processing.loadingEngine") : label ?? p.label, stage: label === "engine" ? "engine" : "local" }));
+      if (tool.id === "ai.ocr") {
+        const A = await import("../../engines/ai");
+        const pages = await A.ocr(items.map((x) => x.file), items.map((x) => x.kind), lang, localProgress);
+        if (!pages.some((p) => p.text)) throw new ToolError("ocr_empty");
+        text = pages.length === 1 ? pages[0].text : pages.map((p) => `--- ${p.name} ---\n${p.text}`).join("\n\n");
+        outs = [A.textFile(`${baseName(items[0].file.name)}${pages.length > 1 ? "_all" : ""}.txt`, text)];
+      } else if (aiServer) {
+        const A = await import("../../engines/ai");
+        const it = items[0];
+        const base = baseName(it.file.name);
+        const step = (stage: Stage, from: number, span: number) => (ratio: number, label?: string) =>
+          setProgress((p) => ({ ...p, ratio: from + ratio * span, label: label === "engine" ? t("processing.loadingEngine") : "", stage }));
+        if (tool.id === "ai.transcribe") {
+          const audio = await A.speechAudio(it.file, step("audio", 0, 0.4));
+          if (ctl.signal.aborted) return;
+          step("ai", 0.45, 0)(0);
+          const r = await runAi(tool.id, { audio }, ctl.signal);
+          text = r.text;
+          outs = [A.textFile(`${base}.txt`, r.text), A.textFile(`${base}.srt`, r.srt ?? "", "application/x-subrip")];
+        } else {
+          const max = tool.id === "ai.translate" ? A.TRANSLATE_MAX_CHARS : A.SUMMARY_MAX_CHARS;
+          const src = await A.extractText(it.file, it.kind, max, step("extract", 0, 0.3));
+          setTruncated(src.truncated);
+          step("ai", 0.35, 0)(0);
+          const serverOpts: Record<string, unknown> = {};
+          for (const k of Object.keys(tool.options)) if (k in opts) serverOpts[k] = opts[k];
+          const r = await runAi(tool.id, { options: serverOpts, text: src.text }, ctl.signal);
+          text = r.text;
+          outs = [A.textFile(`${base}_${tool.id === "ai.translate" ? String(opts.target) : "summary"}.txt`, r.text)];
+        }
+        fetchMe().catch(() => {});
+      } else if (isServer) {
         const it = items[0];
         const serverOpts: Record<string, unknown> = {};
         for (const k of Object.keys(tool.options)) if (k in opts) serverOpts[k] = opts[k];
@@ -112,10 +154,11 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
           files: items.map((x) => x.file), kinds: items.map((x) => x.kind), options: opts,
           extra: { ...extra, order: extra.order as PageOrder[] | undefined, signature: extra.signature as SignatureValue | undefined },
           labels: { page: t("common.page") },
-        }, (ratio, label) => setProgress((p) => ({ ...p, ratio, label: label === "engine" ? t("processing.loadingEngine") : label ?? p.label, stage: label === "engine" ? "engine" : "local" })));
+        }, localProgress);
       }
       if (ctl.signal.aborted) return;
       setOutputs(outs);
+      setResultText(text);
       setPhase("done");
       remember();
     } catch (e: any) {
@@ -136,7 +179,15 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   // ---------- Rendu ----------
 
   const where = tool.execution === "server" ? "server" : "local";
-  const notice = isServer ? t("tool.server") : tool.execution === "local_or_server" ? t("tool.localOrServer") : t("tool.localWeb");
+  const notice = aiServer ? t(tool.id === "ai.transcribe" ? "tool.aiAudio" : "tool.ai") : isServer ? t("tool.server") : tool.execution === "local_or_server" ? t("tool.localOrServer") : t("tool.localWeb");
+  const aiHint = tool.id === "ai.ocr" ? t("ai.ocrNote")
+    : tool.id === "ai.summarize" ? t("ai.textLimit", { n: (60_000).toLocaleString(lang) })
+    : tool.id === "ai.translate" ? t("ai.textLimit", { n: (30_000).toLocaleString(lang) })
+    : tool.id === "ai.transcribe" ? t("ai.audioLimit") : null;
+  const stageText = (s: Stage) =>
+    s === "upload" ? t("processing.uploading") : s === "queued" ? t("processing.waiting") : s === "engine" ? t("processing.loadingEngine")
+      : s === "extract" ? t("processing.extracting") : s === "audio" ? t("processing.audio") : s === "ai" ? t("processing.ai")
+      : isServer ? t("processing.uploaded") : t("processing.offline");
 
   if (tool.id === "qr.generate") {
     return <div class="card p-5 sm:p-6"><LocalNotice text={t("tool.localWeb")} /><QrGenerator t={t} /></div>;
@@ -198,6 +249,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
                   <span><span class="block text-body-md font-semibold">{t("tool.useServer")}</span><span class="block text-label-sm text-muted">{t("tool.useServerHint")}</span></span>
                 </label>
               )}
+              {aiHint && <p class="text-label-md text-muted">{aiHint}</p>}
               {error && <ErrorBox t={t} error={error} />}
               <button type="button" class="btn-primary w-full text-title-md" disabled={!canRun()} onClick={run} data-testid="run">
                 <Icon name={tool.icon ?? "bolt"} />{t(`tools.${tool.id}.name`)}
@@ -218,17 +270,17 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
             <p class="text-label-md text-muted mb-4 break-words">{items.length > 1 ? t("common.files", { n: items.length }) : items[0]?.file.name}{progress.label ? ` · ${progress.label}` : ""}</p>
             <Progress value={progress.ratio} tone={isServer ? "accent" : "primary"} />
             <div class="mt-3 flex justify-between text-label-md text-muted">
-              <span>{isServer ? (progress.stage === "upload" ? t("processing.uploading") : progress.stage === "queued" ? t("processing.waiting") : t("processing.uploaded")) : progress.stage === "engine" ? t("processing.loadingEngine") : t("processing.offline")}</span>
-              {isServer && session.me && <span>{t("processing.quota", { left: Math.max(0, session.me.quotas.serverJobs.limit - session.me.quotas.serverJobs.used), max: session.me.quotas.serverJobs.limit })}</span>}
+              <span>{stageText(progress.stage)}</span>
+              {isServer && !aiServer && session.me && <span>{t("processing.quota", { left: Math.max(0, session.me.quotas.serverJobs.limit - session.me.quotas.serverJobs.used), max: session.me.quotas.serverJobs.limit })}</span>}
             </div>
-            {isServer && <p class="mt-3 text-label-md text-muted">{t("processing.server")}</p>}
+            {isServer && <p class="mt-3 text-label-md text-muted">{aiServer ? notice : t("processing.server")}</p>}
           </div>
           <button type="button" class="btn-outline w-full" onClick={cancel}>{t("processing.cancel")}</button>
         </div>
       )}
 
       {phase === "done" && (
-        <Result t={t} lang={lang} tool={tool} items={items} outputs={outputs} server={isServer} job={job} deleted={deleted}
+        <Result t={t} lang={lang} tool={tool} items={items} outputs={outputs} server={isServer} job={job} deleted={deleted} text={resultText} truncated={truncated}
           onDelete={async () => { if (job) { await deleteJob(job.id).catch(() => {}); setDeleted(true); } }} onAgain={reset} />
       )}
 
@@ -286,9 +338,15 @@ function iconFor(k: Sniffed | null): string {
   return "description";
 }
 
-function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete, onAgain }: {
-  t: ReturnType<typeof makeT>; lang: LangCode; tool: Tool; items: Item[]; outputs: OutFile[]; server: boolean; job: JobView | null; deleted: boolean; onDelete: () => void; onAgain: () => void;
+function Result({ t, lang, tool, items, outputs, server, job, deleted, text, truncated, onDelete, onAgain }: {
+  t: ReturnType<typeof makeT>; lang: LangCode; tool: Tool; items: Item[]; outputs: OutFile[]; server: boolean; job: JobView | null; deleted: boolean;
+  text: string | null; truncated: boolean; onDelete: () => void; onAgain: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    if (text === null) return;
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* presse-papiers refusé */ }
+  };
   const inSize = items.reduce((a, x) => a + x.file.size, 0);
   const outSize = outputs.reduce((a, x) => a + x.blob.size, 0);
   const single = outputs.length === 1;
@@ -304,7 +362,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
   };
   const open = () => { const u = URL.createObjectURL(outputs[0].blob); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60_000); };
   const outMime = outputs[0]?.blob.type ?? "";
-  const chain = single ? ALL_VISIBLE.filter((x) => x.id !== tool.id && x.platforms?.includes("web") && x.inputs.mime.includes(outMime) && x.execution !== "server").slice(0, 4) : [];
+  const chain = single ? ALL_VISIBLE.filter((x) => x.id !== tool.id && x.platforms?.includes("web") && x.inputs.mime.includes(outMime) && (x.execution !== "server" || x.engine === "workers-ai")).slice(0, 4) : [];
   const ads = session.me ? session.me.ads : true;
 
   return (
@@ -318,9 +376,19 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
         <p class="mt-1 text-body-md flex items-center gap-2">
           {showGain && <><span class="line-through opacity-70">{formatBytes(inSize, lang)}</span><Icon name="arrow_forward" class="size-4 flip-rtl" /></>}
           <strong>{formatBytes(outSize, lang)}</strong>
-          <span class="ms-auto">{server ? <Badge kind="server">{t("result.serverBadge")}</Badge> : <Badge kind="local">{t("result.local")}</Badge>}</span>
+          <span class="ms-auto">{tool.engine === "workers-ai" ? <Badge kind="ai">{t("badge.ai")}</Badge> : server ? <Badge kind="server">{t("result.serverBadge")}</Badge> : <Badge kind="local">{t("result.local")}</Badge>}</span>
         </p>
       </div>
+      {text !== null && (
+        <div class="card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-display text-title-md">{t("result.text")}</h3>
+            <button type="button" class="btn-outline !py-2" onClick={copy} data-testid="copy"><Icon name={copied ? "check" : "content_copy"} />{copied ? t("common.copied") : t("common.copy")}</button>
+          </div>
+          <pre data-testid="result-text" dir="auto" class="whitespace-pre-wrap break-words font-sans text-body-md max-h-[28rem] overflow-auto">{text}</pre>
+          {truncated && <p class="text-label-md text-muted">{t("ai.textLimit", { n: (tool.id === "ai.translate" ? 30_000 : 60_000).toLocaleString(lang) })}</p>}
+        </div>
+      )}
       <div class="grid grid-cols-3 gap-3">
         <button type="button" class="btn-primary flex-col !py-4" onClick={saveAll} data-testid="save"><Icon name="download" />{single ? t("result.save") : t("common.downloadAll")}</button>
         <button type="button" class="btn-outline flex-col !py-4" disabled={!canShare} onClick={() => navigator.share({ files: files.slice(0, 10) }).catch(() => {})}><Icon name="share" />{t("result.share")}</button>
@@ -359,7 +427,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, onDelete,
       <button type="button" class="btn-ghost" onClick={onAgain}><Icon name="refresh" />{t("result.again")}</button>
       {ads && (
         <a href={localePath(lang, "/pricing/")} class="flex items-center gap-3 rounded-3xl bg-surface-low border border-outline p-4">
-          <span class="flex-1"><span class="block text-label-sm text-muted">{t("result.adLabel")}</span><span class="block text-body-md font-semibold">{t("result.adPremium")}</span></span>
+          <span class="flex-1"><span class="block text-label-sm text-muted">{t("result.adLabel")}</span><span class="block text-body-md font-semibold">{t("premium.title")} · {t("premium.headline")}</span></span>
           <span class="rounded-full bg-accent-container text-on-accent-container px-3 py-1 text-label-md font-semibold">{t("result.adSee")}</span>
         </a>
       )}

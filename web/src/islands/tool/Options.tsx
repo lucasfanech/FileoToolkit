@@ -1,5 +1,5 @@
 import type { Tool } from "../../lib/catalog";
-import type { T } from "../../lib/i18n";
+import { LANGS, type T } from "../../lib/i18n";
 import type { Opts } from "../../engines/types";
 import { Icon, Segmented } from "../ui";
 
@@ -17,6 +17,8 @@ function hidden(toolId: string, o: Opts): string[] {
     case "pdf.compress": return ["level"];
     case "pdf.protect": case "pdf.unlock": case "archive.extract": return ["password"];
     case "qr.generate": return ["type", "format"];
+    // Langue du résumé : celle de l'interface.
+    case "ai.summarize": return ["lang"];
   }
   return [];
 }
@@ -93,7 +95,9 @@ function Field({ name, spec, t, value, onChange, toolId }: { name: string; spec:
   const hint = has(t, hintKey) ? t(hintKey) : null;
   const id = `opt-${name}`;
   if (spec.type === "enum") {
-    const opts = spec.values.map((v) => ({ value: v, label: has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : v.toUpperCase() }));
+    // Langues : leur nom dans la langue elle-même.
+    const native = (v: string) => (name === "target" || name === "lang" ? LANGS.find((l) => l.code === v)?.native : undefined);
+    const opts = spec.values.map((v) => ({ value: v, label: native(v) ?? (has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : v.toUpperCase()) }));
     if (opts.length <= 6 && opts.every((o) => o.label.length < 28)) {
       return (
         <div>

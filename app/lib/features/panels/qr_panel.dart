@@ -18,7 +18,7 @@ const _colors = [Color(0xFF0B2466), Color(0xFF161B26), Color(0xFF2558D9), Color(
 
 class QrState {
   String type = 'url';
-  final fields = <String, String>{'url': 'https://fileo.app', 'security': 'WPA'};
+  final fields = <String, String>{'url': 'https://fileo.alpinecode.tech', 'security': 'WPA'};
   Color color = const Color(0xFF0B2466);
   String dots = 'rounded';
   String format = 'png';
@@ -70,6 +70,8 @@ class _QrPanelState extends State<QrPanel> {
       'url' || 'website' => TextInputType.url,
       'email' => TextInputType.emailAddress,
       'phone' => TextInputType.phone,
+      // Saisie exacte, sans translittération du clavier (ex. Gboard en hindi) ni correction.
+      'ssid' || 'password' => TextInputType.visiblePassword,
       'lat' || 'lng' => const TextInputType.numberWithOptions(decimal: true, signed: true),
       'start' || 'end' => TextInputType.datetime,
       _ => k == 'text' || k == 'message' ? TextInputType.multiline : TextInputType.text,

@@ -16,7 +16,8 @@ const androidOnly = !tool.platforms?.includes("web");
 const server = tool.execution === "server";
 const faq = [
   ...extraFaq,
-  server ? { q: t("faq.uploadServer.q"), a: t("faq.uploadServer.a") } : { q: t("faq.uploadLocal.q"), a: t("faq.uploadLocal.a", { tool: name }) },
+  tool.engine === "workers-ai" ? { q: t("faq.ai.q"), a: t("faq.ai.a") }
+    : server ? { q: t("faq.uploadServer.q"), a: t("faq.uploadServer.a") } : { q: t("faq.uploadLocal.q"), a: t("faq.uploadLocal.a", { tool: name }) },
   { q: t("faq.free.q"), a: t("faq.free.a") },
   { q: t("faq.size.q"), a: t("faq.size.a") },
   { q: t("faq.account.q"), a: t("faq.account.a") },

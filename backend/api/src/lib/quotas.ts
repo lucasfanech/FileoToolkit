@@ -178,6 +178,20 @@ export async function reserveImagesBudget(env: AppEnv, now = Date.now()): Promis
   ];
 }
 
+/* ---------- Budget global Workers AI (10 000 neurones / jour en gratuit) ---------- */
+
+/**
+ * Réserve un appel IA dans le plafond global du jour (`aiGlobalDailyCap`, en nombre d'appels).
+ * Un appel coûte de ~200 à ~500 neurones selon l'outil (voir lib/ai.ts).
+ */
+export async function reserveAiBudget(env: AppEnv, now = Date.now()): Promise<Charge> {
+  const day = dayKey(now);
+  if (!(await takeCounter(env.DB, GLOBAL, day, "workers_ai", limits(env).aiGlobalDailyCap))) {
+    throw unavailable("ai_budget_day", "Cette fonction est très demandée aujourd'hui. Réessayez demain.");
+  }
+  return { type: "counter", owner: GLOBAL, period: day, kind: "workers_ai" };
+}
+
 export function maxInputBytes(plan: Plan, tool: Tool, l: Limits): number {
   const mb = tool.engine === "cf-images" ? l.cfImagesMaxInputMb : isPaid(plan) ? l.premiumMaxInputMb : l.freeMaxInputMb;
   return mb * 1024 * 1024;

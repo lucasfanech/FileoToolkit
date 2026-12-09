@@ -11,7 +11,7 @@ const TYPES = Object.keys(FIELDS) as QrType[];
 
 export function QrGenerator({ t }: { t: T }) {
   const [type, setType] = useState<QrType>("url");
-  const [f, setF] = useState<Record<string, string>>({ url: "https://fileo.app", security: "WPA" });
+  const [f, setF] = useState<Record<string, string>>({ url: "https://fileo.alpinecode.tech", security: "WPA" });
   const [style, setStyle] = useState<QrStyle>({ color: "#0B2466", background: "#FFFFFF", dots: "rounded", size: 280 });
   const [frame, setFrame] = useState(false);
   const box = useRef<HTMLDivElement>(null);

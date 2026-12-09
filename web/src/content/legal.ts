@@ -1,6 +1,5 @@
 /**
  * Pages légales, en français et en anglais (cahier des charges). Les autres langues affichent l'anglais.
- * Les éléments entre crochets sont à compléter par l'éditeur avant la mise en ligne.
  */
 export type LegalSlug = "privacy" | "terms" | "legal-notice" | "cookies" | "about" | "contact";
 export const LEGAL_SLUGS: LegalSlug[] = ["privacy", "terms", "legal-notice", "cookies", "about", "contact"];
@@ -30,7 +29,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
 <h2>Sous-traitants</h2>
 <p>Cloudflare (hébergement du site, de l'API et du stockage temporaire, région UE), Hostinger (serveur de traitement, UE), Google (connexion, publicité AdMob et AdSense, Google Play), RevenueCat et Stripe (abonnements). Des contrats de sous-traitance sont signés avec chacun.</p>
 <h2>Vos droits</h2>
-<p>Vous pouvez accéder à vos données, les rectifier, les effacer, vous opposer à un traitement ou demander leur portabilité. Vous pouvez supprimer votre compte à tout moment depuis l'application ou la page Compte du site. Contact : [adresse e-mail du responsable, à compléter]. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`,
+<p>Vous pouvez accéder à vos données, les rectifier, les effacer, vous opposer à un traitement ou demander leur portabilité. Vous pouvez supprimer votre compte à tout moment depuis l'application ou la page Compte du site. Contact : <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`,
     },
     terms: {
       title: "Conditions d'utilisation",
@@ -44,16 +43,15 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     },
     "legal-notice": {
       title: "Mentions légales",
-      html: `<p><strong>Éditeur</strong> : [raison sociale ou nom, forme juridique, adresse, SIREN, numéro de TVA — à compléter]</p>
-<p><strong>Directeur de la publication</strong> : [nom — à compléter]</p>
-<p><strong>Contact</strong> : [adresse e-mail — à compléter]</p>
+      html: `<p><strong>Éditeur</strong> : Alpine Code</p>
+<p><strong>Contact</strong> : <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a></p>
 <p><strong>Hébergement du site et de l'API</strong> : Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis ; données stockées dans l'Union européenne.</p>
 <p><strong>Serveur de traitement</strong> : Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Chypre ; serveur situé dans l'Union européenne.</p>`,
     },
     cookies: {
       title: "Cookies",
       html: `<p>${updated.fr}</p>
-<h2>Cookies et stockage essentiels</h2><p>Session de connexion, langue, thème, choix de cookies, outils récents : stockés dans votre navigateur (localStorage), nécessaires au fonctionnement, sans consentement requis.</p>
+<h2>Cookies et stockage essentiels</h2><p>Session de connexion, langue, choix de cookies, outils récents : stockés dans votre navigateur (localStorage), nécessaires au fonctionnement, sans consentement requis.</p>
 <h2>Sécurité</h2><p>Cloudflare Turnstile protège la création de session invitée contre les robots.</p>
 <h2>Publicité</h2><p>La version gratuite est financée par une publicité discrète (Google AdSense sur le web). Les cookies publicitaires ne sont déposés qu'avec votre accord ; sans accord, seules des publicités non personnalisées sont affichées. Vous pouvez changer d'avis à tout moment depuis la page Compte, rubrique « Consentement publicitaire ».</p>`,
     },
@@ -64,7 +62,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     },
     contact: {
       title: "Contact",
-      html: `<p>Une question, un fichier mal converti, une idée d'outil ? Écrivez-nous : [adresse e-mail de contact — à compléter].</p><p>Pour exercer vos droits sur vos données, précisez l'adresse de votre compte.</p>`,
+      html: `<p>Une question, un fichier mal converti, une idée d'outil ? Écrivez-nous : <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>.</p><p>Pour exercer vos droits sur vos données, précisez l'adresse de votre compte.</p>`,
     },
   },
   en: {
@@ -88,7 +86,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
 <h2>Processors</h2>
 <p>Cloudflare (website, API and temporary storage hosting, EU region), Hostinger (processing server, EU), Google (sign-in, AdMob and AdSense ads, Google Play), RevenueCat and Stripe (subscriptions). Data processing agreements are signed with each of them.</p>
 <h2>Your rights</h2>
-<p>You can access, correct or erase your data, object to processing or ask for portability. You can delete your account at any time from the app or the website's Account page. Contact: [controller email address, to be completed]. You may also lodge a complaint with your data protection authority.</p>`,
+<p>You can access, correct or erase your data, object to processing or ask for portability. You can delete your account at any time from the app or the website's Account page. Contact: <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>. You may also lodge a complaint with your data protection authority.</p>`,
     },
     terms: {
       title: "Terms of use",
@@ -102,16 +100,15 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     },
     "legal-notice": {
       title: "Legal notice",
-      html: `<p><strong>Publisher</strong>: [company or name, legal form, address, registration and VAT numbers — to be completed]</p>
-<p><strong>Publication director</strong>: [name — to be completed]</p>
-<p><strong>Contact</strong>: [email address — to be completed]</p>
+      html: `<p><strong>Publisher</strong>: Alpine Code</p>
+<p><strong>Contact</strong>: <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a></p>
 <p><strong>Website and API hosting</strong>: Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA; data stored in the European Union.</p>
 <p><strong>Processing server</strong>: Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus; server located in the European Union.</p>`,
     },
     cookies: {
       title: "Cookies",
       html: `<p>${updated.en}</p>
-<h2>Essential cookies and storage</h2><p>Sign-in session, language, theme, cookie choice, recent tools: stored in your browser (localStorage), needed for the service, no consent required.</p>
+<h2>Essential cookies and storage</h2><p>Sign-in session, language, cookie choice, recent tools: stored in your browser (localStorage), needed for the service, no consent required.</p>
 <h2>Security</h2><p>Cloudflare Turnstile protects guest session creation against bots.</p>
 <h2>Advertising</h2><p>The free version is funded by discreet ads (Google AdSense on the web). Advertising cookies are only set with your consent; without it, only non-personalized ads are shown. You can change your mind at any time from the Account page, under “Ad consent”.</p>`,
     },
@@ -122,7 +119,7 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     },
     contact: {
       title: "Contact",
-      html: `<p>A question, a badly converted file, an idea for a tool? Write to us: [contact email address — to be completed].</p><p>To exercise your data rights, please include your account's email address.</p>`,
+      html: `<p>A question, a badly converted file, an idea for a tool? Write to us: <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>.</p><p>To exercise your data rights, please include your account's email address.</p>`,
     },
   },
 };

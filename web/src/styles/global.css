@@ -2,7 +2,6 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/inter";
 
-@custom-variant dark (&:where(.dark, .dark *));
 
 /* Design retenu : « Material You expressif », cobalt et corail (maquettes Stitch). */
 @theme {
@@ -45,30 +44,6 @@
   --text-label-md--line-height: 1rem;
   --text-label-sm: 0.6875rem;
   --text-label-sm--line-height: 0.875rem;
-}
-
-.dark {
-  --color-bg: #111318;
-  --color-surface: #1B1F27;
-  --color-surface-low: #20242D;
-  --color-surface-high: #2A303C;
-  --color-primary: #8FB0FF;
-  --color-primary-hover: #A9C2FF;
-  --color-on-primary: #0B2466;
-  --color-primary-container: #1F3570;
-  --color-on-primary-container: #DCE4FF;
-  --color-accent: #FF8E73;
-  --color-accent-container: #4A1E12;
-  --color-on-accent-container: #FFD9CF;
-  --color-ink: #F1F3F7;
-  --color-muted: #A3ABBC;
-  --color-outline: #2E3442;
-  --color-local-bg: #143024;
-  --color-local-ink: #6CE0A7;
-  --color-server-bg: #3A2710;
-  --color-server-ink: #FFC07A;
-  --color-danger-bg: #4A1E12;
-  --color-danger-ink: #FFB4A3;
 }
 
 html { -webkit-text-size-adjust: 100%; }

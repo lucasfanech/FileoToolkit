@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,21 +14,14 @@ final catalogProvider = Provider<Catalog>((_) => throw UnimplementedError());
 final apiProvider = Provider<Api>((ref) => Api(ref.watch(prefsProvider)));
 
 class Settings {
-  const Settings({required this.lang, required this.theme, required this.dynamicColor, required this.favorites, required this.recent, required this.strings});
+  const Settings({required this.lang, required this.favorites, required this.recent, required this.strings});
   final String lang;
-  /// system, light, dark
-  final String theme;
-  final bool dynamicColor;
   final List<String> favorites;
   final List<String> recent;
   final Strings strings;
 
-  ThemeMode get themeMode => switch (theme) { 'light' => ThemeMode.light, 'dark' => ThemeMode.dark, _ => ThemeMode.system };
-
-  Settings copyWith({String? lang, String? theme, bool? dynamicColor, List<String>? favorites, List<String>? recent, Strings? strings}) => Settings(
+  Settings copyWith({String? lang, List<String>? favorites, List<String>? recent, Strings? strings}) => Settings(
         lang: lang ?? this.lang,
-        theme: theme ?? this.theme,
-        dynamicColor: dynamicColor ?? this.dynamicColor,
         favorites: favorites ?? this.favorites,
         recent: recent ?? this.recent,
         strings: strings ?? this.strings,
@@ -48,8 +40,6 @@ class SettingsNotifier extends Notifier<Settings> {
     final s = ref.read(initialStringsProvider);
     return Settings(
       lang: s.code,
-      theme: p.getString('fileo.theme') ?? 'system',
-      dynamicColor: p.getBool('fileo.dynamic') ?? false,
       favorites: p.getStringList('fileo.favorites') ?? const [],
       recent: p.getStringList('fileo.recentTools') ?? const [],
       strings: s,
@@ -60,16 +50,6 @@ class SettingsNotifier extends Notifier<Settings> {
     final s = await Strings.load(code);
     await _p.setString('fileo.lang', code);
     state = state.copyWith(lang: code, strings: s);
-  }
-
-  void setTheme(String t) {
-    _p.setString('fileo.theme', t);
-    state = state.copyWith(theme: t);
-  }
-
-  void setDynamic(bool v) {
-    _p.setBool('fileo.dynamic', v);
-    state = state.copyWith(dynamicColor: v);
   }
 
   void toggleFavorite(String id) {

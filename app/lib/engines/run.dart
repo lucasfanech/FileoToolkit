@@ -3,13 +3,15 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 import '../core/sniff.dart';
+import 'ai.dart' as ai;
 import 'archive.dart' as archive;
 import 'image.dart' as image;
 import 'media.dart' as media;
 import 'pdf.dart' as pdf;
 import 'types.dart';
 
-/// Aiguillage outil → moteur local. [labels] : textes traduits utiles aux moteurs (« Page {n} »).
+/// Aiguillage outil → moteur local. [labels] : textes traduits utiles aux moteurs (« Page {n} »)
+/// et langue de l'interface (`lang`, pour l'OCR).
 class LocalRun {
   LocalRun({required this.toolId, required this.files, required this.options, required this.dir, this.extra = const {}, this.labels = const {}});
   final String toolId;
@@ -23,7 +25,7 @@ class LocalRun {
 Uint8List? _ttf;
 Future<Uint8List?> _font() async {
   try {
-    return _ttf ??= (await rootBundle.load('assets/fonts/Inter-Variable.ttf')).buffer.asUint8List();
+    return _ttf ??= (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
   } on Object {
     return null;
   }
@@ -109,6 +111,8 @@ Future<List<OutFile>> runLocal(LocalRun r, Progress p, bool Function() cancelled
       return [await archive.zip(files, dir, files.length == 1 ? '$base.zip' : 'fileo.zip', '${o['level'] ?? 'normal'}')];
     case 'archive.extract':
       return archive.extract(first!, dir, base, '${o['password'] ?? ''}');
+    case 'ai.ocr':
+      return [await ai.ocr(files, dir, base, r.labels['lang'] ?? 'en', p, cancelled)];
   }
   throw ToolError('unsupported');
 }

@@ -18,7 +18,6 @@ dependencies:
   path: ^1.9.0
   http: ^1.6.0
   web_socket_channel: ^3.0.3
-  dynamic_color: ^1.7.0
   # Fichiers
   file_picker: ^13.6.0
   receive_sharing_intent: ^1.9.0
@@ -37,6 +36,7 @@ dependencies:
   qr: ^3.0.2
   mobile_scanner: ^7.5.0
   google_mlkit_document_scanner: ^0.7.2
+  google_mlkit_text_recognition: ^1.0.3
   # Comptes, paiement, publicité
   google_sign_in: ^7.2.0
   purchases_flutter: ^12.1.0
@@ -56,9 +56,26 @@ flutter:
     - assets/i18n/
     - assets/images/
   fonts:
+    # Instances statiques des polices variables Google Fonts (OFL) : une par graisse utilisée.
     - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
     - family: Inter
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700

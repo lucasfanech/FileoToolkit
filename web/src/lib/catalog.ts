@@ -7,7 +7,7 @@ export const WEB_TOOLS: Tool[] = toolsFor(catalog, "web");
 export const ANDROID_ONLY: Tool[] = toolsFor(catalog, "android").filter((t) => !WEB_TOOLS.includes(t));
 export const ALL_VISIBLE: Tool[] = [...WEB_TOOLS, ...ANDROID_ONLY];
 
-export const FAMILIES = ["pdf", "scan", "images", "video", "audio", "archives", "qr", "utilities"] as const;
+export const FAMILIES = ["pdf", "scan", "images", "video", "audio", "archives", "qr", "utilities", "ai"] as const;
 export type Family = (typeof FAMILIES)[number];
 
 export function findWebTool(id: string): Tool | undefined {
@@ -84,6 +84,8 @@ export const EXT_BY_MIME: Record<string, string[]> = {
   "application/vnd.oasis.opendocument.spreadsheet": ["ods"],
   "application/vnd.oasis.opendocument.presentation": ["odp"],
   "application/rtf": ["rtf"],
+  "text/plain": ["txt"],
+  "text/markdown": ["md", "markdown"],
 };
 
 /** Valeur de l'attribut accept du sélecteur de fichiers. */

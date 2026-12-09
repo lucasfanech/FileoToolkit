@@ -23,6 +23,8 @@ const _icons = <String, IconData>{
   'picture_as_pdf': Icons.picture_as_pdf_rounded, 'qr_code_2': Icons.qr_code_2_rounded, 'qr_code_scanner': Icons.qr_code_scanner_rounded,
   'signature': Icons.draw_rounded, 'unarchive': Icons.unarchive_rounded, 'video_settings': Icons.video_settings_rounded,
   'view_module': Icons.view_module_rounded, 'volume_off': Icons.volume_off_rounded,
+  'text_fields': Icons.text_fields_rounded, 'summarize': Icons.summarize_rounded, 'translate': Icons.translate_rounded,
+  'subtitles': Icons.subtitles_rounded,
 };
 
 IconData toolIcon(String name) => _icons[name] ?? Icons.bolt_rounded;
@@ -30,7 +32,7 @@ IconData toolIcon(String name) => _icons[name] ?? Icons.bolt_rounded;
 const familyIcons = <String, IconData>{
   'pdf': Icons.picture_as_pdf_rounded, 'scan': Icons.document_scanner_rounded, 'images': Icons.image_rounded,
   'video': Icons.movie_rounded, 'audio': Icons.graphic_eq_rounded, 'archives': Icons.folder_zip_rounded,
-  'qr': Icons.qr_code_2_rounded, 'utilities': Icons.info_rounded,
+  'qr': Icons.qr_code_2_rounded, 'utilities': Icons.info_rounded, 'ai': Icons.auto_awesome_rounded,
 };
 
 /// Couleurs des tuiles par famille (fond, encre).

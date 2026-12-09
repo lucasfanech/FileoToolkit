@@ -24,6 +24,8 @@ npm run deploy
 
 Associer le Worker au domaine `api.<domaine>` dans le tableau de bord (Workers > Domains).
 
+Workers AI (outils résumé, traduction, transcription) : rien à créer, la liaison `"ai": { "binding": "AI" }` de `wrangler.jsonc` suffit, ni secret ni variable. Offre gratuite : 10 000 neurones par jour, protégés par `aiGlobalDailyCap` dans `LIMITS` (25 appels par jour) ; à relever si le compte passe en Workers Paid. Le catalogue (`npm run catalog:push`) doit être repoussé pour publier les quatre outils IA.
+
 ## 2. RevenueCat
 
 - Projet avec l'app Android (Google Play) et Stripe pour le web.
@@ -57,5 +59,5 @@ cd backend/api
 cp .dev.vars.example .dev.vars
 npm run db:migrate:local
 npm run dev               # http://localhost:8787
-npm test                  # tests dans le runtime Workers (Miniflare)
+npm test                  # tests dans le runtime Workers (Miniflare), Workers AI simulé
 ```

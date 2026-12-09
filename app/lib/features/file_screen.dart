@@ -82,7 +82,7 @@ class _FileScreenState extends ConsumerState<FileScreen> {
     final subtitle = [
       if (_files.length > 1) t('common.files', {'n': _files.length}) else (first.mime == null ? t('file.unknown') : ext),
       formatBytes(_size, lang),
-      if (_pages != null) t('common.pages', {'n': _pages}),
+      if (_pages != null) t(_pages == 1 ? 'common.pagesOne' : 'common.pages', {'n': _pages}),
     ].join(' · ');
 
     void go(String id) => context.pushReplacement('/tool/$id', extra: _files);

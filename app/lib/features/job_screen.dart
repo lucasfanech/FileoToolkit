@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ import '../core/history.dart';
 import '../core/services.dart';
 import '../core/sniff.dart';
 import '../core/state.dart';
+import '../engines/ai.dart' as ai;
 import '../engines/archive.dart' as archive;
 import '../engines/qr.dart' as qr;
 import '../engines/run.dart';
@@ -56,6 +58,9 @@ class _JobScreenState extends ConsumerState<JobScreen> {
   int? _expiresAt;
   BannerAd? _banner;
   bool _bannerReady = false;
+  /// Texte du résultat des outils IA (affiché avec un bouton Copier).
+  String? _text;
+  bool _truncated = false;
 
   JobRequest? get req => widget.request;
 
@@ -63,7 +68,11 @@ class _JobScreenState extends ConsumerState<JobScreen> {
   void initState() {
     super.initState();
     _entry = widget.entry;
-    if (_entry == null) WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    if (_entry == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    } else {
+      unawaited(_loadText(_entry!));
+    }
   }
 
   @override
@@ -84,22 +93,33 @@ class _JobScreenState extends ConsumerState<JobScreen> {
   Future<void> _run() async {
     final r = req!;
     final t = ref.read(tProvider);
+    final aiServer = r.tool.engine == 'workers-ai';
     setState(() {
       _error = null;
       _progress = 0;
-      _phase = r.server ? 'upload' : 'running';
+      _phase = aiServer ? (r.tool.id == 'ai.transcribe' ? 'audio' : 'extract') : r.server ? 'upload' : 'running';
     });
     final id = DateTime.now().millisecondsSinceEpoch.toString();
+    if (_showsAds) unawaited(Ads.instance.preloadInterstitial());
     final dir = await newJobDir(id);
     try {
       List<OutFile> outs;
-      if (r.server) {
+      if (r.server && aiServer) {
+        outs = await _runAi(r, dir);
+      } else if (r.server) {
         outs = [await _runServer(r, dir)];
       } else if (r.tool.id == 'qr.generate') {
         outs = [await qr.exportQr(r.extra['qrData'] as String, r.extra['qrStyle'] as qr.QrStyle, r.extra['qrFormat'] as String, dir)];
       } else {
         outs = await runLocal(
-          LocalRun(toolId: r.tool.id, files: r.files, options: r.options, dir: dir, extra: r.extra, labels: {'page': t('common.page', {'n': '{n}'})}),
+          LocalRun(
+            toolId: r.tool.id,
+            files: r.files,
+            options: r.options,
+            dir: dir,
+            extra: r.extra,
+            labels: {'page': t('common.page', {'n': '{n}'}), 'lang': ref.read(settingsProvider).lang},
+          ),
           _onProgress,
           () => _cancel,
         );
@@ -120,7 +140,11 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         at: DateTime.now(), local: !r.server, sizeBefore: r.files.isEmpty ? null : before, sizeAfter: after,
       );
       ref.read(historyProvider.notifier).add(entry);
+      // Comptes gratuits : une vidéo après chaque traitement, sauf si l'utilisateur vient d'en regarder une
+      // pour débloquer ce traitement. Le résultat est déjà enregistré dans l'historique.
+      if (_showsAds && !_rewardWatched && mounted) await Ads.instance.showInterstitial();
       if (mounted) setState(() => _entry = entry);
+      await _loadText(entry);
       _loadBanner();
     } on Object catch (e) {
       if (_cancel) return;
@@ -134,44 +158,29 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     }
   }
 
-  Future<OutFile> _runServer(JobRequest r, Directory dir) async {
+  /// Connexion (invité ou Google) avant un traitement serveur.
+  Future<void> _ensureSession() async {
     final api = ref.read(apiProvider);
-    final session = ref.read(sessionProvider.notifier);
     if (ref.read(sessionProvider).me == null && api.token == null) {
       if (!mounted || !await showLoginSheet(context, ref)) throw ToolError('cancelled');
     }
-    await session.ensure();
-    final f = r.files.first;
-    for (var attempt = 0; attempt < 2; attempt++) {
+    await ref.read(sessionProvider.notifier).ensure();
+  }
+
+  /// Lance [attempt] ; si le quota gratuit ou un crédit IA manque, propose une vidéo récompensée
+  /// (ou le Premium) puis relance une fois.
+  Future<T> _withReward<T>(Future<T> Function() attempt) async {
+    for (var i = 0; i < 2; i++) {
       try {
-        final res = await api.runServerJob(
-          tool: r.tool.id,
-          input: f.file,
-          mime: f.mime ?? 'application/octet-stream',
-          options: r.options,
-          outDir: dir,
-          cancelled: () => _cancel,
-          onUpdate: (phase, p, q) {
-            if (!mounted) return;
-            setState(() {
-              _phase = phase;
-              _progress = p;
-              _queue = q;
-            });
-          },
-        );
-        _jobId = res.job.id;
-        _expiresAt = res.job.download?['expiresAt'] as int?;
-        unawaited(session.refresh());
-        final name = fileName(res.file.path);
-        return OutFile(res.file, name, mimeOf(name));
+        return await attempt();
       } on ApiError catch (e) {
-        if (attempt == 0 && (e.code == 'server_daily_limit' || e.code == 'reward_required') && mounted) {
+        if (i == 0 && (e.code == 'server_daily_limit' || e.code == 'reward_required') && mounted) {
           final choice = await showRewardSheet(context, ref, ai: e.code == 'reward_required');
-          if (choice == RewardChoice.watched) continue;
-          if (choice == RewardChoice.premium && mounted) {
-            context.push('/premium');
+          if (choice == RewardChoice.watched) {
+            _rewardWatched = true;
+            continue;
           }
+          if (choice == RewardChoice.premium && mounted) context.push('/premium');
           throw ToolError('cancelled');
         }
         if (e.code == 'premium_required' && mounted) context.push('/premium');
@@ -179,6 +188,97 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       }
     }
     throw ToolError('generic');
+  }
+
+  void _setPhase(String phase, [double progress = 0]) {
+    if (!mounted) return;
+    setState(() {
+      _phase = phase;
+      _progress = progress;
+      _label = null;
+    });
+  }
+
+  /// Outils IA (POST /v1/ai/run) : texte extrait ou son réencodé ici, rien n'est stocké sur le serveur.
+  Future<List<OutFile>> _runAi(JobRequest r, Directory dir) async {
+    await _ensureSession();
+    final api = ref.read(apiProvider);
+    final f = r.files.first;
+    final base = baseName(f.name);
+    final Map<String, Object?> payload;
+    if (r.tool.id == 'ai.transcribe') {
+      _setPhase('audio');
+      final audio = await ai.speechBase64(f, dir, (x, [l]) => _onProgress(x * 0.4, l), () => _cancel);
+      payload = {'audio': audio};
+    } else {
+      _setPhase('extract');
+      final src = await ai.extractText(f, r.tool.id == 'ai.translate' ? ai.translateMaxChars : ai.summaryMaxChars);
+      _truncated = src.truncated;
+      payload = {'text': src.text, 'options': r.options};
+    }
+    if (_cancel) throw ToolError('cancelled');
+    _setPhase('ai');
+    final res = await _withReward(() => api.runAi(r.tool.id, payload));
+    unawaited(ref.read(sessionProvider.notifier).refresh());
+    final text = res['text'] as String? ?? '';
+    if (r.tool.id == 'ai.transcribe') {
+      return [
+        await ai.writeText(dir, '$base.txt', text),
+        await ai.writeText(dir, '$base.srt', res['srt'] as String? ?? '', mime: 'application/x-subrip'),
+      ];
+    }
+    final suffix = r.tool.id == 'ai.translate' ? '${r.options['target']}' : 'summary';
+    return [await ai.writeText(dir, '${base}_$suffix.txt', text)];
+  }
+
+  /// Résultat texte des outils IA : lu depuis le premier .txt produit (aussi depuis l'historique).
+  Future<void> _loadText(HistoryEntry e) async {
+    if (!e.toolId.startsWith('ai.')) return;
+    final o = e.outputs.where((x) => x.name.endsWith('.txt')).firstOrNull;
+    if (o == null) return;
+    try {
+      final s = await File(o.path).readAsString();
+      if (mounted) setState(() => _text = s.length > 100000 ? '${s.substring(0, 100000)}…' : s.trimRight());
+    } on Object {
+      // Fichier supprimé de l'historique : rien à afficher.
+    }
+  }
+
+  Future<OutFile> _runServer(JobRequest r, Directory dir) async {
+    await _ensureSession();
+    final api = ref.read(apiProvider);
+    final session = ref.read(sessionProvider.notifier);
+    final f = r.files.first;
+    return _withReward(() async {
+      final res = await api.runServerJob(
+        tool: r.tool.id,
+        input: f.file,
+        mime: f.mime ?? 'application/octet-stream',
+        options: r.options,
+        outDir: dir,
+        cancelled: () => _cancel,
+        onUpdate: (phase, p, q) {
+          if (!mounted) return;
+          setState(() {
+            _phase = phase;
+            _progress = p;
+            _queue = q;
+          });
+        },
+      );
+      _jobId = res.job.id;
+      _expiresAt = res.job.download?['expiresAt'] as int?;
+      unawaited(session.refresh());
+      final name = fileName(res.file.path);
+      return OutFile(res.file, name, mimeOf(name));
+    });
+  }
+
+  bool _rewardWatched = false;
+
+  bool get _showsAds {
+    final me = ref.read(sessionProvider).me;
+    return me == null || me.ads;
   }
 
   void _loadBanner() {
@@ -246,11 +346,15 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     final err = _error;
     final server = r.server;
     final pct = (_progress * 100).round();
+    final aiServer = r.tool.engine == 'workers-ai';
     final phaseText = !server
         ? t('processing.running')
         : switch (_phase) {
             'upload' => t('processing.uploading'),
             'queued' => _queue != null ? t('processing.queue', {'n': _queue}) : t('processing.waiting'),
+            'extract' => t('processing.extracting'),
+            'audio' => t('processing.audio'),
+            'ai' => t('processing.ai'),
             _ => t('processing.running'),
           };
     return PopScope(
@@ -296,7 +400,12 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                   Text(phaseText, style: tt.titleLarge, textAlign: TextAlign.center),
                   if (_label != null) Text(_label!, style: tt.bodySmall),
                   const SizedBox(height: 16),
-                  PrivacyBanner(server: server, text: server ? t('processing.server') : '${t('processing.local')} · ${t('processing.offline')}'),
+                  PrivacyBanner(
+                    server: server,
+                    text: aiServer
+                        ? t(r.tool.id == 'ai.transcribe' ? 'tool.aiAudio' : 'tool.ai')
+                        : server ? t('processing.server') : '${t('processing.local')} · ${t('processing.offline')}',
+                  ),
                   const Spacer(),
                   Text(t('processing.noAds'), style: tt.bodySmall),
                   const SizedBox(height: 12),
@@ -335,7 +444,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.close_rounded), tooltip: t('common.close'), onPressed: () => context.canPop() ? context.pop() : context.go('/')),
         title: Text(single ? t('result.ready') : t('result.readyMany', {'n': e.outputs.length})),
-        actions: [Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: RunBadge(server: !e.local, label: e.local ? t('result.local') : t('result.serverBadge')))],
+        actions: [Padding(padding: const EdgeInsetsDirectional.only(end: 12), child: RunBadge(server: !e.local, label: e.local ? t('result.local') : e.toolId.startsWith('ai.') ? t('badge.ai') : t('result.serverBadge')))],
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
         Container(
@@ -371,6 +480,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
           ]),
         ),
         const SizedBox(height: 14),
+        if (_text != null && available) ...[
+          _textCard(context, _text!),
+          const SizedBox(height: 14),
+        ],
         if (!available)
           Text(t('history.missing'), style: tt.bodyLarge)
         else ...[
@@ -395,7 +508,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                     Icon(mimeIcon(o.mime), color: p.accent),
                     const SizedBox(width: 10),
                     Expanded(child: Text(o.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    Text(formatBytes(File(o.path).lengthSync(), lang), style: tt.bodySmall),
+                    Text(formatBytes(fileSize(File(o.path)), lang), style: tt.bodySmall),
                   ]),
                 ),
               ),
@@ -445,7 +558,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(t('result.adLabel'), style: tt.labelSmall?.copyWith(color: p.muted)),
                     const SizedBox(height: 2),
-                    Text(t('result.adPremium'), style: tt.titleSmall),
+                    Text('${t('premium.title')} · ${t('premium.headline')}', style: tt.titleSmall),
                   ]),
                 ),
                 const SizedBox(width: 8),
@@ -456,6 +569,40 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                 ),
               ]),
             ),
+        ],
+      ]),
+    );
+  }
+
+  /// Texte produit par un outil IA, sélectionnable, avec un bouton Copier.
+  Widget _textCard(BuildContext context, String text) {
+    final t = ref.watch(tProvider);
+    final p = context.pal;
+    final tt = Theme.of(context).textTheme;
+    return Tile(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(t('result.text'), style: tt.titleMedium)),
+          TextButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: text));
+              if (context.mounted) toast(context, t('common.copied'));
+            },
+            icon: const Icon(Icons.content_copy_rounded, size: 18),
+            label: Text(t('common.copy')),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 360),
+          child: SingleChildScrollView(child: SelectableText(text, style: tt.bodyMedium, textDirection: _directionOf(text))),
+        ),
+        if (_truncated) ...[
+          const SizedBox(height: 8),
+          Text(
+            t('ai.textLimit', {'n': _entry?.toolId == 'ai.translate' ? ai.translateMaxChars : ai.summaryMaxChars}),
+            style: tt.bodySmall?.copyWith(color: p.muted),
+          ),
         ],
       ]),
     );
@@ -475,4 +622,12 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       ]),
     );
   }
+}
+
+/// Sens d'écriture du texte produit (OCR, traduction) d'après son contenu, pas d'après la langue de l'interface :
+/// un texte anglais reste de gauche à droite dans l'app en arabe.
+TextDirection _directionOf(String text) {
+  final rtl = RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]').allMatches(text).length;
+  final ltr = RegExp(r'[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0900-\u0DFF\u3040-\u30FF\u4E00-\u9FFF]').allMatches(text).length;
+  return rtl > ltr ? TextDirection.rtl : TextDirection.ltr;
 }

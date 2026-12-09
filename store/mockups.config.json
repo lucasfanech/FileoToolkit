@@ -1,0 +1,1429 @@
+{
+  "name": "Fileo Toolkit",
+  "languages": [
+    "fr",
+    "en",
+    "es",
+    "pt",
+    "de",
+    "ru",
+    "ar",
+    "hi",
+    "bn",
+    "ur",
+    "id",
+    "ja",
+    "zh",
+    "tr",
+    "vi"
+  ],
+  "raw": "store/raw",
+  "out": "store/play",
+  "icon": "app/assets/images/logo.png",
+  "fonts": {
+    "display": "app/assets/fonts/PlusJakartaSans-ExtraBold.ttf",
+    "body": "app/assets/fonts/Inter-SemiBold.ttf",
+    "cyrillic": "app/assets/fonts/Inter-Bold.ttf"
+  },
+  "theme": {
+    "ink": "#161B26",
+    "primary": "#2558D9",
+    "accent": "#E85D3F",
+    "local": "#1F9D61",
+    "bg1": "#3468F0",
+    "bg2": "#2558D9",
+    "bg3": "#16389E",
+    "glow": "#8FB0FF",
+    "accentOnDark": "#FFC2B3",
+    "cream": "#FAF9F6",
+    "primarySoft": "#DCE4FF",
+    "accentSoft": "#FFE4DD",
+    "outline": "#DCE0EA"
+  },
+  "devices": {
+    "phone": {
+      "captureW": 1080,
+      "captureH": 2400,
+      "crop": 0
+    },
+    "tablet": {
+      "captureW": 1600,
+      "captureH": 2560,
+      "crop": 112
+    }
+  },
+  "devicesToRender": [
+    "phone",
+    "tablet"
+  ],
+  "feature": {
+    "screen": "1-home.jpg"
+  },
+  "screens": [
+    {
+      "key": "home",
+      "file": "1-home.jpg"
+    },
+    {
+      "key": "pdf",
+      "file": "2-pdf.jpg"
+    },
+    {
+      "key": "sign",
+      "file": "3-sign.jpg"
+    },
+    {
+      "key": "image",
+      "file": "4-image.jpg"
+    },
+    {
+      "key": "ai",
+      "file": "5-ai.jpg"
+    },
+    {
+      "key": "result",
+      "file": "6-result.jpg",
+      "mask": {
+        "phone": [
+          [
+            0,
+            1905,
+            1080,
+            240,
+            "#FAF9F5"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "qr",
+      "file": "7-qr.jpg"
+    },
+    {
+      "key": "history",
+      "file": "8-history.jpg"
+    }
+  ],
+  "copy": {
+    "fr": {
+      "home": [
+        "40 outils",
+        "pour vos fichiers",
+        "PDF · Images · Vidéo · Audio · ZIP"
+      ],
+      "pdf": [
+        "Tout faire",
+        "avec vos PDF",
+        "Fusionner, diviser, compresser, protéger"
+      ],
+      "sign": [
+        "Signez un PDF",
+        "au doigt",
+        "Sans imprimer ni scanner"
+      ],
+      "image": [
+        "Convertissez",
+        "vos photos",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Des fichiers",
+        "bien plus légers",
+        "Compressez PDF, photos et vidéos"
+      ],
+      "qr": [
+        "Créez et lisez",
+        "des QR codes",
+        "Wi-Fi, lien, contact, SMS…"
+      ],
+      "history": [
+        "Vos fichiers",
+        "restent chez vous",
+        "Traitement sur l'appareil · 15 langues"
+      ],
+      "chips": {
+        "home": [
+          "Convertir",
+          "Compresser",
+          "Signer"
+        ],
+        "pdf": [
+          "Fusionner",
+          "Mot de passe",
+          "PDF en JPG"
+        ],
+        "sign": [
+          "Signature",
+          "Contrat",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Sans EXIF"
+        ],
+        "result": [
+          "Vidéo −89 %",
+          "PDF −66 %",
+          "Photos"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Lien",
+          "Contact"
+        ],
+        "history": [
+          "Hors ligne",
+          "Privé",
+          "Sans compte"
+        ],
+        "ai": [
+          "OCR",
+          "Résumé",
+          "Traduction"
+        ]
+      },
+      "feature": [
+        "Convertir, compresser et <em>signer</em><br>PDF, images et vidéos",
+        "40 outils · OCR et IA · 15 langues"
+      ],
+      "ai": [
+        "Outils IA",
+        "intégrés",
+        "Texte d'une image, résumé, traduction"
+      ]
+    },
+    "en": {
+      "home": [
+        "40 tools",
+        "for your files",
+        "PDF · Images · Video · Audio · ZIP"
+      ],
+      "pdf": [
+        "Do it all",
+        "with your PDFs",
+        "Merge, split, compress, protect"
+      ],
+      "sign": [
+        "Sign a PDF",
+        "with your finger",
+        "No printing, no scanning"
+      ],
+      "image": [
+        "Convert",
+        "your photos",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Files made",
+        "much lighter",
+        "Compress PDFs, photos and videos"
+      ],
+      "qr": [
+        "Create and scan",
+        "QR codes",
+        "Wi-Fi, link, contact, SMS…"
+      ],
+      "history": [
+        "Your files",
+        "stay with you",
+        "On-device processing · 15 languages"
+      ],
+      "chips": {
+        "home": [
+          "Convert",
+          "Compress",
+          "Sign"
+        ],
+        "pdf": [
+          "Merge",
+          "Password",
+          "PDF to JPG"
+        ],
+        "sign": [
+          "Signature",
+          "Contract",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "No EXIF"
+        ],
+        "result": [
+          "Video −89%",
+          "PDF −66%",
+          "Photos"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Link",
+          "Contact"
+        ],
+        "history": [
+          "Offline",
+          "Private",
+          "No account"
+        ],
+        "ai": [
+          "OCR",
+          "Summary",
+          "Translation"
+        ]
+      },
+      "feature": [
+        "Convert, compress and <em>sign</em><br>PDFs, images and videos",
+        "40 tools · OCR and AI · 15 languages"
+      ],
+      "ai": [
+        "AI tools",
+        "built in",
+        "Image to text, summary, translation"
+      ]
+    },
+    "es": {
+      "home": [
+        "40 herramientas",
+        "en una sola app",
+        "PDF · Imágenes · Vídeo · Audio · ZIP"
+      ],
+      "pdf": [
+        "Haz de todo",
+        "con tus PDF",
+        "Unir, dividir, comprimir, proteger"
+      ],
+      "sign": [
+        "Firma un PDF",
+        "con el dedo",
+        "Sin imprimir ni escanear"
+      ],
+      "image": [
+        "Convierte",
+        "tus fotos",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Archivos",
+        "más ligeros",
+        "Comprime PDF, fotos y vídeos"
+      ],
+      "qr": [
+        "Crea y escanea",
+        "códigos QR",
+        "Wi-Fi, enlace, contacto, SMS…"
+      ],
+      "history": [
+        "Tus archivos",
+        "quedan contigo",
+        "Procesado en el dispositivo · 15 idiomas"
+      ],
+      "chips": {
+        "home": [
+          "Convertir",
+          "Comprimir",
+          "Firmar"
+        ],
+        "pdf": [
+          "Unir",
+          "Contraseña",
+          "PDF a JPG"
+        ],
+        "sign": [
+          "Firma",
+          "Contrato",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Sin EXIF"
+        ],
+        "result": [
+          "Vídeo −89 %",
+          "PDF −66 %",
+          "Fotos"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Enlace",
+          "Contacto"
+        ],
+        "history": [
+          "Sin conexión",
+          "Privado",
+          "Sin cuenta"
+        ],
+        "ai": [
+          "OCR",
+          "Resumen",
+          "Traducción"
+        ]
+      },
+      "feature": [
+        "Convierte, comprime y <em>firma</em><br>PDF, imágenes y vídeos",
+        "40 herramientas · OCR e IA · 15 idiomas"
+      ],
+      "ai": [
+        "Herramientas",
+        "de IA integradas",
+        "Texto de imagen, resumen, traducción"
+      ]
+    },
+    "pt": {
+      "home": [
+        "40 ferramentas",
+        "no seu celular",
+        "PDF · Imagens · Vídeo · Áudio · ZIP"
+      ],
+      "pdf": [
+        "Faça tudo",
+        "com seus PDFs",
+        "Juntar, dividir, comprimir, proteger"
+      ],
+      "sign": [
+        "Assine um PDF",
+        "com o dedo",
+        "Sem imprimir nem escanear"
+      ],
+      "image": [
+        "Converta",
+        "suas fotos",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Arquivos",
+        "bem mais leves",
+        "Comprima PDFs, fotos e vídeos"
+      ],
+      "qr": [
+        "Crie e leia",
+        "QR codes",
+        "Wi-Fi, link, contato, SMS…"
+      ],
+      "history": [
+        "Seus arquivos",
+        "ficam com você",
+        "Processado no aparelho · 15 idiomas"
+      ],
+      "chips": {
+        "home": [
+          "Converter",
+          "Comprimir",
+          "Assinar"
+        ],
+        "pdf": [
+          "Juntar",
+          "Senha",
+          "PDF para JPG"
+        ],
+        "sign": [
+          "Assinatura",
+          "Contrato",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Sem EXIF"
+        ],
+        "result": [
+          "Vídeo −89%",
+          "PDF −66%",
+          "Fotos"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Link",
+          "Contato"
+        ],
+        "history": [
+          "Offline",
+          "Privado",
+          "Sem cadastro"
+        ],
+        "ai": [
+          "OCR",
+          "Resumo",
+          "Tradução"
+        ]
+      },
+      "feature": [
+        "Converta, comprima e <em>assine</em><br>PDFs, imagens e vídeos",
+        "40 ferramentas · OCR e IA · 15 idiomas"
+      ],
+      "ai": [
+        "Ferramentas",
+        "de IA integradas",
+        "Texto da imagem, resumo, tradução"
+      ]
+    },
+    "de": {
+      "home": [
+        "40 Tools",
+        "für alle Dateien",
+        "PDF · Bilder · Video · Audio · ZIP"
+      ],
+      "pdf": [
+        "Alles",
+        "rund um PDF",
+        "Zusammenfügen, teilen, komprimieren"
+      ],
+      "sign": [
+        "Unterschreiben",
+        "mit dem Finger",
+        "Ohne Drucken und Scannen"
+      ],
+      "image": [
+        "Fotos",
+        "umwandeln",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Viel kleinere",
+        "Dateien",
+        "PDFs, Fotos und Videos komprimieren"
+      ],
+      "qr": [
+        "QR-Codes",
+        "lesen, erstellen",
+        "WLAN, Link, Kontakt, SMS…"
+      ],
+      "history": [
+        "Deine Dateien",
+        "bleiben bei dir",
+        "Verarbeitung auf dem Gerät · 15 Sprachen"
+      ],
+      "chips": {
+        "home": [
+          "Umwandeln",
+          "Komprimieren",
+          "Signieren"
+        ],
+        "pdf": [
+          "Zusammenfügen",
+          "Passwort",
+          "PDF in JPG"
+        ],
+        "sign": [
+          "Unterschrift",
+          "Vertrag",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Ohne EXIF"
+        ],
+        "result": [
+          "Video −89 %",
+          "PDF −66 %",
+          "Fotos"
+        ],
+        "qr": [
+          "WLAN",
+          "Link",
+          "Kontakt"
+        ],
+        "history": [
+          "Offline",
+          "Privat",
+          "Ohne Konto"
+        ],
+        "ai": [
+          "OCR",
+          "Zusammenfassung",
+          "Übersetzung"
+        ]
+      },
+      "feature": [
+        "Umwandeln, komprimieren, <em>signieren</em><br>PDFs, Bilder und Videos",
+        "40 Tools · OCR und KI · 15 Sprachen"
+      ],
+      "ai": [
+        "KI-Tools",
+        "integriert",
+        "Bildtext, Zusammenfassung, Übersetzung"
+      ]
+    },
+    "ru": {
+      "home": [
+        "40 инструментов",
+        "для ваших файлов",
+        "PDF · Фото · Видео · Аудио · ZIP"
+      ],
+      "pdf": [
+        "Всё для PDF",
+        "в одном месте",
+        "Объединить, разделить, сжать, защитить"
+      ],
+      "sign": [
+        "Подпишите PDF",
+        "пальцем",
+        "Без печати и сканирования"
+      ],
+      "image": [
+        "Конвертируйте",
+        "ваши фото",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Файлы",
+        "намного легче",
+        "Сжатие PDF, фото и видео"
+      ],
+      "qr": [
+        "Сканер",
+        "и генератор QR",
+        "Wi-Fi, ссылка, контакт, SMS…"
+      ],
+      "history": [
+        "Ваши файлы",
+        "остаются у вас",
+        "Обработка на устройстве · 15 языков"
+      ],
+      "chips": {
+        "home": [
+          "Конвертация",
+          "Сжатие",
+          "Подпись"
+        ],
+        "pdf": [
+          "Объединить",
+          "Пароль",
+          "PDF в JPG"
+        ],
+        "sign": [
+          "Подпись",
+          "Договор",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Без EXIF"
+        ],
+        "result": [
+          "Видео −89 %",
+          "PDF −66 %",
+          "Фото"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Ссылка",
+          "Контакт"
+        ],
+        "history": [
+          "Офлайн",
+          "Приватно",
+          "Без аккаунта"
+        ],
+        "ai": [
+          "OCR",
+          "Пересказ",
+          "Перевод"
+        ]
+      },
+      "feature": [
+        "Сжать, конвертировать, <em>подписать</em><br>PDF, фото и видео",
+        "40 инструментов · OCR и ИИ · 15 языков"
+      ],
+      "ai": [
+        "Встроенные",
+        "ИИ-инструменты",
+        "Текст с фото, пересказ, перевод"
+      ]
+    },
+    "ar": {
+      "home": [
+        "40 أداة",
+        "لكل ملفاتك",
+        "PDF · صور · فيديو · صوت · ZIP"
+      ],
+      "pdf": [
+        "كل ما تحتاجه",
+        "لملفات PDF",
+        "دمج، تقسيم، ضغط، حماية"
+      ],
+      "sign": [
+        "وقّع ملف PDF",
+        "بإصبعك",
+        "دون طباعة أو مسح ضوئي"
+      ],
+      "image": [
+        "حوّل",
+        "صورك بسهولة",
+        "HEIC وJPG وPNG وWebP وAVIF…"
+      ],
+      "result": [
+        "ملفات",
+        "أخف بكثير",
+        "ضغط PDF والصور والفيديو"
+      ],
+      "qr": [
+        "أنشئ واقرأ",
+        "رموز QR",
+        "Wi-Fi، رابط، جهة اتصال، SMS…"
+      ],
+      "history": [
+        "ملفاتك",
+        "تبقى معك",
+        "معالجة على الجهاز · 15 لغة"
+      ],
+      "chips": {
+        "home": [
+          "تحويل",
+          "ضغط",
+          "توقيع"
+        ],
+        "pdf": [
+          "دمج",
+          "كلمة مرور",
+          "PDF إلى JPG"
+        ],
+        "sign": [
+          "توقيع",
+          "عقد",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "بلا EXIF"
+        ],
+        "result": [
+          "فيديو −89%",
+          "PDF −66%",
+          "صور"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "رابط",
+          "جهة اتصال"
+        ],
+        "history": [
+          "دون إنترنت",
+          "خصوصية",
+          "بلا حساب"
+        ],
+        "ai": [
+          "OCR",
+          "تلخيص",
+          "ترجمة"
+        ]
+      },
+      "feature": [
+        "حوّل واضغط و<em>وقّع</em><br>ملفات PDF والصور والفيديو",
+        "40 أداة · OCR وذكاء اصطناعي · 15 لغة"
+      ],
+      "ai": [
+        "أدوات ذكاء",
+        "اصطناعي مدمجة",
+        "نص من صورة، تلخيص، ترجمة"
+      ]
+    },
+    "hi": {
+      "home": [
+        "40 टूल",
+        "हर फ़ाइल के लिए",
+        "PDF · इमेज · वीडियो · ऑडियो · ZIP"
+      ],
+      "pdf": [
+        "PDF के",
+        "सारे काम",
+        "मर्ज, स्प्लिट, कम्प्रेस, पासवर्ड"
+      ],
+      "sign": [
+        "PDF पर साइन",
+        "उंगली से",
+        "बिना प्रिंट या स्कैन किए"
+      ],
+      "image": [
+        "फ़ोटो",
+        "कन्वर्ट करें",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "फ़ाइलें",
+        "बहुत हल्की",
+        "PDF, फ़ोटो और वीडियो कंप्रेस करें"
+      ],
+      "qr": [
+        "QR कोड",
+        "बनाएँ और पढ़ें",
+        "Wi-Fi, लिंक, कॉन्टैक्ट, SMS…"
+      ],
+      "history": [
+        "आपकी फ़ाइलें",
+        "आपके पास",
+        "डिवाइस पर प्रोसेसिंग · 15 भाषाएँ"
+      ],
+      "chips": {
+        "home": [
+          "कन्वर्ट",
+          "कम्प्रेस",
+          "साइन"
+        ],
+        "pdf": [
+          "मर्ज",
+          "पासवर्ड",
+          "PDF से JPG"
+        ],
+        "sign": [
+          "हस्ताक्षर",
+          "कॉन्ट्रैक्ट",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "EXIF हटाएँ"
+        ],
+        "result": [
+          "वीडियो −89%",
+          "PDF −66%",
+          "फ़ोटो"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "लिंक",
+          "कॉन्टैक्ट"
+        ],
+        "history": [
+          "ऑफ़लाइन",
+          "प्राइवेट",
+          "बिना अकाउंट"
+        ],
+        "ai": [
+          "OCR",
+          "सारांश",
+          "अनुवाद"
+        ]
+      },
+      "feature": [
+        "कन्वर्ट, कम्प्रेस और <em>साइन</em> करें<br>PDF, इमेज और वीडियो",
+        "40 टूल · OCR और AI · 15 भाषाएँ"
+      ],
+      "ai": [
+        "AI टूल",
+        "ऐप में ही",
+        "इमेज से टेक्स्ट, सारांश, अनुवाद"
+      ]
+    },
+    "bn": {
+      "home": [
+        "40টি টুল",
+        "সব ফাইলের জন্য",
+        "PDF · ছবি · ভিডিও · অডিও · ZIP"
+      ],
+      "pdf": [
+        "PDF-এর",
+        "সব কাজ",
+        "মার্জ, ভাগ, কম্প্রেস, পাসওয়ার্ড"
+      ],
+      "sign": [
+        "PDF-এ স্বাক্ষর",
+        "আঙুল দিয়েই",
+        "প্রিন্ট বা স্ক্যান ছাড়াই"
+      ],
+      "image": [
+        "ছবি",
+        "কনভার্ট করুন",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "ফাইল হবে",
+        "অনেক হালকা",
+        "PDF, ছবি ও ভিডিও কম্প্রেস করুন"
+      ],
+      "qr": [
+        "QR কোড",
+        "বানান ও পড়ুন",
+        "Wi-Fi, লিংক, কন্টাক্ট, SMS…"
+      ],
+      "history": [
+        "আপনার ফাইল",
+        "আপনার কাছেই",
+        "ডিভাইসেই প্রসেসিং · 15টি ভাষা"
+      ],
+      "chips": {
+        "home": [
+          "কনভার্ট",
+          "কম্প্রেস",
+          "স্বাক্ষর"
+        ],
+        "pdf": [
+          "মার্জ",
+          "পাসওয়ার্ড",
+          "PDF থেকে JPG"
+        ],
+        "sign": [
+          "স্বাক্ষর",
+          "চুক্তিপত্র",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "EXIF ছাড়া"
+        ],
+        "result": [
+          "ভিডিও −89%",
+          "PDF −66%",
+          "ছবি"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "লিংক",
+          "কন্টাক্ট"
+        ],
+        "history": [
+          "অফলাইন",
+          "প্রাইভেট",
+          "অ্যাকাউন্ট ছাড়া"
+        ],
+        "ai": [
+          "OCR",
+          "সারাংশ",
+          "অনুবাদ"
+        ]
+      },
+      "feature": [
+        "কনভার্ট, কম্প্রেস ও <em>স্বাক্ষর</em><br>PDF, ছবি ও ভিডিও",
+        "40টি টুল · OCR ও AI · 15টি ভাষা"
+      ],
+      "ai": [
+        "AI টুল",
+        "অ্যাপেই আছে",
+        "ছবি থেকে টেক্সট, সারাংশ, অনুবাদ"
+      ]
+    },
+    "ur": {
+      "home": [
+        "40 ٹولز",
+        "ہر فائل کے لیے",
+        "PDF · تصاویر · ویڈیو · آڈیو · ZIP"
+      ],
+      "pdf": [
+        "PDF کے",
+        "سارے کام",
+        "ضم، تقسیم، کمپریس، پاس ورڈ"
+      ],
+      "sign": [
+        "PDF پر دستخط",
+        "انگلی سے",
+        "پرنٹ یا اسکین کیے بغیر"
+      ],
+      "image": [
+        "اپنی تصاویر",
+        "کنورٹ کریں",
+        "HEIC، JPG، PNG، WebP، AVIF…"
+      ],
+      "result": [
+        "فائلیں",
+        "کہیں زیادہ ہلکی",
+        "PDF، تصاویر اور ویڈیو کمپریس کریں"
+      ],
+      "qr": [
+        "QR کوڈ",
+        "بنائیں اور پڑھیں",
+        "Wi-Fi، لنک، رابطہ، SMS…"
+      ],
+      "history": [
+        "آپ کی فائلیں",
+        "آپ کے پاس",
+        "آلے پر پروسیسنگ · 15 زبانیں"
+      ],
+      "chips": {
+        "home": [
+          "کنورٹ",
+          "کمپریس",
+          "دستخط"
+        ],
+        "pdf": [
+          "ضم کریں",
+          "پاس ورڈ",
+          "PDF سے JPG"
+        ],
+        "sign": [
+          "دستخط",
+          "معاہدہ",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "بغیر EXIF"
+        ],
+        "result": [
+          "ویڈیو −89%",
+          "PDF −66%",
+          "تصاویر"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "لنک",
+          "رابطہ"
+        ],
+        "history": [
+          "آف لائن",
+          "پرائیویٹ",
+          "بغیر اکاؤنٹ"
+        ],
+        "ai": [
+          "OCR",
+          "خلاصہ",
+          "ترجمہ"
+        ]
+      },
+      "feature": [
+        "کنورٹ، کمپریس اور <em>سائن</em> کریں<br>PDF، تصاویر اور ویڈیوز",
+        "40 ٹولز · OCR اور AI · 15 زبانیں"
+      ],
+      "ai": [
+        "AI ٹولز",
+        "ایپ میں شامل",
+        "تصویر سے ٹیکسٹ، خلاصہ، ترجمہ"
+      ]
+    },
+    "id": {
+      "home": [
+        "40 alat",
+        "untuk file Anda",
+        "PDF · Gambar · Video · Audio · ZIP"
+      ],
+      "pdf": [
+        "Semua urusan",
+        "PDF beres",
+        "Gabung, pisah, kompres, kunci"
+      ],
+      "sign": [
+        "Tanda tangani",
+        "PDF pakai jari",
+        "Tanpa cetak dan scan"
+      ],
+      "image": [
+        "Ubah format",
+        "foto Anda",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "File jauh",
+        "lebih kecil",
+        "Kompres PDF, foto, dan video"
+      ],
+      "qr": [
+        "Buat dan pindai",
+        "kode QR",
+        "Wi-Fi, tautan, kontak, SMS…"
+      ],
+      "history": [
+        "File Anda",
+        "tetap di ponsel",
+        "Diproses di perangkat · 15 bahasa"
+      ],
+      "chips": {
+        "home": [
+          "Konversi",
+          "Kompres",
+          "Tanda tangan"
+        ],
+        "pdf": [
+          "Gabung",
+          "Kata sandi",
+          "PDF ke JPG"
+        ],
+        "sign": [
+          "Tanda tangan",
+          "Kontrak",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Tanpa EXIF"
+        ],
+        "result": [
+          "Video −89%",
+          "PDF −66%",
+          "Foto"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Tautan",
+          "Kontak"
+        ],
+        "history": [
+          "Offline",
+          "Privat",
+          "Tanpa akun"
+        ],
+        "ai": [
+          "OCR",
+          "Ringkasan",
+          "Terjemahan"
+        ]
+      },
+      "feature": [
+        "Konversi, kompres, dan <em>tandatangani</em><br>PDF, gambar, dan video",
+        "40 alat · OCR dan AI · 15 bahasa"
+      ],
+      "ai": [
+        "Alat AI",
+        "bawaan",
+        "Teks dari gambar, ringkasan, terjemahan"
+      ]
+    },
+    "ja": {
+      "home": [
+        "40 のツールで",
+        "ファイル作業を",
+        "PDF · 画像 · 動画 · 音声 · ZIP"
+      ],
+      "pdf": [
+        "PDF のことなら",
+        "これひとつ",
+        "結合・分割・圧縮・パスワード保護"
+      ],
+      "sign": [
+        "PDF に",
+        "指で署名",
+        "印刷もスキャンも不要"
+      ],
+      "image": [
+        "写真の形式を",
+        "かんたん変換",
+        "HEIC、JPG、PNG、WebP、AVIF…"
+      ],
+      "result": [
+        "ファイルを",
+        "ぐっと軽く",
+        "PDF・写真・動画を圧縮"
+      ],
+      "qr": [
+        "QR コードを",
+        "作成・読み取り",
+        "Wi-Fi、URL、連絡先、SMS…"
+      ],
+      "history": [
+        "ファイルは",
+        "スマホの中だけ",
+        "端末上で処理 · 15 言語対応"
+      ],
+      "chips": {
+        "home": [
+          "変換",
+          "圧縮",
+          "署名"
+        ],
+        "pdf": [
+          "結合",
+          "パスワード",
+          "PDF → JPG"
+        ],
+        "sign": [
+          "署名",
+          "契約書",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "EXIF 削除"
+        ],
+        "result": [
+          "動画 −89%",
+          "PDF −66%",
+          "写真"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "URL",
+          "連絡先"
+        ],
+        "history": [
+          "オフライン",
+          "プライバシー",
+          "登録不要"
+        ],
+        "ai": [
+          "OCR",
+          "要約",
+          "翻訳"
+        ]
+      },
+      "feature": [
+        "PDF・画像・動画を<br>変換、圧縮、<em>署名</em>",
+        "40 のツール · OCR と AI · 15 言語"
+      ],
+      "ai": [
+        "AI ツールも",
+        "すぐ使える",
+        "画像の文字認識・要約・翻訳"
+      ]
+    },
+    "zh": {
+      "home": [
+        "40 款工具",
+        "搞定各种文件",
+        "PDF · 图片 · 视频 · 音频 · ZIP"
+      ],
+      "pdf": [
+        "PDF 难题",
+        "一站搞定",
+        "合并、拆分、压缩、加密"
+      ],
+      "sign": [
+        "用手指",
+        "签署 PDF",
+        "无需打印和扫描"
+      ],
+      "image": [
+        "照片格式",
+        "轻松转换",
+        "HEIC、JPG、PNG、WebP、AVIF…"
+      ],
+      "result": [
+        "文件体积",
+        "大幅缩小",
+        "压缩 PDF、照片和视频"
+      ],
+      "qr": [
+        "二维码",
+        "生成与扫描",
+        "Wi-Fi、链接、联系人、短信…"
+      ],
+      "history": [
+        "你的文件",
+        "只留在手机里",
+        "设备本地处理 · 15 种语言"
+      ],
+      "chips": {
+        "home": [
+          "转换",
+          "压缩",
+          "签名"
+        ],
+        "pdf": [
+          "合并",
+          "密码",
+          "PDF 转 JPG"
+        ],
+        "sign": [
+          "签名",
+          "合同",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "去除 EXIF"
+        ],
+        "result": [
+          "视频 −89%",
+          "PDF −66%",
+          "照片"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "链接",
+          "联系人"
+        ],
+        "history": [
+          "离线",
+          "私密",
+          "免注册"
+        ],
+        "ai": [
+          "OCR",
+          "摘要",
+          "翻译"
+        ]
+      },
+      "feature": [
+        "PDF、图片和视频<br>转换、压缩、<em>签名</em>",
+        "40 款工具 · OCR 和 AI · 15 种语言"
+      ],
+      "ai": [
+        "内置",
+        "AI 工具",
+        "图片转文字、摘要、翻译"
+      ]
+    },
+    "tr": {
+      "home": [
+        "40 araç",
+        "her dosya için",
+        "PDF · Görsel · Video · Ses · ZIP"
+      ],
+      "pdf": [
+        "PDF ile",
+        "her şeyi yapın",
+        "Birleştir, böl, sıkıştır, koru"
+      ],
+      "sign": [
+        "Parmakla",
+        "PDF imzalayın",
+        "Yazdırmadan, taramadan"
+      ],
+      "image": [
+        "Fotoğraflarınızı",
+        "dönüştürün",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Çok daha",
+        "hafif dosyalar",
+        "PDF, fotoğraf ve video sıkıştırın"
+      ],
+      "qr": [
+        "QR kodları",
+        "okuyun ve üretin",
+        "Wi-Fi, bağlantı, kişi, SMS…"
+      ],
+      "history": [
+        "Dosyalarınız",
+        "sizde kalır",
+        "Cihazda işleme · 15 dil"
+      ],
+      "chips": {
+        "home": [
+          "Dönüştür",
+          "Sıkıştır",
+          "İmzala"
+        ],
+        "pdf": [
+          "Birleştir",
+          "Şifre",
+          "PDF'den JPG'ye"
+        ],
+        "sign": [
+          "İmza",
+          "Sözleşme",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "EXIF'siz"
+        ],
+        "result": [
+          "Video −%89",
+          "PDF −%66",
+          "Fotoğraf"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Bağlantı",
+          "Kişi"
+        ],
+        "history": [
+          "Çevrimdışı",
+          "Gizli",
+          "Hesapsız"
+        ],
+        "ai": [
+          "OCR",
+          "Özet",
+          "Çeviri"
+        ]
+      },
+      "feature": [
+        "Dönüştürün, sıkıştırın, <em>imzalayın</em><br>PDF, görsel ve video",
+        "40 araç · OCR ve yapay zekâ · 15 dil"
+      ],
+      "ai": [
+        "Yapay zekâ",
+        "araçları dahil",
+        "Görselden metin, özet, çeviri"
+      ]
+    },
+    "vi": {
+      "home": [
+        "40 công cụ",
+        "cho mọi tệp",
+        "PDF · Ảnh · Video · Âm thanh · ZIP"
+      ],
+      "pdf": [
+        "Mọi việc",
+        "với PDF",
+        "Ghép, tách, nén, đặt mật khẩu"
+      ],
+      "sign": [
+        "Ký PDF",
+        "bằng ngón tay",
+        "Không cần in hay scan"
+      ],
+      "image": [
+        "Chuyển đổi",
+        "ảnh của bạn",
+        "HEIC, JPG, PNG, WebP, AVIF…"
+      ],
+      "result": [
+        "Tệp nhẹ hơn",
+        "rất nhiều",
+        "Nén PDF, ảnh và video"
+      ],
+      "qr": [
+        "Tạo và quét",
+        "mã QR",
+        "Wi-Fi, liên kết, danh bạ, SMS…"
+      ],
+      "history": [
+        "Tệp của bạn",
+        "ở lại máy bạn",
+        "Xử lý trên thiết bị · 15 ngôn ngữ"
+      ],
+      "chips": {
+        "home": [
+          "Chuyển đổi",
+          "Nén",
+          "Ký"
+        ],
+        "pdf": [
+          "Ghép",
+          "Mật khẩu",
+          "PDF sang JPG"
+        ],
+        "sign": [
+          "Chữ ký",
+          "Hợp đồng",
+          "PDF"
+        ],
+        "image": [
+          "HEIC → JPG",
+          "PNG → WebP",
+          "Xóa EXIF"
+        ],
+        "result": [
+          "Video −89%",
+          "PDF −66%",
+          "Ảnh"
+        ],
+        "qr": [
+          "Wi-Fi",
+          "Liên kết",
+          "Danh bạ"
+        ],
+        "history": [
+          "Ngoại tuyến",
+          "Riêng tư",
+          "Không tài khoản"
+        ],
+        "ai": [
+          "OCR",
+          "Tóm tắt",
+          "Dịch"
+        ]
+      },
+      "feature": [
+        "Chuyển đổi, nén và <em>ký</em><br>PDF, ảnh và video",
+        "40 công cụ · OCR và AI · 15 ngôn ngữ"
+      ],
+      "ai": [
+        "Công cụ AI",
+        "tích hợp sẵn",
+        "Chữ từ ảnh, tóm tắt, dịch"
+      ]
+    }
+  }
+}

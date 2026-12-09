@@ -22,6 +22,8 @@ export interface Limits {
   freeMaxInputMb: number;
   premiumMaxInputMb: number;
   cfImagesMaxInputMb: number;
+  /** Appels Workers AI par jour, tous comptes confondus (offre gratuite : 10 000 neurones / jour). */
+  aiGlobalDailyCap: number;
 }
 
 export function limits(env: AppEnv): Limits {

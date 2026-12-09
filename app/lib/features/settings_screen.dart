@@ -100,29 +100,6 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => showLanguageSheet(context, ref),
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Icon(Icons.dark_mode_outlined, color: p.muted), const SizedBox(width: 16), Text(t('settings.theme'), style: tt.bodyLarge)]),
-              const SizedBox(height: 10),
-              SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: 'system', label: Text(t('settings.theme.system'))),
-                  ButtonSegment(value: 'light', label: Text(t('settings.theme.light'))),
-                  ButtonSegment(value: 'dark', label: Text(t('settings.theme.dark'))),
-                ],
-                selected: {s.theme},
-                onSelectionChanged: (v) => ref.read(settingsProvider.notifier).setTheme(v.first),
-              ),
-            ]),
-          ),
-          SwitchListTile(
-            secondary: const Icon(Icons.palette_outlined),
-            title: Text(t('settings.theme.dynamic')),
-            value: s.dynamicColor,
-            onChanged: (v) => ref.read(settingsProvider.notifier).setDynamic(v),
-          ),
           ListTile(leading: const Icon(Icons.accessibility_new_rounded), title: Text(t('settings.a11y')), subtitle: Text(t('settings.a11y.d'))),
         ]),
         group(t('settings.privacy'), [

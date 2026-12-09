@@ -7,8 +7,8 @@ export const CONFIG = {
   turnstileSiteKey: (env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined) ?? "0x4AAAAAAGmldlSoxhnOT_Q1",
   /** Client OAuth Google « Application Web ». Vide : bouton Google masqué. */
   googleClientId: (env.PUBLIC_GOOGLE_CLIENT_ID as string | undefined) ?? "865824813329-87qvanib5655n0kd94s72pp9sh1l4j5d.apps.googleusercontent.com",
-  /** Clé publique RevenueCat Web Billing (Stripe). Vide : achat web indisponible. */
-  revenueCatWebKey: (env.PUBLIC_REVENUECAT_WEB_KEY as string | undefined) ?? "",
+  /** Clé publique RevenueCat Web Billing (Stripe), non secrète. */
+  revenueCatWebKey: (env.PUBLIC_REVENUECAT_WEB_KEY as string | undefined) ?? "rcb_SEEpHsJfUQJByuhtCpyrgKVhjbAk",
   /** AdSense : identifiant éditeur et emplacement de la bannière de résultat. Vide : aucune publicité. */
   adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) ?? "",
   adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "",

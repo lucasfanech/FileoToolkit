@@ -29,7 +29,7 @@ Future<void> startScanFromContext(BuildContext context) async {
     final name = 'Scan_${now.year}-${_pad2(now.month)}-${_pad2(now.day)}_${_pad2(now.hour)}${_pad2(now.minute)}.pdf';
     final out = await src.copy('${dir.path}/$name');
     final entry = HistoryEntry(
-      id: id, toolId: 'scan.document', inputName: t('common.pages', {'n': pdf.pageCount}),
+      id: id, toolId: 'scan.document', inputName: t(pdf.pageCount == 1 ? 'common.pagesOne' : 'common.pages', {'n': pdf.pageCount}),
       outputs: [(path: out.path, name: name, mime: 'application/pdf')], at: now, local: true, sizeAfter: await out.length(),
     );
     container.read(historyProvider.notifier).add(entry);

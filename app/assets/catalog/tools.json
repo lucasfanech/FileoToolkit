@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-09",
   "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS ou Cloudflare Images), local_or_server. platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
   "tools": [
     {
@@ -1639,6 +1639,203 @@
       "options": {},
       "icon": "description",
       "slug": "file-info",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.ocr",
+      "family": "ai",
+      "name": {
+        "fr": "Texte d'une image (OCR)",
+        "en": "Image to text (OCR)"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif"
+        ],
+        "maxFiles": 10
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {},
+      "icon": "text_fields",
+      "slug": "image-to-text",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.summarize",
+      "family": "ai",
+      "name": {
+        "fr": "Résumer un document",
+        "en": "Summarize a document"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "text/plain",
+          "text/markdown"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "length": {
+          "type": "enum",
+          "values": [
+            "short",
+            "detailed"
+          ],
+          "default": "short"
+        },
+        "lang": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 90,
+      "icon": "summarize",
+      "slug": "summarize-document",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.translate",
+      "family": "ai",
+      "name": {
+        "fr": "Traduire un document",
+        "en": "Translate a document"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "text/plain",
+          "text/markdown"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "target": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 180,
+      "icon": "translate",
+      "slug": "translate-document",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.transcribe",
+      "family": "ai",
+      "name": {
+        "fr": "Transcrire un audio ou une vidéo",
+        "en": "Transcribe audio or video"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/aac",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/ogg",
+          "audio/opus",
+          "audio/flac",
+          "audio/amr",
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/3gpp"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {},
+      "timeoutSec": 180,
+      "icon": "subtitles",
+      "slug": "transcribe-audio",
       "platforms": [
         "web",
         "android"

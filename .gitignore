@@ -8,3 +8,4 @@ coverage/
 .DS_Store
 backend/api/worker-configuration.d.ts
 web/test-results/
+store/.fonts/

@@ -90,9 +90,11 @@ export async function verifyAdmobCallback(rawQuery: string, keys: AdmobKey[]): P
   }
   if (!ok) return null;
 
-  const userId = params.get("user_id");
+  // Signature valide sans user_id : rappel de test de la console AdMob. On le renvoie avec un id vide
+  // pour répondre 200 sans rien accorder (sinon la console refuse l'URL).
+  const userId = params.get("user_id") ?? "";
   const transactionId = params.get("transaction_id");
-  if (!userId || !transactionId) return null;
+  if (!transactionId) return null;
   return {
     adUnit: params.get("ad_unit") ?? "",
     userId,

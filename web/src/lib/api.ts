@@ -99,6 +99,14 @@ export async function runServerJob(
   return { job, blob: await res.blob() };
 }
 
+// ---------- Outils IA (Workers AI) : texte ou son préparé dans le navigateur, rien n'est stocké ----------
+
+export interface AiResult { text: string; srt?: string; language?: string; duration?: number }
+
+export function runAi(tool: string, payload: { options?: Record<string, unknown>; text?: string; audio?: string }, signal?: AbortSignal): Promise<AiResult> {
+  return call<AiResult>("/v1/ai/run", { method: "POST", body: JSON.stringify({ tool, ...payload }), signal });
+}
+
 export function deleteJob(id: string) {
   return call<void>(`/v1/jobs/${id}`, { method: "DELETE" });
 }

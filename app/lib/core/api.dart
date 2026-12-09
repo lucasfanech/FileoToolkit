@@ -62,14 +62,14 @@ class Api {
   String? get token => _prefs.getString(_tokenKey);
   set token(String? v) => v == null ? _prefs.remove(_tokenKey) : _prefs.setString(_tokenKey, v);
 
-  Future<dynamic> _call(String path, {String method = 'GET', Object? body, bool auth = true}) async {
+  Future<dynamic> _call(String path, {String method = 'GET', Object? body, bool auth = true, Duration timeout = const Duration(seconds: 30)}) async {
     final headers = <String, String>{if (body != null) 'content-type': 'application/json'};
     if (auth && token != null) headers['authorization'] = 'Bearer $token';
     final req = http.Request(method, Uri.parse('${Config.apiUrl}$path'))..headers.addAll(headers);
     if (body != null) req.body = jsonEncode(body);
     http.Response res;
     try {
-      res = await http.Response.fromStream(await _client.send(req).timeout(const Duration(seconds: 30)));
+      res = await http.Response.fromStream(await _client.send(req).timeout(timeout));
     } on Object {
       throw ApiError('network', 0);
     }
@@ -117,6 +117,11 @@ class Api {
   }
 
   Future<void> deleteJob(String id) => _call('/v1/jobs/$id', method: 'DELETE');
+
+  /// Outil IA sans fichier stocké : `{text, options}` (résumé, traduction) ou `{audio}` (MP3 en base64).
+  /// Réponse : `{text}`, plus `srt`, `language`, `duration` pour la transcription.
+  Future<Map<String, dynamic>> runAi(String tool, Map<String, Object?> payload) async =>
+      await _call('/v1/ai/run', method: 'POST', body: {'tool': tool, ...payload}, timeout: const Duration(minutes: 4)) as Map<String, dynamic>;
 
   /// Envoie le fichier, lance la tâche, attend le résultat et l'écrit dans [outDir].
   Future<({JobView job, File file})> runServerJob({
