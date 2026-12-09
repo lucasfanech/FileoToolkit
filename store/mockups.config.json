@@ -22,7 +22,8 @@
   "icon": "app/assets/images/logo.png",
   "fonts": {
     "display": "app/assets/fonts/PlusJakartaSans-ExtraBold.ttf",
-    "body": "app/assets/fonts/Inter-SemiBold.ttf"
+    "body": "app/assets/fonts/Inter-SemiBold.ttf",
+    "cyrillic": "app/assets/fonts/Inter-Bold.ttf"
   },
   "theme": {
     "ink": "#161B26",

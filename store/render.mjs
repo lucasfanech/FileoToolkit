@@ -25,9 +25,19 @@ const DEV = {
   tablet: { w: 1440, h: 2560, frameW: 1120, top: 620, title: 132, sub: 46, radius: 64, bezel: 22, chip: 44, ...C.devices.tablet },
 };
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const fonts = `@font-face{font-family:D;src:url('${url(C.fonts.display)}') format('truetype-variations');font-weight:200 800}
-@font-face{font-family:B;src:url('${url(C.fonts.body)}') format('truetype-variations');font-weight:100 900}
-.w8{font-variation-settings:'wght' 800}`;
+// Polices : celles de l'app, puis des polices de secours pour les écritures qu'elles ne couvrent pas
+// (cyrillique via Inter, arabe/ourdou, devanagari, bengali, chinois, japonais). Les Noto sont téléchargées
+// dans store/.fonts par store/fetch-fonts.sh (non versionnées) ; absentes, Chromium choisit seul.
+const FALLBACK = { arabic: 'NotoSansArabic', deva: 'NotoSansDevanagari', beng: 'NotoSansBengali', sc: 'NotoSansSC', jp: 'NotoSansJP' };
+const fontFaces = `@font-face{font-family:D;src:url('${url(C.fonts.display)}');font-weight:200 800}
+@font-face{font-family:B;src:url('${url(C.fonts.body)}');font-weight:100 900}
+${C.fonts.cyrillic ? `@font-face{font-family:CY;src:url('${url(C.fonts.cyrillic)}')}` : ''}
+${Object.entries(FALLBACK).filter(([, f]) => existsSync(P(`store/.fonts/${f}.ttf`))).map(([k, f]) => `@font-face{font-family:F_${k};src:url('${url(`store/.fonts/${f}.ttf`)}');font-weight:100 900}`).join('\n')}`;
+const fontsFor = (lang) => {
+  const cjk = lang === 'ja' ? 'F_jp,F_sc' : 'F_sc,F_jp';
+  const tail = `F_arabic,F_deva,F_beng,${cjk},sans-serif`;
+  return `${fontFaces}\n:root{--fd:D,CY,${tail};--fb:B,CY,${tail}}`;
+};
 
 function bg(i) {
   // Alterne deux ambiances : cobalt profond et fond clair crème (comme l'app).
@@ -38,6 +48,7 @@ function bg(i) {
 }
 
 function screenHtml(dev, lang, s, i) {
+  const fonts = fontsFor(lang);
   const d = DEV[dev], [l1, l2, sub] = C.copy[lang][s.key], chips = dev === 'tablet' ? (C.copy[lang].chips?.[s.key]) || [] : []; // téléphone : rien ne masque l'écran
   const b = bg(i);
   const capH = d.captureH - d.crop, innerW = d.frameW - d.bezel * 2, innerH = Math.round(innerW * capH / d.captureW);
@@ -55,10 +66,10 @@ function screenHtml(dev, lang, s, i) {
   }).join('');
   return `<!doctype html><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}
-body{width:${d.w}px;height:${d.h}px;position:relative;overflow:hidden;background:${b.css};font-family:B,sans-serif}
+body{width:${d.w}px;height:${d.h}px;position:relative;overflow:hidden;background:${b.css};font-family:var(--fb)}
 .grid{position:absolute;inset:0;background-image:radial-gradient(${b.dots} 2px,transparent 2.5px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000,transparent 45%)}
 .cap{position:absolute;top:${Math.round(d.h * .05)}px;left:70px;right:70px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.t{font-family:D;font-weight:800;font-variation-settings:'wght' 800;letter-spacing:-.025em;line-height:1.02;color:${b.title}}
+.t{font-family:var(--fd);font-weight:800;font-variation-settings:'wght' 800;letter-spacing:-.025em;line-height:1.02;color:${b.title}}
 .t1{font-size:${fit(l1, d.title)}px}.t2{font-size:${fit(l2 || '', d.title)}px;color:${b.accent}}
 .sub{margin-top:${Math.round(d.sub * .9)}px;font-size:${d.sub}px;font-weight:600;font-variation-settings:'wght' 600;color:${b.subInk};background:${b.sub};border:2px solid ${b.subBorder};border-radius:999px;padding:${Math.round(d.sub * .42)}px ${Math.round(d.sub * .95)}px;box-shadow:0 10px 30px rgba(10,20,60,.12)}
 .frame{position:absolute;left:50%;top:${d.top}px;width:${d.frameW}px;padding:${d.bezel}px;background:#0E1322;border-radius:${d.radius}px;transform:translateX(-50%);
@@ -72,18 +83,19 @@ body{width:${d.w}px;height:${d.h}px;position:relative;overflow:hidden;background
 }
 
 function featureHtml(lang) {
+  const fonts = fontsFor(lang);
   const [a, b] = C.copy[lang].feature, shot = C.feature.screen;
   const img = `${RAW}/phone/${lang}/${shot}`;
   return `<!doctype html><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}
-body{width:1024px;height:500px;position:relative;overflow:hidden;font-family:B,sans-serif;
+body{width:1024px;height:500px;position:relative;overflow:hidden;font-family:var(--fb);
  background:radial-gradient(500px 400px at 85% 20%, ${T.glow}66, transparent 70%),radial-gradient(400px 300px at 10% 110%, ${T.accent}55, transparent 70%),linear-gradient(150deg, ${T.bg1}, ${T.bg2} 60%, ${T.bg3})}
 .grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 2px,transparent 2.5px);background-size:32px 32px}
 .txt{position:absolute;left:60px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
 .brand{display:flex;align-items:center;gap:18px}
 .brand img{width:84px;height:84px;border-radius:22px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-.name{font-family:D;font-weight:800;font-variation-settings:'wght' 800;font-size:58px;color:#fff;letter-spacing:-.02em}
-.l1{margin-top:24px;font-family:D;font-weight:800;font-variation-settings:'wght' 800;font-size:34px;line-height:1.12;color:#fff;letter-spacing:-.015em}
+.name{font-family:var(--fd);font-weight:800;font-variation-settings:'wght' 800;font-size:58px;color:#fff;letter-spacing:-.02em}
+.l1{margin-top:24px;font-family:var(--fd);font-weight:800;font-variation-settings:'wght' 800;font-size:34px;line-height:1.12;color:#fff;letter-spacing:-.015em}
 .l1 em{font-style:normal;color:${T.accentOnDark}}
 .l2{margin-top:18px;font-size:22px;font-weight:600;font-variation-settings:'wght' 600;color:#fff;opacity:.9}
 .ph{position:absolute;right:70px;top:46px;width:300px;padding:10px;background:#0E1322;border-radius:40px;transform:rotate(-6deg);box-shadow:0 40px 80px rgba(0,0,0,.35)}
