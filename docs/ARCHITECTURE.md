@@ -65,6 +65,7 @@ Le Worker ne touche jamais au contenu d'un fichier lourd : en offre gratuite, il
 3. **`POST /v1/jobs/:id/start`** : l'API lit la taille réelle et les 68 premiers octets (type réel du fichier, jamais l'extension), puis **réserve** le quota ou un crédit de pub.
    - Outil VPS (LibreOffice, FFmpeg, Ghostscript…) : statut `queued`, message `{ jobId }` dans la file.
    - Outil Cloudflare Images (suppression de fond) : réserve aussi le budget global Images, traite tout de suite en flux, écrit le résultat dans `out/`.
+   - Outil Workers AI (transcription, résumé, traduction, OCR ; moteur `workers-ai`, binding `AI`) : réserve une estimation de neurones dans le budget global du jour, appelle le modèle (Whisper large v3 turbo pour l'audio, Gemma 4 26B A4B pour le texte et l'image, `toMarkdown` pour extraire le texte des PDF), écrit le texte UTF-8 dans `out/`, puis ramène la réservation à la consommation réelle. La requête `start` répond une fois le résultat prêt. Fichiers de 25 Mo au plus (`aiMaxInputMb`), texte plafonné (60 000 caractères pour un résumé, 30 000 pour une traduction).
 4. Le client suit la tâche par **WebSocket** (`watchUrl`, URL signée 1 h, Durable Object hibernable) ou par `GET /v1/jobs/:id`, qui donne aussi la position dans la file.
 5. Le VPS : `pull` (1 message, visibilité 20 min) → `POST /internal/jobs/:id/claim` (l'API passe la tâche en `running` et renvoie **deux URL signées** : lecture de l'entrée, écriture du résultat) → conteneur jetable → `PUT` du résultat → `complete`. Le VPS n'a **aucune clé R2**.
 6. À la fin : l'entrée est **effacée tout de suite** ; la sortie expire 45 min plus tard. `GET /v1/jobs/:id` renvoie une URL de téléchargement signée.
@@ -109,6 +110,7 @@ Valeurs par défaut dans `LIMITS` (`wrangler.jsonc`), modifiables sans toucher a
 
 - Un **crédit** (pub récompensée vérifiée par AdMob) vaut un traitement serveur ou une fonction IA, et reste valable 24 h.
 - **Budget Cloudflare Images** : plafond global de 4 500 transformations par mois et 150 par jour (sur les 5 000 gratuites). Au-delà, la fonction est indisponible plutôt que facturée.
+- **Budget Workers AI** : plafond global de 9 000 neurones par jour (`aiNeuronsDailyCap`, sur les 10 000 gratuits). Chaque tâche réserve une estimation avant de lancer le modèle, ajustée ensuite à l'usage réel ; au-delà, erreur `ai_budget_day` (fonction indisponible jusqu'au lendemain) plutôt que facturation. Un échec rend le crédit ou le quota IA de l'utilisateur ; les neurones déjà consommés restent comptés.
 - Les compteurs sont atomiques (une seule requête SQL `INSERT … ON CONFLICT DO UPDATE … WHERE count < limite`), sans course possible.
 - Quotas par jour UTC, alignés sur la remise à zéro des quotas Cloudflare (1 h, heure de Paris).
 
