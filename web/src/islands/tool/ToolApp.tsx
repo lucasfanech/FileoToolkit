@@ -427,7 +427,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, text, tru
       <button type="button" class="btn-ghost" onClick={onAgain}><Icon name="refresh" />{t("result.again")}</button>
       {ads && (
         <a href={localePath(lang, "/pricing/")} class="flex items-center gap-3 rounded-3xl bg-surface-low border border-outline p-4">
-          <span class="flex-1"><span class="block text-label-sm text-muted">{t("result.adLabel")}</span><span class="block text-body-md font-semibold">{t("result.adPremium")}</span></span>
+          <span class="flex-1"><span class="block text-label-sm text-muted">{t("result.adLabel")}</span><span class="block text-body-md font-semibold">{t("premium.title")} · {t("premium.headline")}</span></span>
           <span class="rounded-full bg-accent-container text-on-accent-container px-3 py-1 text-label-md font-semibold">{t("result.adSee")}</span>
         </a>
       )}

@@ -558,7 +558,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(t('result.adLabel'), style: tt.labelSmall?.copyWith(color: p.muted)),
                     const SizedBox(height: 2),
-                    Text(t('result.adPremium'), style: tt.titleSmall),
+                    Text('${t('premium.title')} · ${t('premium.headline')}', style: tt.titleSmall),
                   ]),
                 ),
                 const SizedBox(width: 8),

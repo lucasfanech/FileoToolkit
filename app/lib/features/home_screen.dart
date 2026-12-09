@@ -28,6 +28,8 @@ class HomeScreen extends ConsumerWidget {
     final popular = catalog.popular.take(4).toList();
     final recent = [for (final id in settings.recent) ?catalog.byId(id)].take(6).toList();
     final favs = [for (final id in settings.favorites) ?catalog.byId(id)];
+    // Tablette : plus de colonnes pour que catégories et favoris tiennent sans faire défiler.
+    final wide = MediaQuery.sizeOf(context).width >= 600;
 
     return Scaffold(
       body: SafeArea(
@@ -120,7 +122,7 @@ class HomeScreen extends ConsumerWidget {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             sliver: SliverGrid.count(
-              crossAxisCount: 3,
+              crossAxisCount: wide ? 6 : 3,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               childAspectRatio: 1.05,
@@ -150,7 +152,7 @@ class HomeScreen extends ConsumerWidget {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             sliver: SliverGrid.count(
-              crossAxisCount: 2,
+              crossAxisCount: wide ? 4 : 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               childAspectRatio: 1.45,

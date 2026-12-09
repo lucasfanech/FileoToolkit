@@ -109,8 +109,14 @@ String baseName(String path) {
 
 String fileName(String path) => path.split(Platform.pathSeparator).last;
 
+/// Unités de taille par langue (o/ko/Mo en français, Б/КБ/МБ en russe, B/KB/MB ailleurs).
+const _byteUnits = {
+  'fr': ['o', 'ko', 'Mo', 'Go'],
+  'ru': ['Б', 'КБ', 'МБ', 'ГБ'],
+};
+
 String formatBytes(int n, String locale) {
-  const units = ['B', 'KB', 'MB', 'GB'];
+  final units = _byteUnits[locale] ?? const ['B', 'KB', 'MB', 'GB'];
   var v = n.toDouble();
   var i = 0;
   while (v >= 1024 && i < units.length - 1) {
