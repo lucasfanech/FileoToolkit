@@ -109,7 +109,8 @@ class Purchasing {
   }
 }
 
-/// Publicité : consentement UMP (RGPD), bannière sur l'écran de résultat, vidéo récompensée.
+/// Publicité : consentement UMP (RGPD), vidéo interstitielle après chaque traitement (comptes gratuits),
+/// bannière sur l'écran de résultat, vidéo récompensée.
 class Ads {
   Ads._();
   static final instance = Ads._();
@@ -147,6 +148,53 @@ class Ads {
         request: const AdRequest(),
         listener: BannerAdListener(onAdLoaded: (_) => onLoaded(), onAdFailedToLoad: (ad, _) => ad.dispose()),
       )..load();
+
+  InterstitialAd? _inter;
+  Future<void>? _interLoading;
+
+  /// Précharge la vidéo de fin de traitement (appelé au lancement du traitement).
+  Future<void> preloadInterstitial() {
+    if (_inter != null) return Future.value();
+    return _interLoading ??= () async {
+      await _start();
+      if (!_started) return;
+      final done = Completer<void>();
+      await InterstitialAd.load(
+        adUnitId: Config.admobInterstitial,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            _inter = ad;
+            done.complete();
+          },
+          onAdFailedToLoad: (_) => done.complete(),
+        ),
+      );
+      await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
+    }().whenComplete(() => _interLoading = null);
+  }
+
+  /// Montre la vidéo de fin de traitement si elle est prête (on attend au plus [wait] qu'elle se charge),
+  /// puis rend la main à la fermeture. Ne bloque jamais le résultat si aucune pub n'est disponible.
+  Future<void> showInterstitial({Duration wait = const Duration(seconds: 4)}) async {
+    if (_inter == null) await preloadInterstitial().timeout(wait, onTimeout: () {});
+    final ad = _inter;
+    if (ad == null) return;
+    _inter = null;
+    final closed = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (a) {
+        a.dispose();
+        if (!closed.isCompleted) closed.complete();
+      },
+      onAdFailedToShowFullScreenContent: (a, _) {
+        a.dispose();
+        if (!closed.isCompleted) closed.complete();
+      },
+    );
+    await ad.show();
+    await closed.future;
+  }
 
   /// Montre une vidéo récompensée. La récompense est vérifiée côté serveur (SSV) avec l'id Fileo.
   Future<bool> showRewarded(String userId) async {

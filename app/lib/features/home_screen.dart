@@ -110,24 +110,7 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-          if (favs.isNotEmpty) ..._toolStrip(context, t('home.favorites'), favs, t),
-          if (recent.isNotEmpty) ..._toolStrip(context, t('home.recent'), recent, t),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(
-              child: SectionTitle(t('home.popular'), trailing: TextButton(onPressed: () => context.go('/tools'), child: Text(t('common.seeAll')))),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverGrid.count(
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.45,
-              children: [for (final tool in popular) _PopularTile(tool: tool)],
-            ),
-          ),
+          // Catégories d'abord, puis favoris et récents.
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverToBoxAdapter(
@@ -135,7 +118,7 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             sliver: SliverGrid.count(
               crossAxisCount: 3,
               mainAxisSpacing: 10,
@@ -154,6 +137,24 @@ class HomeScreen extends ConsumerWidget {
                       ]),
                     ),
               ],
+            ),
+          ),
+          if (favs.isNotEmpty) ..._toolStrip(context, t('home.favorites'), favs, t),
+          if (recent.isNotEmpty) ..._toolStrip(context, t('home.recent'), recent, t),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverToBoxAdapter(
+              child: SectionTitle(t('home.popular'), trailing: TextButton(onPressed: () => context.go('/tools'), child: Text(t('common.seeAll')))),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            sliver: SliverGrid.count(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.45,
+              children: [for (final tool in popular) _PopularTile(tool: tool)],
             ),
           ),
         ]),

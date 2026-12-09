@@ -90,6 +90,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       _phase = r.server ? 'upload' : 'running';
     });
     final id = DateTime.now().millisecondsSinceEpoch.toString();
+    if (_showsAds) unawaited(Ads.instance.preloadInterstitial());
     final dir = await newJobDir(id);
     try {
       List<OutFile> outs;
@@ -120,6 +121,9 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         at: DateTime.now(), local: !r.server, sizeBefore: r.files.isEmpty ? null : before, sizeAfter: after,
       );
       ref.read(historyProvider.notifier).add(entry);
+      // Comptes gratuits : une vidéo après chaque traitement, sauf si l'utilisateur vient d'en regarder une
+      // pour débloquer ce traitement. Le résultat est déjà enregistré dans l'historique.
+      if (_showsAds && !_rewardWatched && mounted) await Ads.instance.showInterstitial();
       if (mounted) setState(() => _entry = entry);
       _loadBanner();
     } on Object catch (e) {
@@ -168,7 +172,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       } on ApiError catch (e) {
         if (attempt == 0 && (e.code == 'server_daily_limit' || e.code == 'reward_required') && mounted) {
           final choice = await showRewardSheet(context, ref, ai: e.code == 'reward_required');
-          if (choice == RewardChoice.watched) continue;
+          if (choice == RewardChoice.watched) {
+            _rewardWatched = true;
+            continue;
+          }
           if (choice == RewardChoice.premium && mounted) {
             context.push('/premium');
           }
@@ -179,6 +186,13 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       }
     }
     throw ToolError('generic');
+  }
+
+  bool _rewardWatched = false;
+
+  bool get _showsAds {
+    final me = ref.read(sessionProvider).me;
+    return me == null || me.ads;
   }
 
   void _loadBanner() {
