@@ -93,4 +93,4 @@ class Catalog {
     ..sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
 }
 
-const families = ['pdf', 'scan', 'images', 'video', 'audio', 'archives', 'qr', 'utilities'];
+const families = ['pdf', 'scan', 'images', 'video', 'audio', 'archives', 'qr', 'utilities', 'ai'];

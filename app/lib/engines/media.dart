@@ -59,6 +59,16 @@ Future<void> _run(List<String> args, double total, Progress p, bool Function() c
   }
 }
 
+/// Son pour la transcription : MP3 mono 16 kHz 32 kbit/s, limité aux [maxSec] premières secondes
+/// (10 min ≈ 2,4 Mo). Whisper n'a pas besoin de plus.
+Future<File> speechMp3(InFile f, File out, int maxSec, Progress p, bool Function() cancelled) async {
+  final dur = await durationOf(f.file.path);
+  final total = dur > 0 ? math.min(dur, maxSec.toDouble()) : maxSec.toDouble();
+  await _run(['-t', '$maxSec', '-i', f.file.path, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'libmp3lame', '-b:a', '32k', out.path], total, p, cancelled);
+  if (!out.existsSync() || out.lengthSync() == 0) throw ToolError('unprocessable_file');
+  return out;
+}
+
 const videoMime = {'mp4': 'video/mp4', 'mov': 'video/quicktime', 'mkv': 'video/x-matroska', 'webm': 'video/webm', 'avi': 'video/x-msvideo'};
 
 typedef _Audio = ({String ext, String mime, List<String> Function(String? br) args});
