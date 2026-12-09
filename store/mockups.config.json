@@ -62,8 +62,12 @@
       "file": "4-image.jpg"
     },
     {
+      "key": "ai",
+      "file": "5-ai.jpg"
+    },
+    {
       "key": "result",
-      "file": "5-result.jpg",
+      "file": "6-result.jpg",
       "mask": {
         "phone": [
           [
@@ -77,10 +81,6 @@
       }
     },
     {
-      "key": "share",
-      "file": "6-scan.jpg"
-    },
-    {
       "key": "qr",
       "file": "7-qr.jpg"
     },
@@ -92,7 +92,7 @@
   "copy": {
     "fr": {
       "home": [
-        "36 outils",
+        "40 outils",
         "pour vos fichiers",
         "PDF · Images · Vidéo · Audio · ZIP"
       ],
@@ -162,20 +162,20 @@
           "Privé",
           "Sans compte"
         ],
-        "share": [
-          "Ouvrir avec Fileo",
-          "PDF",
-          "Outil proposé"
+        "ai": [
+          "OCR",
+          "Résumé",
+          "Traduction"
         ]
       },
       "feature": [
         "Convertir, compresser et <em>signer</em><br>PDF, images et vidéos",
-        "36 outils · sur votre téléphone · 15 langues"
+        "40 outils · OCR et IA · 15 langues"
       ],
-      "share": [
-        "Partagez un fichier",
-        "Fileo s'en occupe",
-        "Depuis vos mails, WhatsApp, Drive…"
+      "ai": [
+        "Outils IA",
+        "intégrés",
+        "Texte d'une image, résumé, traduction"
       ]
     }
   }
