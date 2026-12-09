@@ -6,7 +6,7 @@ class Config {
   /// Identifiant client OAuth « Web » (serverClientId) : le jeton d'identité est vérifié par l'API.
   static const googleServerClientId = String.fromEnvironment('FILEO_GOOGLE_SERVER_CLIENT_ID', defaultValue: '865824813329-87qvanib5655n0kd94s72pp9sh1l4j5d.apps.googleusercontent.com');
   /// Clé publique RevenueCat pour Google Play (goog_...).
-  static const revenueCatKey = String.fromEnvironment('FILEO_REVENUECAT_KEY');
+  static const revenueCatKey = String.fromEnvironment('FILEO_REVENUECAT_KEY', defaultValue: 'goog_mKaKvJQSRPSUDIiGgrVHVbmqIRL');
   // Blocs AdMob : ceux de Fileo en release, ceux de test de Google en debug (jamais de vraies pubs en développement).
   static const _release = bool.fromEnvironment('dart.vm.product');
   static const admobBanner = String.fromEnvironment('FILEO_ADMOB_BANNER',
