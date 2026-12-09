@@ -165,6 +165,16 @@ export async function runMedia(toolId: string, files: File[], o: Opts, onProgres
   return out;
 }
 
+/**
+ * Son pour la transcription : MP3 mono 16 kHz 32 kbit/s, limité aux `maxSec` premières secondes
+ * (10 min ≈ 2,4 Mo). Whisper n'a pas besoin de plus.
+ */
+export async function speechMp3(file: File, maxSec: number, onProgress?: Progress): Promise<Blob> {
+  return withInput(file, onProgress, (ff, input, log) =>
+    runTo(ff, ["-t", String(maxSec), "-i", input, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "32k", "out.mp3"], "out.mp3", "audio/mpeg", log),
+  );
+}
+
 /** Durée et dimensions d'une vidéo ou d'un son, lues par le navigateur. */
 export function probeElement(file: Blob, kind: "video" | "audio"): Promise<{ duration: number; width?: number; height?: number } | null> {
   return new Promise((res) => {
