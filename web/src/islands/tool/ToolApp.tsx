@@ -431,26 +431,18 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, text, tru
           <span class="rounded-full bg-accent-container text-on-accent-container px-3 py-1 text-label-md font-semibold">{t("result.adSee")}</span>
         </a>
       )}
-      {ads && CONFIG.adsenseClient && <AdSlot />}
+      {ads && CONFIG.adsenseClient && CONFIG.adsenseSlot && <AdSlot />}
     </div>
   );
 }
 
-/** Bannière AdSense, seulement après consentement (bandeau cookies). Jamais pendant le traitement. */
+/**
+ * Bannière AdSense sous le résultat, jamais pendant le traitement. Le script adsbygoogle est chargé par la mise en page
+ * (Layout.astro) avec la plateforme de consentement de Google (message RGPD), qui décide seule des annonces personnalisées.
+ */
 function AdSlot() {
-  const ref = useRef<HTMLModElement>(null);
   useEffect(() => {
-    const consent = localStorage.getItem("fileo.consent");
-    if (!consent) return;
-    const s = document.createElement("script");
-    s.async = true;
-    s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CONFIG.adsenseClient}`;
-    s.crossOrigin = "anonymous";
-    document.head.appendChild(s);
-    const w = window as any;
-    w.adsbygoogle = w.adsbygoogle || [];
-    if (consent !== "all") w.adsbygoogle.requestNonPersonalizedAds = 1;
-    w.adsbygoogle.push({});
+    try { ((window as any).adsbygoogle = (window as any).adsbygoogle || []).push({}); } catch {}
   }, []);
-  return <ins ref={ref} class="adsbygoogle block min-h-24" data-ad-client={CONFIG.adsenseClient} data-ad-slot={CONFIG.adsenseSlot} data-ad-format="auto" data-full-width-responsive="true" />;
+  return <ins class="adsbygoogle block min-h-24" data-ad-client={CONFIG.adsenseClient} data-ad-slot={CONFIG.adsenseSlot} data-ad-format="auto" data-full-width-responsive="true" />;
 }

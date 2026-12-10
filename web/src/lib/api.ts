@@ -23,7 +23,13 @@ export const session = {
   get me() { return cachedMe; },
   subscribe(fn: (me: Me | null) => void) { listeners.add(fn); return () => listeners.delete(fn); },
 };
-function emit(me: Me | null) { cachedMe = me; listeners.forEach((f) => f(me)); }
+/** Retient si le compte est sans pub (Premium) : le chargeur AdSense de la mise en page le lit avant tout appel réseau. */
+export const NO_ADS_KEY = "fileo.noAds";
+function emit(me: Me | null) {
+  cachedMe = me;
+  try { me && !me.ads ? localStorage.setItem(NO_ADS_KEY, "1") : localStorage.removeItem(NO_ADS_KEY); } catch {}
+  listeners.forEach((f) => f(me));
+}
 
 export class ApiError extends ToolError {
   constructor(code: string, public status: number, params?: Record<string, string | number>) { super(code, params); }

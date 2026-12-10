@@ -6,6 +6,14 @@ import { langInfo, localePath, type LangCode } from "../lib/i18n";
 import { LoginModal } from "./Modals";
 import { Icon } from "./ui";
 
+/** Rouvre le choix publicitaire : message RGPD de Google quand AdSense est actif, sinon notre bandeau. */
+function reopenConsent() {
+  const fc = (window as any).googlefc;
+  if (fc?.showRevocationMessage) { (fc.callbackQueue = fc.callbackQueue || []).push(() => fc.showRevocationMessage()); return; }
+  try { localStorage.removeItem("fileo.consent"); } catch {}
+  location.reload();
+}
+
 export default function AccountApp({ lang, strings }: { lang: LangCode; strings: Dict }) {
   const t = useMemo(() => makeT(strings, strings), [strings]);
   const [me, setMe] = useState<Me | null>(null);
@@ -59,7 +67,7 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
       <section>
         <h2 class="text-label-md text-muted uppercase tracking-wide mb-2">{t("settings.privacy")}</h2>
         <div class="card divide-y divide-outline">
-          <button type="button" class="w-full flex items-center gap-3 p-4 text-start" onClick={() => { try { localStorage.removeItem("fileo.consent"); } catch {} location.reload(); }}>
+          <button type="button" class="w-full flex items-center gap-3 p-4 text-start" onClick={reopenConsent}>
             <Icon name="cookie" class="text-primary" /><span class="flex-1 font-display text-title-md">{t("settings.adConsent")}</span><Icon name="chevron_right" class="flip-rtl text-muted" />
           </button>
           <a class="flex items-center gap-3 p-4" href={localePath(lang, "/legal/privacy/")}><Icon name="shield_lock" class="text-primary" /><span class="flex-1 font-display text-title-md">{t("settings.privacyPolicy")}</span><Icon name="chevron_right" class="flip-rtl text-muted" /></a>
