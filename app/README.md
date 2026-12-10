@@ -1,6 +1,6 @@
 # Fileo Toolkit : app Android (Flutter)
 
-Nom sur le Play Store : **Fileo Toolkit: PDF, images** (27 caractères). Identifiant : `app.fileo.toolkit`.
+Nom sur le Play Store : **Fileo: Compresser & Convertir** (29 caractères, décliné dans chaque langue). Identifiant : `app.fileo.toolkit`.
 
 ## Lancer en local
 
