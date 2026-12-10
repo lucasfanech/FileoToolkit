@@ -10,8 +10,8 @@ export const CONFIG = {
   /** Clé publique RevenueCat Web Billing (Stripe), non secrète. */
   revenueCatWebKey: (env.PUBLIC_REVENUECAT_WEB_KEY as string | undefined) ?? "rcb_SEEpHsJfUQJByuhtCpyrgKVhjbAk",
   /** AdSense : identifiant éditeur et emplacement de la bannière de résultat. Vide : aucune publicité. */
-  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) ?? "",
-  adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "",
+  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) ?? "ca-pub-3147810181691109",
+  adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "1336340699",
   playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) ?? "",
   /** Taille maximale traitée dans le navigateur en gratuit (cahier des charges : 100 Mo). */
   localMaxMb: 100,
