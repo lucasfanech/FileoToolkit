@@ -111,6 +111,13 @@ class Api {
     return me();
   }
 
+  /// Jeton Firebase (adresse confirmée) contre une session Fileo.
+  Future<Me?> signInFirebase(String idToken) async {
+    final r = await _call('/v1/auth/firebase', method: 'POST', auth: false, body: {'idToken': idToken, 'guestToken': ?token}) as Map<String, dynamic>;
+    token = r['token'] as String;
+    return me();
+  }
+
   Future<void> deleteAccount() async {
     await _call('/v1/me', method: 'DELETE');
     token = null;

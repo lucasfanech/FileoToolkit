@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { derToRaw, verifyAdmobCallback } from "../src/lib/admob";
 import { b64url } from "../src/lib/ids";
-import { signSession, verifyGoogleIdToken, verifySession } from "../src/lib/jwt";
+import { signSession, verifyFirebaseIdToken, verifyGoogleIdToken, verifySession } from "../src/lib/jwt";
 import { planAction } from "../src/lib/revenuecat";
 import { matchesAccepted, sniff } from "../src/lib/filetype";
 
@@ -71,6 +71,13 @@ describe("jeton Google", () => {
     expect(await verifyGoogleIdToken(await make({ ...ok, aud: "other" }), ["web-client"], { now, keys })).toBeNull();
     expect(await verifyGoogleIdToken(await make({ ...ok, iss: "evil" }), ["web-client"], { now, keys })).toBeNull();
     expect(await verifyGoogleIdToken(await make({ ...ok, exp: now / 1000 - 1 }), ["web-client"], { now, keys })).toBeNull();
+
+    // Firebase Auth : émetteur et audience propres au projet.
+    const fb = { sub: "uid1", email: "a@b.c", email_verified: true, aud: "fileo-toolkit", iss: "https://securetoken.google.com/fileo-toolkit", exp: now / 1000 + 60 };
+    expect(await verifyFirebaseIdToken(await make(fb), "fileo-toolkit", { now, keys })).toMatchObject({ sub: "uid1", email_verified: true });
+    expect(await verifyFirebaseIdToken(await make({ ...fb, aud: "autre" }), "fileo-toolkit", { now, keys })).toBeNull();
+    expect(await verifyFirebaseIdToken(await make({ ...fb, iss: "https://securetoken.google.com/autre" }), "fileo-toolkit", { now, keys })).toBeNull();
+    expect(await verifyFirebaseIdToken(await make(fb), "", { now, keys })).toBeNull();
   });
 });
 

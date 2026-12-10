@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} O arquivo fica no seu dispositivo e nada é guardado.",
   "errors.google_sign_in": "Falha ao entrar com o Google. Tente novamente em alguns minutos.",
   "settings.unlockServer": "Desbloquear 1 tarefa no servidor",
-  "settings.unlockServerSub": "Assista a um vídeo curto: +1 tarefa no servidor, válida por 24 h. Quantas vezes quiser."
+  "settings.unlockServerSub": "Assista a um vídeo curto: +1 tarefa no servidor, válida por 24 h. Quantas vezes quiser.",
+  "auth.email": "E-mail",
+  "auth.password": "Senha",
+  "auth.passwordHint": "Mínimo de 8 caracteres.",
+  "auth.signIn": "Entrar",
+  "auth.signUp": "Criar minha conta",
+  "auth.sendReset": "Enviar o link",
+  "auth.forgot": "Esqueceu a senha?",
+  "auth.noAccount": "Ainda não tem conta? Crie uma",
+  "auth.haveAccount": "Já tenho uma conta",
+  "auth.verifySent": "Enviamos um link de confirmação para {email}. Clique nele e depois entre.",
+  "auth.resetSent": "Se existir uma conta para {email}, enviamos um link para alterar a senha.",
+  "auth.resend": "Reenviar o link de confirmação",
+  "errors.email_not_verified": "Confirme primeiro seu e-mail pelo link recebido.",
+  "errors.auth_invalid": "E-mail ou senha incorretos.",
+  "errors.auth_email_exists": "Já existe uma conta com este e-mail. Entre.",
+  "errors.auth_weak_password": "Senha fraca demais: mínimo de 8 caracteres.",
+  "errors.auth_invalid_email": "E-mail inválido."
 }

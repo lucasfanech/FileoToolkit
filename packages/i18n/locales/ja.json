@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}：{desc} ファイルは端末に残り、何も保存しません。",
   "errors.google_sign_in": "Google でのログインに失敗しました。数分後にもう一度お試しください。",
   "settings.unlockServer": "サーバー処理を1回解除",
-  "settings.unlockServerSub": "短い動画を見ると、サーバー処理が1回分（24時間有効）増えます。何度でもOK。"
+  "settings.unlockServerSub": "短い動画を見ると、サーバー処理が1回分（24時間有効）増えます。何度でもOK。",
+  "auth.email": "メールアドレス",
+  "auth.password": "パスワード",
+  "auth.passwordHint": "8文字以上。",
+  "auth.signIn": "ログイン",
+  "auth.signUp": "アカウントを作成",
+  "auth.sendReset": "リンクを送信",
+  "auth.forgot": "パスワードをお忘れですか？",
+  "auth.noAccount": "アカウントをお持ちでない方は作成",
+  "auth.haveAccount": "すでにアカウントをお持ちの方",
+  "auth.verifySent": "{email} に確認リンクを送信しました。クリックしてからログインしてください。",
+  "auth.resetSent": "{email} のアカウントがある場合、パスワード変更用のリンクを送信しました。",
+  "auth.resend": "確認リンクを再送信",
+  "errors.email_not_verified": "まず受信したリンクでメールアドレスを確認してください。",
+  "errors.auth_invalid": "メールアドレスまたはパスワードが違います。",
+  "errors.auth_email_exists": "このアドレスのアカウントはすでにあります。ログインしてください。",
+  "errors.auth_weak_password": "パスワードが弱すぎます：8文字以上にしてください。",
+  "errors.auth_invalid_email": "無効なメールアドレスです。"
 }

@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}：{desc} 文件留在您的设备上，不保存任何内容。",
   "errors.google_sign_in": "Google 登录失败，请几分钟后重试。",
   "settings.unlockServer": "解锁 1 次服务器任务",
-  "settings.unlockServerSub": "观看一段短视频：+1 次服务器任务，24 小时内有效。次数不限。"
+  "settings.unlockServerSub": "观看一段短视频：+1 次服务器任务，24 小时内有效。次数不限。",
+  "auth.email": "电子邮箱",
+  "auth.password": "密码",
+  "auth.passwordHint": "至少 8 个字符。",
+  "auth.signIn": "登录",
+  "auth.signUp": "创建账户",
+  "auth.sendReset": "发送链接",
+  "auth.forgot": "忘记密码？",
+  "auth.noAccount": "还没有账户？立即创建",
+  "auth.haveAccount": "我已有账户",
+  "auth.verifySent": "确认链接已发送至 {email}。点击链接后再登录。",
+  "auth.resetSent": "如果 {email} 有账户，我们已发送修改密码的链接。",
+  "auth.resend": "重新发送确认链接",
+  "errors.email_not_verified": "请先通过收到的链接确认邮箱地址。",
+  "errors.auth_invalid": "邮箱或密码错误。",
+  "errors.auth_email_exists": "该邮箱已有账户，请直接登录。",
+  "errors.auth_weak_password": "密码太弱：至少 8 个字符。",
+  "errors.auth_invalid_email": "邮箱地址无效。"
 }

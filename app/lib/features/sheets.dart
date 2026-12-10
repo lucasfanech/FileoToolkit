@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../core/i18n.dart';
 import '../core/services.dart';
+import '../core/email_auth.dart';
 import '../core/state.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'email_auth_sheet.dart';
 
 Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
       context: context,
@@ -76,6 +78,18 @@ Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
           icon: loading ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.account_circle_rounded),
           label: Text(t('modal.login.google')),
         ),
+        if (EmailAuth.available) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: loading
+                ? null
+                : () async {
+                    if (await showEmailAuthSheet(context) && context.mounted) Navigator.pop(context, true);
+                  },
+            icon: const Icon(Icons.mail_outline_rounded),
+            label: Text(t('modal.login.email')),
+          ),
+        ],
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: loading

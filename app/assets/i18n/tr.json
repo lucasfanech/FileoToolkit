@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} Dosya cihazınızda kalır, hiçbir şey saklanmaz.",
   "errors.google_sign_in": "Google ile giriş yapılamadı. Birkaç dakika sonra tekrar deneyin.",
   "settings.unlockServer": "1 sunucu görevinin kilidini aç",
-  "settings.unlockServerSub": "Kısa bir video izleyin: +1 sunucu görevi, 24 saat geçerli. İstediğiniz kadar."
+  "settings.unlockServerSub": "Kısa bir video izleyin: +1 sunucu görevi, 24 saat geçerli. İstediğiniz kadar.",
+  "auth.email": "E-posta adresi",
+  "auth.password": "Şifre",
+  "auth.passwordHint": "En az 8 karakter.",
+  "auth.signIn": "Giriş yap",
+  "auth.signUp": "Hesabımı oluştur",
+  "auth.sendReset": "Bağlantıyı gönder",
+  "auth.forgot": "Şifrenizi mi unuttunuz?",
+  "auth.noAccount": "Hesabınız yok mu? Oluşturun",
+  "auth.haveAccount": "Zaten bir hesabım var",
+  "auth.verifySent": "{email} adresine bir onay bağlantısı gönderildi. Tıklayın, ardından giriş yapın.",
+  "auth.resetSent": "{email} için bir hesap varsa şifre değiştirme bağlantısı gönderildi.",
+  "auth.resend": "Onay bağlantısını tekrar gönder",
+  "errors.email_not_verified": "Önce aldığınız bağlantıyla e-posta adresinizi onaylayın.",
+  "errors.auth_invalid": "E-posta veya şifre hatalı.",
+  "errors.auth_email_exists": "Bu adresle zaten bir hesap var. Giriş yapın.",
+  "errors.auth_weak_password": "Şifre çok zayıf: en az 8 karakter.",
+  "errors.auth_invalid_email": "Geçersiz e-posta adresi."
 }

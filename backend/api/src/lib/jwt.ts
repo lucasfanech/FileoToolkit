@@ -59,15 +59,45 @@ interface Jwk {
 }
 
 const GOOGLE_JWKS = "https://www.googleapis.com/oauth2/v3/certs";
-let jwksCache: { keys: Jwk[]; until: number } | null = null;
+/** Clés des jetons d'identité Firebase Auth (connexion e-mail et mot de passe). */
+const FIREBASE_JWKS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+const jwksCache = new Map<string, { keys: Jwk[]; until: number }>();
 
-async function googleKeys(fetcher: typeof fetch): Promise<Jwk[]> {
-  if (jwksCache && jwksCache.until > Date.now()) return jwksCache.keys;
-  const res = await fetcher(GOOGLE_JWKS, { cf: { cacheTtl: 3600 } } as RequestInit);
-  if (!res.ok) throw new Error(`JWKS Google indisponible (${res.status})`);
+async function fetchKeys(url: string, fetcher: typeof fetch): Promise<Jwk[]> {
+  const hit = jwksCache.get(url);
+  if (hit && hit.until > Date.now()) return hit.keys;
+  const res = await fetcher(url, { cf: { cacheTtl: 3600 } } as RequestInit);
+  if (!res.ok) throw new Error(`JWKS indisponible (${res.status})`);
   const body = (await res.json()) as { keys: Jwk[] };
-  jwksCache = { keys: body.keys, until: Date.now() + 3600_000 };
+  jwksCache.set(url, { keys: body.keys, until: Date.now() + 3600_000 });
   return body.keys;
+}
+
+/** Vérifie la signature RS256 d'un JWT et renvoie ses revendications (sans contrôler émetteur ni audience). */
+async function verifyRs256<T>(token: string, keys: () => Promise<Jwk[]>): Promise<T | null> {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [h, p, s] = parts as [string, string, string];
+  let header: { alg: string; kid: string };
+  let claims: T;
+  try {
+    header = JSON.parse(dec.decode(b64urlDecode(h)));
+    claims = JSON.parse(dec.decode(b64urlDecode(p)));
+  } catch {
+    return null;
+  }
+  if (header.alg !== "RS256") return null;
+  const jwk = (await keys()).find((k) => k.kid === header.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlDecode(s), enc.encode(`${h}.${p}`));
+  return ok ? claims : null;
 }
 
 /**
@@ -79,33 +109,39 @@ export async function verifyGoogleIdToken(
   audiences: string[],
   opts: { now?: number; fetcher?: typeof fetch; keys?: Jwk[] } = {},
 ): Promise<GoogleIdClaims | null> {
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  const [h, p, s] = parts as [string, string, string];
-  let header: { alg: string; kid: string };
-  let claims: GoogleIdClaims;
-  try {
-    header = JSON.parse(dec.decode(b64urlDecode(h)));
-    claims = JSON.parse(dec.decode(b64urlDecode(p)));
-  } catch {
-    return null;
-  }
-  if (header.alg !== "RS256") return null;
-  const keys = opts.keys ?? (await googleKeys(opts.fetcher ?? fetch));
-  const jwk = keys.find((k) => k.kid === header.kid);
-  if (!jwk) return null;
-  const key = await crypto.subtle.importKey(
-    "jwk",
-    { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["verify"],
-  );
-  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlDecode(s), enc.encode(`${h}.${p}`));
-  if (!ok) return null;
+  const claims = await verifyRs256<GoogleIdClaims>(token, async () => opts.keys ?? fetchKeys(GOOGLE_JWKS, opts.fetcher ?? fetch));
+  if (!claims) return null;
   const now = opts.now ?? Date.now();
   if (claims.iss !== "https://accounts.google.com" && claims.iss !== "accounts.google.com") return null;
   if (!audiences.includes(claims.aud)) return null;
   if (claims.exp * 1000 < now) return null;
+  return claims;
+}
+
+/* ---------- Jetons d'identité Firebase Auth (e-mail et mot de passe) ---------- */
+
+export interface FirebaseIdClaims {
+  sub: string;
+  email?: string;
+  email_verified?: boolean;
+  aud: string;
+  iss: string;
+  exp: number;
+  firebase?: { sign_in_provider?: string };
+}
+
+/** Vérifie un jeton Firebase : signature, émetteur et audience du projet, expiration. */
+export async function verifyFirebaseIdToken(
+  token: string,
+  projectId: string,
+  opts: { now?: number; fetcher?: typeof fetch; keys?: Jwk[] } = {},
+): Promise<FirebaseIdClaims | null> {
+  if (!projectId) return null;
+  const claims = await verifyRs256<FirebaseIdClaims>(token, async () => opts.keys ?? fetchKeys(FIREBASE_JWKS, opts.fetcher ?? fetch));
+  if (!claims) return null;
+  const now = opts.now ?? Date.now();
+  if (claims.iss !== `https://securetoken.google.com/${projectId}`) return null;
+  if (claims.aud !== projectId) return null;
+  if (!claims.sub || claims.exp * 1000 < now) return null;
   return claims;
 }

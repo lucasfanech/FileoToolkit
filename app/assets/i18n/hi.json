@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} फ़ाइल आपके डिवाइस पर ही रहती है, कुछ भी सेव नहीं होता।",
   "errors.google_sign_in": "Google से साइन इन नहीं हो सका। कुछ मिनट बाद फिर कोशिश करें।",
   "settings.unlockServer": "1 सर्वर टास्क अनलॉक करें",
-  "settings.unlockServerSub": "छोटा वीडियो देखें: +1 सर्वर टास्क, 24 घंटे के लिए। जितनी बार चाहें।"
+  "settings.unlockServerSub": "छोटा वीडियो देखें: +1 सर्वर टास्क, 24 घंटे के लिए। जितनी बार चाहें।",
+  "auth.email": "ईमेल पता",
+  "auth.password": "पासवर्ड",
+  "auth.passwordHint": "कम से कम 8 अक्षर।",
+  "auth.signIn": "साइन इन करें",
+  "auth.signUp": "मेरा खाता बनाएँ",
+  "auth.sendReset": "लिंक भेजें",
+  "auth.forgot": "पासवर्ड भूल गए?",
+  "auth.noAccount": "खाता नहीं है? नया बनाएँ",
+  "auth.haveAccount": "मेरा खाता पहले से है",
+  "auth.verifySent": "{email} पर पुष्टि लिंक भेजा गया है। उस पर क्लिक करें, फिर साइन इन करें।",
+  "auth.resetSent": "अगर {email} का खाता है, तो पासवर्ड बदलने का लिंक भेज दिया गया है।",
+  "auth.resend": "पुष्टि लिंक फिर से भेजें",
+  "errors.email_not_verified": "पहले मिले लिंक से अपना ईमेल पता पुष्ट करें।",
+  "errors.auth_invalid": "ईमेल या पासवर्ड गलत है।",
+  "errors.auth_email_exists": "इस पते से खाता पहले से है। साइन इन करें।",
+  "errors.auth_weak_password": "पासवर्ड कमज़ोर है: कम से कम 8 अक्षर।",
+  "errors.auth_invalid_email": "अमान्य ईमेल पता।"
 }

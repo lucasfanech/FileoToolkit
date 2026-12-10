@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} يبقى الملف على جهازك ولا يُحفظ أي شيء.",
   "errors.google_sign_in": "تعذّر تسجيل الدخول عبر Google. حاول مرة أخرى بعد بضع دقائق.",
   "settings.unlockServer": "فتح مهمة خادم واحدة",
-  "settings.unlockServerSub": "شاهد فيديو قصيرًا: ‎+1 مهمة خادم صالحة لمدة 24 ساعة. بقدر ما تريد."
+  "settings.unlockServerSub": "شاهد فيديو قصيرًا: ‎+1 مهمة خادم صالحة لمدة 24 ساعة. بقدر ما تريد.",
+  "auth.email": "البريد الإلكتروني",
+  "auth.password": "كلمة المرور",
+  "auth.passwordHint": "8 أحرف على الأقل.",
+  "auth.signIn": "تسجيل الدخول",
+  "auth.signUp": "إنشاء حسابي",
+  "auth.sendReset": "إرسال الرابط",
+  "auth.forgot": "نسيت كلمة المرور؟",
+  "auth.noAccount": "ليس لديك حساب؟ أنشئ حسابًا",
+  "auth.haveAccount": "لدي حساب بالفعل",
+  "auth.verifySent": "أرسلنا رابط تأكيد إلى {email}. انقر عليه ثم سجّل الدخول.",
+  "auth.resetSent": "إذا كان هناك حساب لـ {email}، فقد أرسلنا رابطًا لتغيير كلمة المرور.",
+  "auth.resend": "إعادة إرسال رابط التأكيد",
+  "errors.email_not_verified": "أكّد بريدك الإلكتروني أولًا عبر الرابط الذي وصلك.",
+  "errors.auth_invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "errors.auth_email_exists": "يوجد حساب بهذا البريد بالفعل. سجّل الدخول.",
+  "errors.auth_weak_password": "كلمة المرور ضعيفة: 8 أحرف على الأقل.",
+  "errors.auth_invalid_email": "بريد إلكتروني غير صالح."
 }

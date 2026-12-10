@@ -128,6 +128,13 @@ class SessionNotifier extends Notifier<SessionState> {
     }
   }
 
+  Future<Me?> signInFirebase(String idToken) async {
+    final me = await _api.signInFirebase(idToken);
+    state = SessionState(me: me);
+    if (me != null) unawaited(Purchasing.instance.logIn(me.id));
+    return me;
+  }
+
   Future<void> signOut() async {
     _api.token = null;
     await GoogleAuth.signOut();

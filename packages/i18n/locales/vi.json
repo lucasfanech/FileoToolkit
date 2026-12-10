@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} Tệp vẫn ở trên thiết bị của bạn, không lưu gì cả.",
   "errors.google_sign_in": "Đăng nhập Google không thành công. Vui lòng thử lại sau vài phút.",
   "settings.unlockServer": "Mở khóa 1 tác vụ máy chủ",
-  "settings.unlockServerSub": "Xem một video ngắn: +1 tác vụ máy chủ, dùng trong 24 giờ. Bao nhiêu lần cũng được."
+  "settings.unlockServerSub": "Xem một video ngắn: +1 tác vụ máy chủ, dùng trong 24 giờ. Bao nhiêu lần cũng được.",
+  "auth.email": "Địa chỉ email",
+  "auth.password": "Mật khẩu",
+  "auth.passwordHint": "Tối thiểu 8 ký tự.",
+  "auth.signIn": "Đăng nhập",
+  "auth.signUp": "Tạo tài khoản",
+  "auth.sendReset": "Gửi liên kết",
+  "auth.forgot": "Quên mật khẩu?",
+  "auth.noAccount": "Chưa có tài khoản? Tạo ngay",
+  "auth.haveAccount": "Tôi đã có tài khoản",
+  "auth.verifySent": "Đã gửi liên kết xác nhận tới {email}. Hãy nhấp vào đó rồi đăng nhập.",
+  "auth.resetSent": "Nếu {email} có tài khoản, liên kết đổi mật khẩu vừa được gửi.",
+  "auth.resend": "Gửi lại liên kết xác nhận",
+  "errors.email_not_verified": "Hãy xác nhận email trước bằng liên kết đã nhận.",
+  "errors.auth_invalid": "Sai email hoặc mật khẩu.",
+  "errors.auth_email_exists": "Đã có tài khoản với địa chỉ này. Hãy đăng nhập.",
+  "errors.auth_weak_password": "Mật khẩu quá yếu: tối thiểu 8 ký tự.",
+  "errors.auth_invalid_email": "Địa chỉ email không hợp lệ."
 }

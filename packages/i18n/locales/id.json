@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan.",
   "errors.google_sign_in": "Gagal masuk dengan Google. Coba lagi dalam beberapa menit.",
   "settings.unlockServer": "Buka 1 tugas server",
-  "settings.unlockServerSub": "Tonton video singkat: +1 tugas server, berlaku 24 jam. Sebanyak yang Anda mau."
+  "settings.unlockServerSub": "Tonton video singkat: +1 tugas server, berlaku 24 jam. Sebanyak yang Anda mau.",
+  "auth.email": "Alamat email",
+  "auth.password": "Kata sandi",
+  "auth.passwordHint": "Minimal 8 karakter.",
+  "auth.signIn": "Masuk",
+  "auth.signUp": "Buat akun saya",
+  "auth.sendReset": "Kirim tautan",
+  "auth.forgot": "Lupa kata sandi?",
+  "auth.noAccount": "Belum punya akun? Buat akun",
+  "auth.haveAccount": "Saya sudah punya akun",
+  "auth.verifySent": "Tautan konfirmasi telah dikirim ke {email}. Klik tautan itu, lalu masuk.",
+  "auth.resetSent": "Jika ada akun untuk {email}, tautan untuk mengganti kata sandi baru saja dikirim.",
+  "auth.resend": "Kirim ulang tautan konfirmasi",
+  "errors.email_not_verified": "Konfirmasikan dulu alamat email Anda lewat tautan yang diterima.",
+  "errors.auth_invalid": "Email atau kata sandi salah.",
+  "errors.auth_email_exists": "Sudah ada akun dengan alamat ini. Silakan masuk.",
+  "errors.auth_weak_password": "Kata sandi terlalu lemah: minimal 8 karakter.",
+  "errors.auth_invalid_email": "Alamat email tidak valid."
 }

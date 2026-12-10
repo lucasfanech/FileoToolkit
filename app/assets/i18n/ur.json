@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} فائل آپ کے آلے پر ہی رہتی ہے، کچھ بھی محفوظ نہیں ہوتا۔",
   "errors.google_sign_in": "Google سے سائن اِن نہیں ہو سکا۔ چند منٹ بعد دوبارہ کوشش کریں۔",
   "settings.unlockServer": "1 سرور ٹاسک اَن لاک کریں",
-  "settings.unlockServerSub": "ایک مختصر ویڈیو دیکھیں: +1 سرور ٹاسک، 24 گھنٹے کے لیے۔ جتنی بار چاہیں۔"
+  "settings.unlockServerSub": "ایک مختصر ویڈیو دیکھیں: +1 سرور ٹاسک، 24 گھنٹے کے لیے۔ جتنی بار چاہیں۔",
+  "auth.email": "ای میل پتا",
+  "auth.password": "پاس ورڈ",
+  "auth.passwordHint": "کم از کم 8 حروف۔",
+  "auth.signIn": "سائن اِن کریں",
+  "auth.signUp": "میرا اکاؤنٹ بنائیں",
+  "auth.sendReset": "لنک بھیجیں",
+  "auth.forgot": "پاس ورڈ بھول گئے؟",
+  "auth.noAccount": "اکاؤنٹ نہیں ہے؟ بنائیں",
+  "auth.haveAccount": "میرا اکاؤنٹ پہلے سے ہے",
+  "auth.verifySent": "{email} پر تصدیقی لنک بھیجا گیا ہے۔ اس پر کلک کریں، پھر سائن اِن کریں۔",
+  "auth.resetSent": "اگر {email} کا اکاؤنٹ موجود ہے تو پاس ورڈ بدلنے کا لنک بھیج دیا گیا ہے۔",
+  "auth.resend": "تصدیقی لنک دوبارہ بھیجیں",
+  "errors.email_not_verified": "پہلے موصولہ لنک سے اپنا ای میل پتا تصدیق کریں۔",
+  "errors.auth_invalid": "ای میل یا پاس ورڈ غلط ہے۔",
+  "errors.auth_email_exists": "اس پتے سے اکاؤنٹ پہلے سے موجود ہے۔ سائن اِن کریں۔",
+  "errors.auth_weak_password": "پاس ورڈ کمزور ہے: کم از کم 8 حروف۔",
+  "errors.auth_invalid_email": "غلط ای میل پتا۔"
 }

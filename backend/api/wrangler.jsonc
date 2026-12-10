@@ -47,6 +47,8 @@
     "R2_ACCOUNT_ID": "44d387a4b44268b05f2d36b9acf4d7eb",
     "R2_BUCKET": "fileo-files",
     "R2_JURISDICTION": "eu",
+    // Projet Firebase Auth (connexion e-mail et mot de passe). Vide : connexion e-mail désactivée.
+    "FIREBASE_PROJECT_ID": "fileo-toolkit",
     "PREMIUM_ENTITLEMENT": "premium",
     "LIFETIME_PRODUCT_IDS": "fileo_premium_lifetime",
     "ADMOB_AD_UNIT_IDS": "",
