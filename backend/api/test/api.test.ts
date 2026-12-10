@@ -22,19 +22,6 @@ describe("API", () => {
     expect(me.plan).toBe("guest");
     expect(me.ads).toBe(true);
     expect(me.quotas.serverJobs).toEqual({ used: 0, limit: 1, period: "day" });
-
-    // Code promo : Premium à vie, sans tenir compte de la casse ni des espaces (limite d'invités par minute : même compte).
-    const bad = await call("/v1/me/promo", { method: "POST", token, json: { code: "NOPE" } });
-    expect(bad.status).toBe(400);
-    expect(((await bad.json()) as Json).error.code).toBe("invalid_promo");
-    const ok = await call("/v1/me/promo", { method: "POST", token, json: { code: "  freeforever " } });
-    expect(ok.status).toBe(200);
-    expect(((await ok.json()) as Json).plan).toBe("lifetime");
-    const after = (await (await call("/v1/me", { token })).json()) as Json;
-    expect(after.plan).toBe("lifetime");
-    expect(after.ads).toBe(false);
-    // Rejouer le code ne change rien.
-    expect((await call("/v1/me/promo", { method: "POST", token, json: { code: "FREEFOREVER" } })).status).toBe(200);
   });
 
   it("refuse un outil local, un type non pris en charge et un fichier trop gros", async () => {

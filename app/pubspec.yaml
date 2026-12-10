@@ -1,7 +1,7 @@
 name: fileo
 description: "Fileo Toolkit : PDF, images, vidéo, audio, archives et QR codes, traités sur l'appareil."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.2

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { makeT, type Dict } from "../../../packages/i18n/src/index.ts";
 import { CONFIG } from "../lib/config";
-import { deleteAccount, fetchMe, redeemPromo, renderGoogleButton, session, signInGoogle, signOut, type Me } from "../lib/api";
+import { deleteAccount, fetchMe, renderGoogleButton, session, signInGoogle, signOut, type Me } from "../lib/api";
 import { langInfo, localePath, type LangCode } from "../lib/i18n";
 import { LoginModal } from "./Modals";
 import { Icon } from "./ui";
@@ -35,12 +35,6 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
     if (!confirm(t("settings.deleteConfirm"))) return;
     try { await deleteAccount(); setMsg("settings.deleted"); } catch (e: any) { setMsg(`errors.${e?.code ?? "generic"}`); }
   };
-  const [promo, setPromo] = useState("");
-  const applyPromo = async (e: Event) => {
-    e.preventDefault();
-    if (!promo.trim()) return;
-    try { await redeemPromo(promo.trim()); setPromo(""); setMsg("settings.promoOk"); } catch (err: any) { setMsg(`errors.${err?.code ?? "generic"}`); }
-  };
   const initials = (me?.email ?? "?").slice(0, 2).toUpperCase();
   const left = me ? Math.max(0, me.quotas.serverJobs.limit - me.quotas.serverJobs.used) : 0;
 
@@ -60,16 +54,6 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
           <div ref={gBox} class="min-h-11" />
           {!CONFIG.googleClientId && !me && <button type="button" class="btn-primary" onClick={() => setLogin(true)}>{t("nav.login")}</button>}
         </div>
-      )}
-      {me && me.plan !== "premium" && me.plan !== "lifetime" && (
-        <form class="card p-4 flex flex-wrap items-center gap-3" onSubmit={applyPromo}>
-          <Icon name="workspace_premium" class="text-primary" />
-          <label class="flex-1 min-w-48">
-            <span class="sr-only">{t("settings.promo")}</span>
-            <input class="w-full rounded-full border border-outline bg-surface px-4 py-2 uppercase" value={promo} onInput={(e) => setPromo((e.target as HTMLInputElement).value)} placeholder={t("settings.promo")} autocomplete="off" autocapitalize="characters" spellcheck={false} />
-          </label>
-          <button type="submit" class="btn-outline px-5 py-2">{t("settings.promoApply")}</button>
-        </form>
       )}
       <section>
         <h2 class="text-label-md text-muted uppercase tracking-wide mb-2">{t("settings.appearance")}</h2>

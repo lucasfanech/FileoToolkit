@@ -616,10 +616,5 @@
   "errors.ocr_empty": "この画像には文字が見つかりませんでした。",
   "faq.ai.q": "文書はどう扱われますか？",
   "faq.ai.a": "ファイルは端末に残ります。抽出した文字 (または圧縮した音声) だけを Cloudflare 上の AI モデルに送り、処理後に破棄します。保存も AI の学習への利用もしません。",
-  "seo.toolDescAi": "{tool}：{desc} ファイルは端末に残り、何も保存しません。",
-  "settings.promo": "プロモーションコード",
-  "settings.promoHint": "コードを入力",
-  "settings.promoApply": "適用",
-  "settings.promoOk": "コードを適用しました：買い切り Premium が有効になりました！",
-  "errors.invalid_promo": "このコードは無効です。"
+  "seo.toolDescAi": "{tool}：{desc} ファイルは端末に残り、何も保存しません。"
 }

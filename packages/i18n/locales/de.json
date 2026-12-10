@@ -616,10 +616,5 @@
   "errors.ocr_empty": "In diesem Bild wurde kein Text gefunden.",
   "faq.ai.q": "Was passiert mit meinem Dokument?",
   "faq.ai.a": "Die Datei bleibt auf deinem Gerät. Nur der extrahierte Text (oder der komprimierte Ton) geht an ein KI-Modell bei Cloudflare und wird danach verworfen: Nichts wird gespeichert oder zum Training einer KI verwendet.",
-  "seo.toolDescAi": "{tool}: {desc} Die Datei bleibt auf deinem Gerät, nichts wird gespeichert.",
-  "settings.promo": "Gutscheincode",
-  "settings.promoHint": "Code eingeben",
-  "settings.promoApply": "Einlösen",
-  "settings.promoOk": "Code aktiviert: Premium auf Lebenszeit freigeschaltet!",
-  "errors.invalid_promo": "Dieser Code ist ungültig."
+  "seo.toolDescAi": "{tool}: {desc} Die Datei bleibt auf deinem Gerät, nichts wird gespeichert."
 }

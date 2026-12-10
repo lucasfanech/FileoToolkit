@@ -616,10 +616,5 @@
   "errors.ocr_empty": "此图片中没有找到文字。",
   "faq.ai.q": "我的文档会怎样处理？",
   "faq.ai.a": "文件始终留在您的设备上。只有提取出的文字（或压缩后的音频）会发送到 Cloudflare 托管的 AI 模型，处理后即丢弃：不保存，也不用于训练 AI。",
-  "seo.toolDescAi": "{tool}：{desc} 文件留在您的设备上，不保存任何内容。",
-  "settings.promo": "优惠码",
-  "settings.promoHint": "输入优惠码",
-  "settings.promoApply": "兑换",
-  "settings.promoOk": "兑换成功：已解锁终身 Premium！",
-  "errors.invalid_promo": "此优惠码无效。"
+  "seo.toolDescAi": "{tool}：{desc} 文件留在您的设备上，不保存任何内容。"
 }
