@@ -111,6 +111,9 @@ class Api {
     return me();
   }
 
+  /// Code promo (ex. FREEFOREVER) : Premium à vie sur ce compte.
+  Future<void> redeemPromo(String code) => _call('/v1/me/promo', method: 'POST', body: {'code': code});
+
   Future<void> deleteAccount() async {
     await _call('/v1/me', method: 'DELETE');
     token = null;

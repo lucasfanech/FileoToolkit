@@ -616,5 +616,10 @@
   "errors.ocr_empty": "Tidak ada teks yang ditemukan di gambar ini.",
   "faq.ai.q": "Apa yang terjadi pada dokumen saya?",
   "faq.ai.a": "File tetap di perangkat Anda. Hanya teks yang diambil (atau audio yang dikompresi) yang dikirim ke model AI di Cloudflare, lalu dibuang: tidak ada yang disimpan atau dipakai untuk melatih AI.",
-  "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan."
+  "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan.",
+  "settings.promo": "Kode promo",
+  "settings.promoHint": "Masukkan kode Anda",
+  "settings.promoApply": "Terapkan",
+  "settings.promoOk": "Kode diterapkan: Premium seumur hidup terbuka!",
+  "errors.invalid_promo": "Kode ini tidak valid."
 }

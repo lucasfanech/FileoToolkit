@@ -616,5 +616,10 @@
   "errors.ocr_empty": "Bu görselde metin bulunamadı.",
   "faq.ai.q": "Belgeme ne oluyor?",
   "faq.ai.a": "Dosya cihazınızda kalır. Yalnızca çıkarılan metin (veya sıkıştırılmış ses) Cloudflare'da barındırılan bir yapay zekâ modeline gönderilir ve ardından silinir: hiçbir şey saklanmaz, yapay zekâ eğitiminde kullanılmaz.",
-  "seo.toolDescAi": "{tool}: {desc} Dosya cihazınızda kalır, hiçbir şey saklanmaz."
+  "seo.toolDescAi": "{tool}: {desc} Dosya cihazınızda kalır, hiçbir şey saklanmaz.",
+  "settings.promo": "Promosyon kodu",
+  "settings.promoHint": "Kodunuzu girin",
+  "settings.promoApply": "Uygula",
+  "settings.promoOk": "Kod etkinleştirildi: Ömür boyu Premium açıldı!",
+  "errors.invalid_promo": "Bu kod geçerli değil."
 }

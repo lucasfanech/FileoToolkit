@@ -1,7 +1,8 @@
 import { Hono } from "hono";
-import { limits, type HonoEnv } from "../env";
+import { limits, list, type HonoEnv } from "../env";
 import { requireUser } from "../auth";
-import { availableCredits, isPaid, readCounter, resolvePlan, serverJobLimit } from "../lib/quotas";
+import { badRequest, quotaExceeded } from "../lib/errors";
+import { availableCredits, isPaid, PROMO_ENTITLEMENT, readCounter, resolvePlan, serverJobLimit, takeCounter } from "../lib/quotas";
 import { dayKey, monthKey } from "../lib/time";
 
 export const meRoutes = new Hono<HonoEnv>();
@@ -40,6 +41,29 @@ meRoutes.get("/", async (c) => {
       rewardCredits: credits,
     },
   });
+});
+
+/**
+ * Code promo : un code valide (PROMO_CODES) donne le Premium à vie sur ce compte.
+ * 10 essais par jour et par compte, pour décourager les tentatives au hasard.
+ */
+meRoutes.post("/promo", async (c) => {
+  const user = c.get("user");
+  const now = Date.now();
+  const body = await c.req.json<{ code?: unknown }>().catch(() => ({ code: undefined }));
+  const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+  if (!code) throw badRequest("invalid_promo", "Code manquant");
+  if (!(await takeCounter(c.env.DB, user.id, dayKey(now), "promo_tries", 10))) throw quotaExceeded("rate_limited", "Trop d'essais aujourd'hui");
+  const valid = list(c.env.PROMO_CODES).map((v) => v.toUpperCase());
+  if (!valid.includes(code)) throw badRequest("invalid_promo", "Code invalide");
+  await c.env.DB.prepare(
+    `INSERT INTO entitlements (user_id, entitlement_id, product_id, store, expires_at, event_ts, updated_at)
+     VALUES (?1, ?2, ?3, 'promo', NULL, ?4, ?4)
+     ON CONFLICT (user_id, entitlement_id) DO NOTHING`,
+  )
+    .bind(user.id, PROMO_ENTITLEMENT, `promo:${code}`, now)
+    .run();
+  return c.json({ ok: true, plan: await resolvePlan(c.env, user, now) });
 });
 
 /**
