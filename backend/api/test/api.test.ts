@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createExecutionContext, createScheduledController, waitOnExecutionContext } from "cloudflare:test";
 import worker from "../src/index";
 import { call, guest, PDF, RUNNER, testEnv } from "./helpers";
+import { hmacSha256 } from "../src/lib/ids";
 
 type Json = Record<string, any>;
 
@@ -116,6 +117,27 @@ describe("API", () => {
     const res = await call(`/v1/jobs/${j.id}/start`, { method: "POST", token });
     expect(res.status).toBe(403);
     expect(((await res.json()) as Json).error.code).toBe("reward_required");
+
+    // Vidéo récompensée sur le web : ticket signé, durée minimale, usage unique, plafond du jour.
+    const start = (await (await call("/v1/rewards/web/start", { method: "POST", token })).json()) as Json;
+    expect(start.left).toBe(20);
+    const tooSoon = await call("/v1/rewards/web/claim", { method: "POST", token, json: { ticket: start.ticket } });
+    expect(((await tooSoon.json()) as Json).error.code).toBe("reward_too_soon");
+    const me0 = (await (await call("/v1/me", { token })).json()) as Json;
+    const nonce = "testnonce" + Math.random().toString(36).slice(2);
+    const startedAt = Date.now() - 30_000;
+    const sig = await hmacSha256(testEnv.SESSION_SECRET, `webreward.${me0.id}.${nonce}.${startedAt}`);
+    const ticket = `${nonce}.${startedAt}.${sig}`;
+    expect((await call("/v1/rewards/web/claim", { method: "POST", token, json: { ticket: `${nonce}.${startedAt}.bad` } })).status).toBe(400);
+    const ok = await call("/v1/rewards/web/claim", { method: "POST", token, json: { ticket } });
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as Json).left).toBe(19);
+    expect(((await (await call("/v1/me", { token })).json()) as Json).quotas.rewardCredits).toBe(1);
+    expect((await call("/v1/rewards/web/claim", { method: "POST", token, json: { ticket } })).status).toBe(400);
+    await testEnv.DB.prepare(`UPDATE usage_counters SET count = 20 WHERE owner = ?1 AND kind = 'web_rewards'`).bind(me0.id).run();
+    const capped = await call("/v1/rewards/web/start", { method: "POST", token });
+    expect(capped.status).toBe(429);
+    expect(((await capped.json()) as Json).error.code).toBe("reward_limit");
   });
 
   it("met à jour l'offre via le webhook RevenueCat", async () => {

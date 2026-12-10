@@ -35,6 +35,7 @@ Workers AI (outils résumé, traduction, transcription) : rien à créer, la lia
 ## 3. AdMob
 
 - Unité « Récompensée », vérification côté serveur activée, URL de rappel `https://api.<domaine>/v1/rewards/admob/ssv`.
+- Web : bloc Google Ad Manager « récompensé » hors page ; son chemin (`/<code réseau>/<bloc>`) va dans `PUBLIC_GAM_REWARDED_UNIT` (ou la valeur par défaut de `web/src/lib/config.ts`). Vide : pas de vidéo sur le web.
 - Renseigner l'identifiant d'unité dans `ADMOB_AD_UNIT_IDS`.
 
 ## 4. VPS

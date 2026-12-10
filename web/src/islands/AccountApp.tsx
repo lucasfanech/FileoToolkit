@@ -3,7 +3,7 @@ import { makeT, type Dict } from "../../../packages/i18n/src/index.ts";
 import { CONFIG } from "../lib/config";
 import { deleteAccount, fetchMe, renderGoogleButton, session, signInGoogle, signOut, type Me } from "../lib/api";
 import { langInfo, localePath, type LangCode } from "../lib/i18n";
-import { LoginModal } from "./Modals";
+import { LoginModal, RewardButton } from "./Modals";
 import { EmailAuth } from "./EmailAuth";
 import { emailAuthAvailable } from "../lib/firebase";
 import { Icon } from "./ui";
@@ -51,6 +51,7 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
         </div>
         {me && me.plan !== "premium" && me.plan !== "lifetime" && <a href={localePath(lang, "/pricing/")} class="rounded-full bg-accent-container text-on-accent-container px-3 py-1 text-label-md font-semibold">{t("nav.premium")}</a>}
       </div>
+      {me && me.ads && <RewardButton t={t} />}
       {(!me || me.kind !== "google") && (
         <div class="space-y-3">
           <div ref={gBox} class="min-h-11" />
