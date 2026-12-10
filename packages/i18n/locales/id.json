@@ -616,5 +616,6 @@
   "errors.ocr_empty": "Tidak ada teks yang ditemukan di gambar ini.",
   "faq.ai.q": "Apa yang terjadi pada dokumen saya?",
   "faq.ai.a": "File tetap di perangkat Anda. Hanya teks yang diambil (atau audio yang dikompresi) yang dikirim ke model AI di Cloudflare, lalu dibuang: tidak ada yang disimpan atau dipakai untuk melatih AI.",
-  "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan."
+  "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan.",
+  "errors.google_sign_in": "Gagal masuk dengan Google. Coba lagi dalam beberapa menit."
 }

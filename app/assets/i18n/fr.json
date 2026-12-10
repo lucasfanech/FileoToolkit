@@ -616,5 +616,6 @@
   "errors.ocr_empty": "Aucun texte trouvé dans cette image.",
   "faq.ai.q": "Que devient mon document ?",
   "faq.ai.a": "Le fichier reste sur votre appareil. Seul le texte extrait (ou le son compressé) est envoyé à un modèle d’IA hébergé par Cloudflare, puis oublié : rien n’est conservé ni utilisé pour entraîner une IA.",
-  "seo.toolDescAi": "{tool} : {desc} Le fichier reste sur votre appareil, rien n’est conservé."
+  "seo.toolDescAi": "{tool} : {desc} Le fichier reste sur votre appareil, rien n’est conservé.",
+  "errors.google_sign_in": "La connexion Google a échoué. Réessayez dans quelques minutes."
 }

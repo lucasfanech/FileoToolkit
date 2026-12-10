@@ -616,5 +616,6 @@
   "errors.ocr_empty": "Không tìm thấy chữ trong ảnh này.",
   "faq.ai.q": "Tài liệu của tôi được xử lý thế nào?",
   "faq.ai.a": "Tệp vẫn nằm trên thiết bị của bạn. Chỉ phần chữ trích xuất (hoặc âm thanh đã nén) được gửi tới mô hình AI do Cloudflare lưu trữ, rồi bị xóa: không lưu gì và không dùng để huấn luyện AI.",
-  "seo.toolDescAi": "{tool}: {desc} Tệp vẫn ở trên thiết bị của bạn, không lưu gì cả."
+  "seo.toolDescAi": "{tool}: {desc} Tệp vẫn ở trên thiết bị của bạn, không lưu gì cả.",
+  "errors.google_sign_in": "Đăng nhập Google không thành công. Vui lòng thử lại sau vài phút."
 }
