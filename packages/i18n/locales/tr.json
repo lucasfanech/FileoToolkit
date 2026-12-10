@@ -617,5 +617,7 @@
   "faq.ai.q": "Belgeme ne oluyor?",
   "faq.ai.a": "Dosya cihazınızda kalır. Yalnızca çıkarılan metin (veya sıkıştırılmış ses) Cloudflare'da barındırılan bir yapay zekâ modeline gönderilir ve ardından silinir: hiçbir şey saklanmaz, yapay zekâ eğitiminde kullanılmaz.",
   "seo.toolDescAi": "{tool}: {desc} Dosya cihazınızda kalır, hiçbir şey saklanmaz.",
-  "errors.google_sign_in": "Google ile giriş yapılamadı. Birkaç dakika sonra tekrar deneyin."
+  "errors.google_sign_in": "Google ile giriş yapılamadı. Birkaç dakika sonra tekrar deneyin.",
+  "settings.unlockServer": "1 sunucu görevinin kilidini aç",
+  "settings.unlockServerSub": "Kısa bir video izleyin: +1 sunucu görevi, 24 saat geçerli. İstediğiniz kadar."
 }

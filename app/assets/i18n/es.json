@@ -617,5 +617,7 @@
   "faq.ai.q": "¿Qué pasa con mi documento?",
   "faq.ai.a": "El archivo se queda en tu dispositivo. Solo el texto extraído (o el audio comprimido) se envía a un modelo de IA alojado por Cloudflare y luego se descarta: no se guarda nada ni se usa para entrenar una IA.",
   "seo.toolDescAi": "{tool}: {desc} El archivo se queda en tu dispositivo y no se guarda nada.",
-  "errors.google_sign_in": "No se pudo iniciar sesión con Google. Inténtalo de nuevo en unos minutos."
+  "errors.google_sign_in": "No se pudo iniciar sesión con Google. Inténtalo de nuevo en unos minutos.",
+  "settings.unlockServer": "Desbloquear 1 tarea de servidor",
+  "settings.unlockServerSub": "Mira un vídeo corto: +1 tarea de servidor, válida 24 h. Tantas veces como quieras."
 }

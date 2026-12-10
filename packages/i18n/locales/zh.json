@@ -617,5 +617,7 @@
   "faq.ai.q": "我的文档会怎样处理？",
   "faq.ai.a": "文件始终留在您的设备上。只有提取出的文字（或压缩后的音频）会发送到 Cloudflare 托管的 AI 模型，处理后即丢弃：不保存，也不用于训练 AI。",
   "seo.toolDescAi": "{tool}：{desc} 文件留在您的设备上，不保存任何内容。",
-  "errors.google_sign_in": "Google 登录失败，请几分钟后重试。"
+  "errors.google_sign_in": "Google 登录失败，请几分钟后重试。",
+  "settings.unlockServer": "解锁 1 次服务器任务",
+  "settings.unlockServerSub": "观看一段短视频：+1 次服务器任务，24 小时内有效。次数不限。"
 }

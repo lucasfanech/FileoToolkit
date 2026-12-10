@@ -617,5 +617,7 @@
   "faq.ai.q": "Apa yang terjadi pada dokumen saya?",
   "faq.ai.a": "File tetap di perangkat Anda. Hanya teks yang diambil (atau audio yang dikompresi) yang dikirim ke model AI di Cloudflare, lalu dibuang: tidak ada yang disimpan atau dipakai untuk melatih AI.",
   "seo.toolDescAi": "{tool}: {desc} File tetap di perangkat Anda dan tidak ada yang disimpan.",
-  "errors.google_sign_in": "Gagal masuk dengan Google. Coba lagi dalam beberapa menit."
+  "errors.google_sign_in": "Gagal masuk dengan Google. Coba lagi dalam beberapa menit.",
+  "settings.unlockServer": "Buka 1 tugas server",
+  "settings.unlockServerSub": "Tonton video singkat: +1 tugas server, berlaku 24 jam. Sebanyak yang Anda mau."
 }
