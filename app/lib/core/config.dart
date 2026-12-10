@@ -5,6 +5,8 @@ class Config {
   static const siteUrl = String.fromEnvironment('FILEO_SITE_URL', defaultValue: 'https://fileo.alpinecode.tech');
   /// Identifiant client OAuth « Web » (serverClientId) : le jeton d'identité est vérifié par l'API.
   static const googleServerClientId = String.fromEnvironment('FILEO_GOOGLE_SERVER_CLIENT_ID', defaultValue: '865824813329-87qvanib5655n0kd94s72pp9sh1l4j5d.apps.googleusercontent.com');
+  /// Clé web Firebase (publique) : connexion e-mail et mot de passe. Vide : option masquée.
+  static const firebaseApiKey = String.fromEnvironment('FILEO_FIREBASE_API_KEY', defaultValue: 'AIzaSyAZlVVgAfOqP-Vg_4cFG3doOVsyQTA-Jjo');
   /// Clé publique RevenueCat pour Google Play (goog_...).
   static const revenueCatKey = String.fromEnvironment('FILEO_REVENUECAT_KEY', defaultValue: 'goog_mKaKvJQSRPSUDIiGgrVHVbmqIRL');
   // Blocs AdMob : ceux de Fileo en release, ceux de test de Google en debug (jamais de vraies pubs en développement).
@@ -16,7 +18,7 @@ class Config {
   static const admobRewarded = String.fromEnvironment('FILEO_ADMOB_REWARDED',
       defaultValue: _release ? 'ca-app-pub-3147810181691109/7505861900' : 'ca-app-pub-3940256099942544/5224354917');
   static const contactEmail = String.fromEnvironment('FILEO_CONTACT', defaultValue: 'contact@alpinecode.tech');
-  static const version = '1.0.0';
+  static const version = '1.0.4';
 
   /// Taille maximale traitée sur l'appareil (Mo) : gratuit / Premium.
   static const localMaxMbFree = 500;

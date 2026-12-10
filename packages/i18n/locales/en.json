@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} The file stays on your device and nothing is stored.",
   "errors.google_sign_in": "Google sign-in failed. Please try again in a few minutes.",
   "settings.unlockServer": "Unlock 1 server task",
-  "settings.unlockServerSub": "Watch a short video: +1 server task, valid for 24 h. As many times as you like."
+  "settings.unlockServerSub": "Watch a short video: +1 server task, valid for 24 h. As many times as you like.",
+  "auth.email": "Email address",
+  "auth.password": "Password",
+  "auth.passwordHint": "At least 8 characters.",
+  "auth.signIn": "Sign in",
+  "auth.signUp": "Create my account",
+  "auth.sendReset": "Send the link",
+  "auth.forgot": "Forgot password?",
+  "auth.noAccount": "No account yet? Create one",
+  "auth.haveAccount": "I already have an account",
+  "auth.verifySent": "A confirmation link was sent to {email}. Click it, then sign in.",
+  "auth.resetSent": "If an account exists for {email}, a link to change the password has just been sent.",
+  "auth.resend": "Resend the confirmation link",
+  "errors.email_not_verified": "First confirm your email address with the link you received.",
+  "errors.auth_invalid": "Wrong email or password.",
+  "errors.auth_email_exists": "An account already exists with this address. Sign in.",
+  "errors.auth_weak_password": "Password too weak: at least 8 characters.",
+  "errors.auth_invalid_email": "Invalid email address."
 }

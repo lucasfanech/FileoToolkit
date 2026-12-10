@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} ফাইল আপনার ডিভাইসেই থাকে, কিছুই সংরক্ষণ করা হয় না।",
   "errors.google_sign_in": "Google দিয়ে সাইন ইন করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
   "settings.unlockServer": "১টি সার্ভার টাস্ক আনলক করুন",
-  "settings.unlockServerSub": "একটি ছোট ভিডিও দেখুন: +১ সার্ভার টাস্ক, ২৪ ঘণ্টার জন্য। যতবার খুশি।"
+  "settings.unlockServerSub": "একটি ছোট ভিডিও দেখুন: +১ সার্ভার টাস্ক, ২৪ ঘণ্টার জন্য। যতবার খুশি।",
+  "auth.email": "ইমেল ঠিকানা",
+  "auth.password": "পাসওয়ার্ড",
+  "auth.passwordHint": "কমপক্ষে ৮টি অক্ষর।",
+  "auth.signIn": "সাইন ইন করুন",
+  "auth.signUp": "আমার অ্যাকাউন্ট তৈরি করুন",
+  "auth.sendReset": "লিংক পাঠান",
+  "auth.forgot": "পাসওয়ার্ড ভুলে গেছেন?",
+  "auth.noAccount": "অ্যাকাউন্ট নেই? তৈরি করুন",
+  "auth.haveAccount": "আমার অ্যাকাউন্ট আছে",
+  "auth.verifySent": "{email}-এ নিশ্চিতকরণ লিংক পাঠানো হয়েছে। সেটিতে ক্লিক করে সাইন ইন করুন।",
+  "auth.resetSent": "{email}-এর অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।",
+  "auth.resend": "নিশ্চিতকরণ লিংক আবার পাঠান",
+  "errors.email_not_verified": "আগে প্রাপ্ত লিংক দিয়ে আপনার ইমেল নিশ্চিত করুন।",
+  "errors.auth_invalid": "ইমেল বা পাসওয়ার্ড ভুল।",
+  "errors.auth_email_exists": "এই ঠিকানায় আগে থেকেই অ্যাকাউন্ট আছে। সাইন ইন করুন।",
+  "errors.auth_weak_password": "পাসওয়ার্ড দুর্বল: কমপক্ষে ৮টি অক্ষর।",
+  "errors.auth_invalid_email": "অবৈধ ইমেল ঠিকানা।"
 }

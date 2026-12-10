@@ -7,9 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/config.dart';
 import '../core/i18n.dart';
 import '../core/services.dart';
+import '../core/email_auth.dart';
 import '../core/state.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+import 'email_auth_sheet.dart';
 import 'sheets.dart';
 
 /// Compte et réglages (maquette 10).
@@ -84,6 +86,14 @@ class SettingsScreen extends ConsumerWidget {
                 icon: const Icon(Icons.login_rounded),
                 label: Text(t('settings.signIn')),
               ),
+            if (me?.isGoogle != true && EmailAuth.available) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => showEmailAuthSheet(context),
+                icon: const Icon(Icons.mail_outline_rounded),
+                label: Text(t('modal.login.email')),
+              ),
+            ],
             if (!(me?.isPremium ?? false)) ...[
               // Gratuit : autant de vidéos que voulu, chacune débloque 1 tâche serveur (crédit valable 24 h).
               const SizedBox(height: 8),

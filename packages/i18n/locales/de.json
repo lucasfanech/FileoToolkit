@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} Die Datei bleibt auf deinem Gerät, nichts wird gespeichert.",
   "errors.google_sign_in": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es in ein paar Minuten erneut.",
   "settings.unlockServer": "1 Server-Aufgabe freischalten",
-  "settings.unlockServerSub": "Sieh dir ein kurzes Video an: +1 Server-Aufgabe, 24 Std. gültig. So oft du willst."
+  "settings.unlockServerSub": "Sieh dir ein kurzes Video an: +1 Server-Aufgabe, 24 Std. gültig. So oft du willst.",
+  "auth.email": "E-Mail-Adresse",
+  "auth.password": "Passwort",
+  "auth.passwordHint": "Mindestens 8 Zeichen.",
+  "auth.signIn": "Anmelden",
+  "auth.signUp": "Konto erstellen",
+  "auth.sendReset": "Link senden",
+  "auth.forgot": "Passwort vergessen?",
+  "auth.noAccount": "Noch kein Konto? Jetzt erstellen",
+  "auth.haveAccount": "Ich habe schon ein Konto",
+  "auth.verifySent": "Ein Bestätigungslink wurde an {email} gesendet. Klicke darauf und melde dich dann an.",
+  "auth.resetSent": "Falls ein Konto für {email} existiert, wurde gerade ein Link zum Ändern des Passworts gesendet.",
+  "auth.resend": "Bestätigungslink erneut senden",
+  "errors.email_not_verified": "Bestätige zuerst deine E-Mail-Adresse über den erhaltenen Link.",
+  "errors.auth_invalid": "E-Mail oder Passwort falsch.",
+  "errors.auth_email_exists": "Mit dieser Adresse gibt es bereits ein Konto. Melde dich an.",
+  "errors.auth_weak_password": "Passwort zu schwach: mindestens 8 Zeichen.",
+  "errors.auth_invalid_email": "Ungültige E-Mail-Adresse."
 }

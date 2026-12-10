@@ -3,6 +3,8 @@ import { renderGoogleButton, signInGoogle, signInGuest, turnstileToken, session 
 import { CONFIG } from "../lib/config";
 import { localePath, langInfo, type LangCode, type T } from "../lib/i18n";
 import { Icon, Modal } from "./ui";
+import { EmailAuth } from "./EmailAuth";
+import { emailAuthAvailable } from "../lib/firebase";
 
 /** Connexion requise pour un outil serveur : Google, ou invité (1 par jour, Turnstile). */
 export function LoginModal({ open, onClose, onDone, t, lang }: { open: boolean; onClose: () => void; onDone: () => void; t: T; lang: LangCode }) {
@@ -31,6 +33,12 @@ export function LoginModal({ open, onClose, onDone, t, lang }: { open: boolean; 
       <p class="text-body-md text-muted mb-5">{t("modal.login.sub")}</p>
       <div class="space-y-3">
         {hasGoogle && <div ref={gBox} class="flex justify-center min-h-11" />}
+        {emailAuthAvailable() && (
+          <details class="rounded-2xl border border-outline p-3">
+            <summary class="cursor-pointer font-semibold text-center">{t("modal.login.email")}</summary>
+            <div class="pt-3"><EmailAuth t={t} lang={lang} onDone={onDone} /></div>
+          </details>
+        )}
         <button type="button" class="btn-outline w-full" disabled={busy} onClick={guest}>{t("modal.login.guest")}</button>
         <div ref={tsBox} class="flex justify-center" />
         {err && <p class="text-label-md text-danger-ink">{t(`errors.${err}`)}</p>}

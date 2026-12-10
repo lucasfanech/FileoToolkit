@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool}: {desc} El archivo se queda en tu dispositivo y no se guarda nada.",
   "errors.google_sign_in": "No se pudo iniciar sesión con Google. Inténtalo de nuevo en unos minutos.",
   "settings.unlockServer": "Desbloquear 1 tarea de servidor",
-  "settings.unlockServerSub": "Mira un vídeo corto: +1 tarea de servidor, válida 24 h. Tantas veces como quieras."
+  "settings.unlockServerSub": "Mira un vídeo corto: +1 tarea de servidor, válida 24 h. Tantas veces como quieras.",
+  "auth.email": "Correo electrónico",
+  "auth.password": "Contraseña",
+  "auth.passwordHint": "Mínimo 8 caracteres.",
+  "auth.signIn": "Iniciar sesión",
+  "auth.signUp": "Crear mi cuenta",
+  "auth.sendReset": "Enviar el enlace",
+  "auth.forgot": "¿Olvidaste tu contraseña?",
+  "auth.noAccount": "¿Aún no tienes cuenta? Crea una",
+  "auth.haveAccount": "Ya tengo una cuenta",
+  "auth.verifySent": "Hemos enviado un enlace de confirmación a {email}. Haz clic en él y luego inicia sesión.",
+  "auth.resetSent": "Si existe una cuenta para {email}, acabamos de enviar un enlace para cambiar la contraseña.",
+  "auth.resend": "Reenviar el enlace de confirmación",
+  "errors.email_not_verified": "Primero confirma tu correo con el enlace recibido.",
+  "errors.auth_invalid": "Correo o contraseña incorrectos.",
+  "errors.auth_email_exists": "Ya existe una cuenta con esta dirección. Inicia sesión.",
+  "errors.auth_weak_password": "Contraseña demasiado débil: mínimo 8 caracteres.",
+  "errors.auth_invalid_email": "Correo electrónico no válido."
 }

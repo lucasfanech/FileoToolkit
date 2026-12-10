@@ -619,5 +619,22 @@
   "seo.toolDescAi": "{tool} : {desc} Le fichier reste sur votre appareil, rien n’est conservé.",
   "errors.google_sign_in": "La connexion Google a échoué. Réessayez dans quelques minutes.",
   "settings.unlockServer": "Débloquer 1 tâche serveur",
-  "settings.unlockServerSub": "Regardez une courte vidéo : +1 tâche serveur, valable 24 h. Autant de fois que vous voulez."
+  "settings.unlockServerSub": "Regardez une courte vidéo : +1 tâche serveur, valable 24 h. Autant de fois que vous voulez.",
+  "auth.email": "Adresse e-mail",
+  "auth.password": "Mot de passe",
+  "auth.passwordHint": "8 caractères minimum.",
+  "auth.signIn": "Se connecter",
+  "auth.signUp": "Créer mon compte",
+  "auth.sendReset": "Envoyer le lien",
+  "auth.forgot": "Mot de passe oublié ?",
+  "auth.noAccount": "Pas encore de compte ? Créer un compte",
+  "auth.haveAccount": "J’ai déjà un compte",
+  "auth.verifySent": "Un lien de confirmation a été envoyé à {email}. Cliquez dessus, puis connectez-vous.",
+  "auth.resetSent": "Si un compte existe pour {email}, un lien pour changer le mot de passe vient d’être envoyé.",
+  "auth.resend": "Renvoyer le lien de confirmation",
+  "errors.email_not_verified": "Confirmez d’abord votre adresse e-mail grâce au lien reçu.",
+  "errors.auth_invalid": "E-mail ou mot de passe incorrect.",
+  "errors.auth_email_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
+  "errors.auth_weak_password": "Mot de passe trop faible : 8 caractères minimum.",
+  "errors.auth_invalid_email": "Adresse e-mail invalide."
 }

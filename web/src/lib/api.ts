@@ -79,6 +79,13 @@ export async function signInGoogle(idToken: string): Promise<Me | null> {
   return fetchMe();
 }
 
+/** Échange un jeton Firebase (e-mail confirmé) contre une session Fileo. */
+export async function signInFirebase(idToken: string): Promise<Me | null> {
+  const r = await call<{ token: string }>("/v1/auth/firebase", { method: "POST", auth: false, body: JSON.stringify({ idToken, guestToken: session.token ?? undefined }) });
+  session.token = r.token;
+  return fetchMe();
+}
+
 export function signOut() { session.token = null; emit(null); }
 
 export async function deleteAccount() {

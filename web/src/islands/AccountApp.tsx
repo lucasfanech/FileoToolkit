@@ -4,6 +4,8 @@ import { CONFIG } from "../lib/config";
 import { deleteAccount, fetchMe, renderGoogleButton, session, signInGoogle, signOut, type Me } from "../lib/api";
 import { langInfo, localePath, type LangCode } from "../lib/i18n";
 import { LoginModal } from "./Modals";
+import { EmailAuth } from "./EmailAuth";
+import { emailAuthAvailable } from "../lib/firebase";
 import { Icon } from "./ui";
 
 /** Rouvre le choix publicitaire : message RGPD de Google quand AdSense est actif, sinon notre bandeau. */
@@ -52,6 +54,12 @@ export default function AccountApp({ lang, strings }: { lang: LangCode; strings:
       {(!me || me.kind !== "google") && (
         <div class="space-y-3">
           <div ref={gBox} class="min-h-11" />
+          {emailAuthAvailable() && (
+            <details class="card p-4">
+              <summary class="cursor-pointer font-display text-title-md">{t("modal.login.email")}</summary>
+              <div class="pt-3 max-w-md"><EmailAuth t={t} lang={lang} onDone={() => setMsg(null)} /></div>
+            </details>
+          )}
           {!CONFIG.googleClientId && !me && <button type="button" class="btn-primary" onClick={() => setLogin(true)}>{t("nav.login")}</button>}
         </div>
       )}
