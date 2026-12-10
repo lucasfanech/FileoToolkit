@@ -4,6 +4,7 @@ import { LANGS, DEFAULT_LANG, langInfo, localePath, stripLang, tFor, type LangCo
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CookieBanner from "../components/CookieBanner.astro";
+import { CONFIG } from "../lib/config";
 
 interface Props { lang: LangCode; title: string; description: string; jsonLd?: object[]; noindex?: boolean }
 const { lang, title, description, jsonLd = [], noindex = false } = Astro.props;
@@ -36,6 +37,20 @@ const canonical = `${site}${localePath(lang, rest)}`;
     <meta property="og:image" content={`${site}/og.png`} />
     <meta property="og:locale" content={info.bcp47.replace("-", "_")} />
     <meta name="twitter:card" content="summary_large_image" />
+    {CONFIG.adsenseClient && <meta name="google-adsense-account" content={CONFIG.adsenseClient} />}
+    {CONFIG.adsenseClient && (
+      <script is:inline define:vars={{ client: CONFIG.adsenseClient }}>
+        try {
+          if (localStorage.getItem("fileo.noAds") !== "1") {
+            var s = document.createElement("script");
+            s.async = true;
+            s.crossOrigin = "anonymous";
+            s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + client;
+            document.head.appendChild(s);
+          }
+        } catch (e) {}
+      </script>
+    )}
     {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
   </head>
   <body class="min-h-screen flex flex-col">
@@ -45,7 +60,7 @@ const canonical = `${site}${localePath(lang, rest)}`;
       <slot />
     </main>
     <Footer lang={lang} />
-    <CookieBanner lang={lang} />
+    {!CONFIG.adsenseClient && <CookieBanner lang={lang} />}
     <script is:inline>
       if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(function () {});
     </script>
