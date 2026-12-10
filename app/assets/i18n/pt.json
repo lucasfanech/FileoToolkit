@@ -616,5 +616,6 @@
   "errors.ocr_empty": "Nenhum texto encontrado nesta imagem.",
   "faq.ai.q": "O que acontece com meu documento?",
   "faq.ai.a": "O arquivo fica no seu dispositivo. Só o texto extraído (ou o áudio comprimido) é enviado a um modelo de IA hospedado pela Cloudflare e depois descartado: nada é guardado nem usado para treinar uma IA.",
-  "seo.toolDescAi": "{tool}: {desc} O arquivo fica no seu dispositivo e nada é guardado."
+  "seo.toolDescAi": "{tool}: {desc} O arquivo fica no seu dispositivo e nada é guardado.",
+  "errors.google_sign_in": "Falha ao entrar com o Google. Tente novamente em alguns minutos."
 }

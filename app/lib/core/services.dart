@@ -7,6 +7,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import 'config.dart';
+import '../engines/types.dart';
 
 /// Connexion Google (Credential Manager) : le jeton d'identité est vérifié par l'API.
 class GoogleAuth {
@@ -25,8 +26,13 @@ class GoogleAuth {
       final account = await GoogleSignIn.instance.authenticate();
       return account.authentication.idToken;
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) return null;
-      rethrow;
+      debugPrint('Google Sign-In: ${e.code} ${e.description}');
+      // Credential Manager renvoie aussi « canceled » quand la configuration OAuth est refusée
+      // ([16] Account reauth failed, [10] DEVELOPER_ERROR) : ce n'est pas une annulation, on le dit.
+      final d = (e.description ?? '').toLowerCase();
+      final configError = d.contains('reauth') || d.contains('[16]') || d.contains('[10]') || d.contains('developer');
+      if (!configError && (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted)) return null;
+      throw ToolError('google_sign_in');
     }
   }
 
