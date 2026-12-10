@@ -81,12 +81,6 @@ export async function signInGoogle(idToken: string): Promise<Me | null> {
 
 export function signOut() { session.token = null; emit(null); }
 
-/** Code promo (ex. FREEFOREVER) : Premium à vie sur ce compte. */
-export async function redeemPromo(code: string): Promise<Me | null> {
-  await call<{ ok: boolean }>("/v1/me/promo", { method: "POST", body: JSON.stringify({ code }) });
-  return fetchMe();
-}
-
 export async function deleteAccount() {
   await call<void>("/v1/me", { method: "DELETE" });
   signOut();

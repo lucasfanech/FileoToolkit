@@ -98,12 +98,6 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Icon(Icons.workspace_premium_rounded, color: p.accent),
                 label: Text(t('nav.premium')),
               ),
-              if (me != null)
-                TextButton.icon(
-                  onPressed: () => _promoDialog(context, ref),
-                  icon: const Icon(Icons.redeem_rounded),
-                  label: Text(t('settings.promo')),
-                ),
             ],
           ]),
         ),
@@ -166,38 +160,5 @@ class SettingsScreen extends ConsumerWidget {
         Center(child: Text(t('settings.version', {'v': Config.version}), style: tt.bodySmall)),
       ]),
     );
-  }
-}
-
-/// Saisie d'un code promo : un code valide débloque le Premium à vie sur le compte.
-Future<void> _promoDialog(BuildContext context, WidgetRef ref) async {
-  final t = ref.read(tProvider);
-  final controller = TextEditingController();
-  final code = await showDialog<String>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: Text(t('settings.promo')),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.characters,
-        autocorrect: false,
-        enableSuggestions: false,
-        decoration: InputDecoration(hintText: t('settings.promoHint')),
-        onSubmitted: (v) => Navigator.pop(c, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c), child: Text(t('common.cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(c, controller.text), child: Text(t('settings.promoApply'))),
-      ],
-    ),
-  );
-  controller.dispose();
-  if (code == null || code.trim().isEmpty) return;
-  try {
-    await ref.read(sessionProvider.notifier).redeemPromo(code.trim());
-    if (context.mounted) toast(context, t('settings.promoOk'));
-  } on Object catch (e) {
-    if (context.mounted) toast(context, errorText(t, e));
   }
 }

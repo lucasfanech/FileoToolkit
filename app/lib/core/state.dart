@@ -135,11 +135,6 @@ class SessionNotifier extends Notifier<SessionState> {
     state = const SessionState();
   }
 
-  Future<Me?> redeemPromo(String code) async {
-    await _api.redeemPromo(code);
-    return refresh();
-  }
-
   Future<void> deleteAccount() async {
     await _api.deleteAccount();
     await GoogleAuth.signOut();
