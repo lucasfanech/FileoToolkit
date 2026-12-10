@@ -48,7 +48,7 @@ export function formatBytes(n: number, lang: LangCode): string {
 }
 
 /** Textes utiles aux outils interactifs (îlots) : on n'envoie pas tout le dictionnaire. */
-const ISLAND_PREFIXES = ["common.", "badge.", "tool.", "opt.", "optv.", "errors.", "processing.", "result.", "modal.", "sign.", "qr.", "info.", "meta.", "archive.", "tools.", "settings.signIn", "file.", "web.drop", "web.select", "home.", "premium.title", "premium.headline"];
+const ISLAND_PREFIXES = ["common.", "badge.", "tool.", "opt.", "optv.", "errors.", "processing.", "result.", "modal.", "sign.", "qr.", "info.", "meta.", "archive.", "tools.", "settings.signIn", "file.", "web.drop", "web.select", "home.", "premium.title", "premium.headline", "ai."];
 export function islandStrings(lang: LangCode, extra: string[] = []): Dict {
   const d = { ...dictSync(DEFAULT_LANG), ...dictSync(lang) };
   const prefixes = [...ISLAND_PREFIXES, ...extra];
