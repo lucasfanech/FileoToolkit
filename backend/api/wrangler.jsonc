@@ -49,6 +49,8 @@
     "R2_JURISDICTION": "eu",
     "PREMIUM_ENTITLEMENT": "premium",
     "LIFETIME_PRODUCT_IDS": "fileo_premium_lifetime",
+    // Codes promo qui donnent le Premium à vie (tests, partenaires), séparés par des virgules, sans tenir compte de la casse.
+    "PROMO_CODES": "FREEFOREVER",
     "ADMOB_AD_UNIT_IDS": "",
     "FILE_TTL_MINUTES": "45",
     "SIGNED_URL_TTL_SECONDS": "900",

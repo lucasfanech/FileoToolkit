@@ -616,5 +616,10 @@
   "errors.ocr_empty": "No text was found in this image.",
   "faq.ai.q": "What happens to my document?",
   "faq.ai.a": "The file stays on your device. Only the extracted text (or the compressed audio) is sent to an AI model hosted by Cloudflare, then discarded: nothing is stored or used to train an AI.",
-  "seo.toolDescAi": "{tool}: {desc} The file stays on your device and nothing is stored."
+  "seo.toolDescAi": "{tool}: {desc} The file stays on your device and nothing is stored.",
+  "settings.promo": "Promo code",
+  "settings.promoHint": "Enter your code",
+  "settings.promoApply": "Apply",
+  "settings.promoOk": "Code applied: Lifetime Premium unlocked!",
+  "errors.invalid_promo": "This code isn’t valid."
 }

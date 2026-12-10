@@ -7,14 +7,17 @@ export type Plan = "guest" | "free" | "premium" | "lifetime";
 
 export const isPaid = (p: Plan) => p === "premium" || p === "lifetime";
 
-/** Offre en cours, d'après les droits que RevenueCat a poussés dans D1. */
+/** Droit accordé par un code promo : ligne à part, que les événements RevenueCat ne touchent jamais. */
+export const PROMO_ENTITLEMENT = "promo";
+
+/** Offre en cours, d'après les droits que RevenueCat a poussés dans D1 (et les codes promo, à vie). */
 export async function resolvePlan(env: AppEnv, user: SessionUser, now = Date.now()): Promise<Plan> {
   const row = await env.DB.prepare(
     `SELECT product_id, expires_at FROM entitlements
-     WHERE user_id = ?1 AND entitlement_id = ?2 AND (expires_at IS NULL OR expires_at > ?3)
+     WHERE user_id = ?1 AND entitlement_id IN (?2, ?4) AND (expires_at IS NULL OR expires_at > ?3)
      ORDER BY expires_at IS NULL DESC LIMIT 1`,
   )
-    .bind(user.id, env.PREMIUM_ENTITLEMENT, now)
+    .bind(user.id, env.PREMIUM_ENTITLEMENT, now, PROMO_ENTITLEMENT)
     .first<{ product_id: string | null; expires_at: number | null }>();
   if (row) {
     const lifetime = row.expires_at === null || list(env.LIFETIME_PRODUCT_IDS).includes(row.product_id ?? "");
