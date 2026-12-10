@@ -617,5 +617,7 @@
   "faq.ai.q": "文書はどう扱われますか？",
   "faq.ai.a": "ファイルは端末に残ります。抽出した文字 (または圧縮した音声) だけを Cloudflare 上の AI モデルに送り、処理後に破棄します。保存も AI の学習への利用もしません。",
   "seo.toolDescAi": "{tool}：{desc} ファイルは端末に残り、何も保存しません。",
-  "errors.google_sign_in": "Google でのログインに失敗しました。数分後にもう一度お試しください。"
+  "errors.google_sign_in": "Google でのログインに失敗しました。数分後にもう一度お試しください。",
+  "settings.unlockServer": "サーバー処理を1回解除",
+  "settings.unlockServerSub": "短い動画を見ると、サーバー処理が1回分（24時間有効）増えます。何度でもOK。"
 }

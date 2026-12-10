@@ -40,7 +40,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(t('settings.title'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(sessionProvider.notifier).refresh(),
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
         Tile(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -66,15 +68,6 @@ class SettingsScreen extends ConsumerWidget {
                 Expanded(child: Text(t('settings.serverToday', {'left': me.serverLeft, 'max': me.serverLimit}), style: tt.bodyMedium)),
                 if (me.rewardCredits > 0) Text(t('settings.credits', {'n': me.rewardCredits}), style: tt.bodySmall),
               ]),
-              // Comptes gratuits : autant de vidéos que voulu, chacune ajoute un crédit (valable 24 h).
-              if (!me.isPremium) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => showRewardSheet(context, ref),
-                  icon: const Icon(Icons.play_circle_rounded),
-                  label: Text(t('premium.rewarded')),
-                ),
-              ],
             ],
             const SizedBox(height: 12),
             if (me?.isGoogle != true)
@@ -92,6 +85,18 @@ class SettingsScreen extends ConsumerWidget {
                 label: Text(t('settings.signIn')),
               ),
             if (!(me?.isPremium ?? false)) ...[
+              // Gratuit : autant de vidéos que voulu, chacune débloque 1 tâche serveur (crédit valable 24 h).
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                onPressed: () async {
+                  final choice = await showRewardSheet(context, ref, manual: true);
+                  if (!context.mounted) return;
+                  if (choice == RewardChoice.premium) context.push('/premium');
+                  if (choice == RewardChoice.watched) toast(context, t('settings.credits', {'n': ref.read(sessionProvider).me?.rewardCredits ?? 1}));
+                },
+                icon: const Icon(Icons.smart_display_rounded),
+                label: Text(t('settings.unlockServer')),
+              ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () => context.push('/premium'),
@@ -159,6 +164,7 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: 20),
         Center(child: Text(t('settings.version', {'v': Config.version}), style: tt.bodySmall)),
       ]),
+      ),
     );
   }
 }

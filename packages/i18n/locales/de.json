@@ -617,5 +617,7 @@
   "faq.ai.q": "Was passiert mit meinem Dokument?",
   "faq.ai.a": "Die Datei bleibt auf deinem Gerät. Nur der extrahierte Text (oder der komprimierte Ton) geht an ein KI-Modell bei Cloudflare und wird danach verworfen: Nichts wird gespeichert oder zum Training einer KI verwendet.",
   "seo.toolDescAi": "{tool}: {desc} Die Datei bleibt auf deinem Gerät, nichts wird gespeichert.",
-  "errors.google_sign_in": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es in ein paar Minuten erneut."
+  "errors.google_sign_in": "Die Google-Anmeldung ist fehlgeschlagen. Versuche es in ein paar Minuten erneut.",
+  "settings.unlockServer": "1 Server-Aufgabe freischalten",
+  "settings.unlockServerSub": "Sieh dir ein kurzes Video an: +1 Server-Aufgabe, 24 Std. gültig. So oft du willst."
 }

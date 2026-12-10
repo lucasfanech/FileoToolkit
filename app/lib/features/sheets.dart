@@ -99,14 +99,16 @@ Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
 enum RewardChoice { watched, premium, none }
 
 /// Quota serveur atteint : vidéo récompensée ou Premium.
-Future<RewardChoice> showRewardSheet(BuildContext context, WidgetRef ref, {bool ai = false}) async {
-  final r = await _sheet<RewardChoice>(context, _RewardSheet(ai: ai));
+/// [manual] : ouvert depuis Compte & Réglages, sans quota atteint (le texte le dit autrement).
+Future<RewardChoice> showRewardSheet(BuildContext context, WidgetRef ref, {bool ai = false, bool manual = false}) async {
+  final r = await _sheet<RewardChoice>(context, _RewardSheet(ai: ai, manual: manual));
   return r ?? RewardChoice.none;
 }
 
 class _RewardSheet extends ConsumerStatefulWidget {
-  const _RewardSheet({required this.ai});
+  const _RewardSheet({required this.ai, this.manual = false});
   final bool ai;
+  final bool manual;
   @override
   ConsumerState<_RewardSheet> createState() => _RewardSheetState();
 }
@@ -147,10 +149,14 @@ class _RewardSheetState extends ConsumerState<_RewardSheet> {
           child: Icon(widget.ai ? Icons.auto_awesome_rounded : Icons.play_circle_rounded, color: p.onAccentContainer, size: 30),
         ),
         const SizedBox(height: 12),
-        Text(t(widget.ai ? 'modal.ai.title' : 'modal.reward.title'), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(t(widget.ai ? 'modal.ai.title' : widget.manual ? 'settings.unlockServer' : 'modal.reward.title'), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 8),
         Text(
-          widget.ai ? t('modal.ai.sub') : t('modal.reward.sub', {'used': me?.serverUsed ?? 1, 'max': me?.serverLimit ?? 1}),
+          widget.ai
+              ? t('modal.ai.sub')
+              : widget.manual
+                  ? t('settings.unlockServerSub')
+                  : t('modal.reward.sub', {'used': me?.serverUsed ?? 1, 'max': me?.serverLimit ?? 1}),
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.muted),
           textAlign: TextAlign.center,
         ),
