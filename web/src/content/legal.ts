@@ -1,8 +1,8 @@
 /**
  * Pages légales, en français et en anglais (cahier des charges). Les autres langues affichent l'anglais.
  */
-export type LegalSlug = "privacy" | "terms" | "legal-notice" | "cookies" | "about" | "contact";
-export const LEGAL_SLUGS: LegalSlug[] = ["privacy", "terms", "legal-notice", "cookies", "about", "contact"];
+export type LegalSlug = "privacy" | "terms" | "legal-notice" | "cookies" | "about" | "contact" | "delete-account";
+export const LEGAL_SLUGS: LegalSlug[] = ["privacy", "terms", "legal-notice", "cookies", "about", "contact", "delete-account"];
 interface Page { title: string; html: string }
 
 const updated = { fr: "Dernière mise à jour : 8 décembre 2026", en: "Last updated: December 8, 2026" };
@@ -64,6 +64,21 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
       title: "Contact",
       html: `<p>Une question, un fichier mal converti, une idée d'outil ? Écrivez-nous : <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>.</p><p>Pour exercer vos droits sur vos données, précisez l'adresse de votre compte.</p>`,
     },
+    "delete-account": {
+      title: "Supprimer votre compte Fileo",
+      html: `<p>Cette page explique comment supprimer votre compte Fileo Toolkit (application Android Fileo Toolkit, éditée par Alpine Code, et site fileo.alpinecode.tech) et ce que deviennent vos données.</p>
+<h2>Depuis l'application Android</h2>
+<ol class="list-decimal ps-6 space-y-2"><li>Ouvrez Fileo Toolkit, puis l'onglet <strong>Réglages</strong>.</li><li>Touchez <strong>Supprimer mon compte</strong>.</li><li>Confirmez. La suppression est immédiate.</li></ol>
+<h2>Depuis le site</h2>
+<p>Connectez-vous sur la page <a href="/fr/account/">Compte</a>, puis cliquez sur <strong>Supprimer mon compte</strong> et confirmez.</p>
+<h2>Sans accès à l'application</h2>
+<p>Écrivez à <a href="mailto:contact@alpinecode.tech?subject=Suppression%20de%20compte%20Fileo">contact@alpinecode.tech</a> depuis l'adresse e-mail de votre compte Google, avec pour objet « Suppression de compte Fileo ». Nous supprimons le compte sous 30 jours et vous le confirmons par e-mail.</p>
+<h2>Données supprimées</h2>
+<ul><li>Votre compte : identifiant Google et adresse e-mail.</li><li>Vos crédits, compteurs d'utilisation et droits Premium associés au compte.</li><li>Les fichiers éventuellement encore sur nos serveurs (ils sont de toute façon effacés sous 1 heure).</li></ul>
+<h2>Données conservées</h2>
+<ul><li>Les factures et l'historique d'achat, 10 ans, pour respecter nos obligations comptables.</li><li>Les journaux techniques anonymisés, 30 jours au plus.</li></ul>
+<p>Supprimer le compte ne résilie pas un abonnement Google Play : résiliez-le aussi dans Google Play, rubrique Paiements et abonnements. L'historique et les favoris stockés sur votre appareil disparaissent quand vous désinstallez l'application.</p>`,
+    },
   },
   en: {
     privacy: {
@@ -120,6 +135,21 @@ export const LEGAL: Record<"fr" | "en", Record<LegalSlug, Page>> = {
     contact: {
       title: "Contact",
       html: `<p>A question, a badly converted file, an idea for a tool? Write to us: <a href="mailto:contact@alpinecode.tech">contact@alpinecode.tech</a>.</p><p>To exercise your data rights, please include your account's email address.</p>`,
+    },
+    "delete-account": {
+      title: "Delete your Fileo account",
+      html: `<p>This page explains how to delete your Fileo Toolkit account (the Fileo Toolkit Android app, published by Alpine Code, and the fileo.alpinecode.tech website) and what happens to your data.</p>
+<h2>From the Android app</h2>
+<ol class="list-decimal ps-6 space-y-2"><li>Open Fileo Toolkit, then the <strong>Settings</strong> tab.</li><li>Tap <strong>Delete my account</strong>.</li><li>Confirm. Deletion is immediate.</li></ol>
+<h2>From the website</h2>
+<p>Sign in on the <a href="/account/">Account</a> page, click <strong>Delete my account</strong> and confirm.</p>
+<h2>Without access to the app</h2>
+<p>Email <a href="mailto:contact@alpinecode.tech?subject=Fileo%20account%20deletion">contact@alpinecode.tech</a> from your Google account's email address, with the subject “Fileo account deletion”. We delete the account within 30 days and confirm by email.</p>
+<h2>Data deleted</h2>
+<ul><li>Your account: Google identifier and email address.</li><li>Your credits, usage counters and Premium entitlements linked to the account.</li><li>Any files still on our servers (they are deleted within 1 hour anyway).</li></ul>
+<h2>Data kept</h2>
+<ul><li>Invoices and purchase history, for 10 years, to meet our accounting obligations.</li><li>Anonymized technical logs, for 30 days at most.</li></ul>
+<p>Deleting the account does not cancel a Google Play subscription: cancel it in Google Play too, under Payments &amp; subscriptions. History and favorites stored on your device are removed when you uninstall the app.</p>`,
     },
   },
 };
