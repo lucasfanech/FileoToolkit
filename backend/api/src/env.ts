@@ -23,6 +23,8 @@ export interface Limits {
   cfImagesMaxInputMb: number;
   /** Appels Workers AI par jour, tous comptes confondus (offre gratuite : 10 000 neurones / jour). */
   aiGlobalDailyCap: number;
+  /** Vidéos récompensées sur le web, par compte et par jour (pas de vérification serveur côté Google). */
+  webRewardsPerDay?: number;
 }
 
 export function limits(env: AppEnv): Limits {

@@ -211,8 +211,8 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   return (
     <div class="space-y-5">
       <LoginModal open={modal === "login"} onClose={() => setModal(null)} onDone={() => { setModal(null); run(); }} t={t} lang={lang} />
-      <QuotaModal open={modal === "quota"} onClose={() => setModal(null)} onSignIn={() => setModal("login")} t={t} lang={lang} />
-      <AiModal open={modal === "ai"} onClose={() => setModal(null)} t={t} lang={lang} />
+      <QuotaModal open={modal === "quota"} onClose={() => setModal(null)} onSignIn={() => setModal("login")} onRewarded={() => { setModal(null); run(); }} t={t} lang={lang} />
+      <AiModal open={modal === "ai"} onClose={() => setModal(null)} onRewarded={() => { setModal(null); run(); }} t={t} lang={lang} />
 
       {phase === "select" && (
         <>

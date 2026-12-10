@@ -128,6 +128,7 @@ Valeurs par défaut dans `LIMITS` (`wrangler.jsonc`), modifiables sans toucher a
 
 - **RevenueCat** : `POST /v1/webhooks/revenuecat`, protégé par l'en-tête `Authorization` configuré dans RevenueCat. Événements dédoublonnés (`revenuecat_events`) et appliqués dans l'ordre (`event_ts`). Une résiliation garde l'accès jusqu'à l'échéance. L'achat à vie (`NON_RENEWING_PURCHASE`) n'expire pas.
 - **AdMob** : `GET /v1/rewards/admob/ssv`, appelé par Google. Signature ECDSA vérifiée avec les clés publiques de Google (cache 6 h), anti-rejeu par `transaction_id`, contrôle de l'unité publicitaire. L'app doit renseigner `ServerSideVerificationOptions.userId` avec l'identifiant Fileo.
+- **Ad Manager (web)** : `POST /v1/rewards/web/start` délivre un ticket signé (HMAC, `SESSION_SECRET`) avant la vidéo GPT ; `POST /v1/rewards/web/claim` l'échange contre 1 crédit de 24 h, au plus tôt 10 s après, une seule fois par ticket, et au plus `webRewardsPerDay` (20) fois par compte et par jour. GPT n'a pas de rappel serveur signé : ce plafond limite la triche.
 
 ## Le VPS
 

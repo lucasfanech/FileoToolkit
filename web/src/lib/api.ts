@@ -67,6 +67,9 @@ export async function fetchMe(): Promise<Me | null> {
   }
 }
 
+export const rewardStart = () => call<{ ticket: string; minSeconds: number; left: number }>("/v1/rewards/web/start", { method: "POST" });
+export const rewardClaim = (ticket: string) => call<{ granted: number; left: number }>("/v1/rewards/web/claim", { method: "POST", body: JSON.stringify({ ticket }) });
+
 export async function signInGuest(turnstileToken: string): Promise<Me | null> {
   const r = await call<{ token: string }>("/v1/auth/guest", { method: "POST", auth: false, body: JSON.stringify({ platform: "web", turnstileToken }) });
   session.token = r.token;

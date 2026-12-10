@@ -14,6 +14,8 @@ export const CONFIG = {
   /** AdSense : identifiant éditeur et emplacement de la bannière de résultat. Vide : aucune publicité. */
   adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) ?? "ca-pub-3147810181691109",
   adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "1336340699",
+  /** Google Ad Manager : chemin du bloc vidéo récompensée (ex. /123456/fileo_web_rewarded). Vide : pas de vidéo sur le web. */
+  gamRewardedUnit: (env.PUBLIC_GAM_REWARDED_UNIT as string | undefined) ?? "",
   playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) ?? "",
   /** Taille maximale traitée dans le navigateur en gratuit (cahier des charges : 100 Mo). */
   localMaxMb: 100,

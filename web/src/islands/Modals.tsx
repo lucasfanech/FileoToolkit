@@ -5,6 +5,34 @@ import { localePath, langInfo, type LangCode, type T } from "../lib/i18n";
 import { Icon, Modal } from "./ui";
 import { EmailAuth } from "./EmailAuth";
 import { emailAuthAvailable } from "../lib/firebase";
+import { watchRewarded, webRewardAvailable } from "../lib/rewarded";
+
+/** Bouton « Débloquer 1 tâche serveur » : vidéo Ad Manager, puis +1 crédit (24 h). Masqué sans bloc configuré, sans session ou en Premium. */
+export function RewardButton({ t, label, onRewarded, class: cls = "" }: { t: T; label?: string; onRewarded?: () => void; class?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const me = session.me;
+  if (!webRewardAvailable() || !me || !me.ads) return null;
+  const go = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      await watchRewarded();
+      setMsg({ ok: true, text: t("settings.credits", { n: session.me?.quotas.rewardCredits ?? 1 }) });
+      onRewarded?.();
+    } catch (e: any) {
+      const code = e?.code === "reward_limit" || e?.code === "reward_unavailable" ? e.code : e?.code === "network" ? "network" : "reward_closed";
+      setMsg({ ok: false, text: t(`errors.${code}`) });
+    } finally { setBusy(false); }
+  };
+  return (
+    <div class={cls}>
+      <button type="button" class="btn-outline w-full inline-flex items-center justify-center gap-2" disabled={busy} onClick={go} data-testid="reward">
+        <Icon name="play_circle" class="size-5" />{busy ? t("modal.reward.wait") : (label ?? t("settings.unlockServer"))}
+      </button>
+      {msg && <p class={`text-label-md mt-2 text-center ${msg.ok ? "text-muted" : "text-danger-ink"}`} role="status">{msg.text}</p>}
+    </div>
+  );
+}
 
 /** Connexion requise pour un outil serveur : Google, ou invité (1 par jour, Turnstile). */
 export function LoginModal({ open, onClose, onDone, t, lang }: { open: boolean; onClose: () => void; onDone: () => void; t: T; lang: LangCode }) {
@@ -47,8 +75,8 @@ export function LoginModal({ open, onClose, onDone, t, lang }: { open: boolean; 
   );
 }
 
-/** Quota serveur atteint. Sur le web, pas de vidéo récompensée : connexion Google ou Premium. */
-export function QuotaModal({ open, onClose, onSignIn, t, lang }: { open: boolean; onClose: () => void; onSignIn: () => void; t: T; lang: LangCode }) {
+/** Quota serveur atteint : vidéo récompensée (si Ad Manager est configuré), connexion Google ou Premium. */
+export function QuotaModal({ open, onClose, onSignIn, onRewarded, t, lang }: { open: boolean; onClose: () => void; onSignIn: () => void; onRewarded?: () => void; t: T; lang: LangCode }) {
   const me = session.me;
   const used = me?.quotas.serverJobs.used ?? 1, max = me?.quotas.serverJobs.limit ?? 1;
   return (
@@ -57,7 +85,7 @@ export function QuotaModal({ open, onClose, onSignIn, t, lang }: { open: boolean
         <span class="rounded-2xl bg-accent-container text-accent p-3"><Icon name="play_circle" class="size-7" /></span>
         <p class="text-label-md text-muted">{t("modal.reward.sub", { used, max })}</p>
       </div>
-      <p class="text-body-md mb-4">{t("modal.reward.webNote")}</p>
+      {webRewardAvailable() ? <RewardButton t={t} label={t("modal.reward.watch")} onRewarded={onRewarded} class="mb-3" /> : <p class="text-body-md mb-4">{t("modal.reward.webNote")}</p>}
       <div class="grid gap-3 sm:grid-cols-2">
         {me?.kind !== "google" && <button type="button" class="btn-primary" onClick={onSignIn}>{t("settings.signIn")}</button>}
         <a class="btn !bg-accent-container !text-on-accent-container px-5 py-3" href={localePath(lang, "/pricing/")}>{t("modal.reward.premium")}</a>
@@ -66,11 +94,13 @@ export function QuotaModal({ open, onClose, onSignIn, t, lang }: { open: boolean
   );
 }
 
-/** Fonction IA : Premium sur le web, ou l'app Android avec une vidéo. */
-export function AiModal({ open, onClose, t, lang }: { open: boolean; onClose: () => void; t: T; lang: LangCode }) {
+/** Fonction IA : Premium, une vidéo récompensée sur le web (si configurée), ou l'app Android. */
+export function AiModal({ open, onClose, onRewarded, t, lang }: { open: boolean; onClose: () => void; onRewarded?: () => void; t: T; lang: LangCode }) {
+  const video = webRewardAvailable() && !!session.me?.ads;
   return (
     <Modal open={open} onClose={onClose} title={t("modal.ai.title")} label={t("common.close")}>
-      <p class="text-body-md text-muted mb-5">{t("modal.ai.webSub")}</p>
+      <p class="text-body-md text-muted mb-5">{t(video ? "modal.ai.webSubVideo" : "modal.ai.webSub")}</p>
+      {video && <RewardButton t={t} label={t("modal.reward.watch")} onRewarded={onRewarded} class="mb-3" />}
       <div class="grid gap-3 sm:grid-cols-2">
         <a class="btn-primary" href={localePath(lang, "/pricing/")}>{t("modal.reward.premium")}</a>
         <a class="btn-outline" href={CONFIG.playStoreUrl || localePath(lang, "/android/")}>{t("tool.getApp")}</a>
