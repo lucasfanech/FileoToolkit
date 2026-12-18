@@ -640,5 +640,11 @@
   "errors.auth_invalid": "Неверная почта или пароль.",
   "errors.auth_email_exists": "Аккаунт с этим адресом уже существует. Войдите.",
   "errors.auth_weak_password": "Слишком простой пароль: не менее 8 символов.",
-  "errors.auth_invalid_email": "Неверный адрес эл. почты."
+  "errors.auth_invalid_email": "Неверный адрес эл. почты.",
+  "catalog.popular": "Популярные",
+  "catalog.localOnly": "Без загрузки",
+  "catalog.group.organize": "Упорядочить",
+  "catalog.group.convert": "Конвертировать и сжать",
+  "catalog.group.edit": "Редактировать и защитить",
+  "web.getOnPlay": "Доступно в Google Play"
 }

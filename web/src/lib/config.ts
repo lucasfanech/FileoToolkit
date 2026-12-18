@@ -16,7 +16,8 @@ export const CONFIG = {
   adsenseSlot: (env.PUBLIC_ADSENSE_SLOT as string | undefined) ?? "1336340699",
   /** Google Ad Manager : chemin du bloc vidéo récompensée (ex. /123456/fileo_web_rewarded). Vide : pas de vidéo sur le web. */
   gamRewardedUnit: (env.PUBLIC_GAM_REWARDED_UNIT as string | undefined) ?? "",
-  playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) ?? "",
+  /** Fiche Google Play de l'app Android (applicationId app.fileo.toolkit). */
+  playStoreUrl: (env.PUBLIC_PLAY_STORE_URL as string | undefined) || "https://play.google.com/store/apps/details?id=app.fileo.toolkit",
   /** Taille maximale traitée dans le navigateur en gratuit (cahier des charges : 100 Mo). */
   localMaxMb: 100,
   premiumLocalMaxMb: 2048,
@@ -25,3 +26,14 @@ export const CONFIG = {
   /** Cœur ffmpeg.wasm servi par jsDelivr : 31 Mo, au-dessus de la limite de 25 Mo par fichier de Workers. */
   ffmpegCoreUrl: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm",
 };
+
+/**
+ * Lien vers la fiche Google Play, dans la langue du site (hl) et marqué pour les
+ * statistiques d'acquisition de la Play Console (referrer utm_*).
+ */
+export function playStoreUrl(lang?: string, placement = "site"): string {
+  const url = new URL(CONFIG.playStoreUrl);
+  if (lang) url.searchParams.set("hl", lang === "zh" ? "zh-CN" : lang);
+  url.searchParams.set("referrer", `utm_source=fileo-web&utm_medium=${placement}`);
+  return url.toString();
+}

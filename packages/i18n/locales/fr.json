@@ -640,5 +640,11 @@
   "errors.auth_invalid": "E-mail ou mot de passe incorrect.",
   "errors.auth_email_exists": "Un compte existe déjà avec cette adresse. Connectez-vous.",
   "errors.auth_weak_password": "Mot de passe trop faible : 8 caractères minimum.",
-  "errors.auth_invalid_email": "Adresse e-mail invalide."
+  "errors.auth_invalid_email": "Adresse e-mail invalide.",
+  "catalog.popular": "Populaires",
+  "catalog.localOnly": "Sans envoi",
+  "catalog.group.organize": "Organiser",
+  "catalog.group.convert": "Convertir et optimiser",
+  "catalog.group.edit": "Modifier et sécuriser",
+  "web.getOnPlay": "Disponible sur Google Play"
 }

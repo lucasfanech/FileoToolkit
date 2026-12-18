@@ -256,6 +256,22 @@ test.describe("Site", () => {
     await expect(page.locator("[data-tool]:visible")).toHaveCount(2);
   });
 
+  test("les onglets du catalogue filtrent par catégorie", async ({ page }) => {
+    await page.goto("/fr/tools/#video");
+    await expect(page.locator("[data-tool]:visible")).toHaveCount(6);
+    await page.locator('[data-tab="pdf"]').click();
+    await expect(page.locator("[data-tool]:visible")).toHaveCount(13);
+    await page.locator("[data-local]").click();
+    await expect(page.locator("section#pdf [data-tool]:visible")).toHaveCount(11);
+    await page.locator('[data-tab="all"]').click();
+    await expect(page).toHaveURL(/\/fr\/tools\/$/);
+  });
+
+  test("les liens vers l'app mènent à la fiche Google Play", async ({ page }) => {
+    await page.goto("/fr/android/");
+    await expect(page.locator('main a[href*="play.google.com/store/apps/details?id=app.fileo.toolkit"]').first()).toHaveAttribute("href", /hl=fr/);
+  });
+
   test("pages légales, tarifs et sitemap", async ({ page, request }) => {
     for (const p of ["/fr/legal/privacy/", "/legal/terms/", "/pricing/", "/fr/convert/heic-to-jpg/"]) {
       const r = await page.goto(p);

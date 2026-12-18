@@ -640,5 +640,11 @@
   "errors.auth_invalid": "E-posta veya şifre hatalı.",
   "errors.auth_email_exists": "Bu adresle zaten bir hesap var. Giriş yapın.",
   "errors.auth_weak_password": "Şifre çok zayıf: en az 8 karakter.",
-  "errors.auth_invalid_email": "Geçersiz e-posta adresi."
+  "errors.auth_invalid_email": "Geçersiz e-posta adresi.",
+  "catalog.popular": "Popüler",
+  "catalog.localOnly": "Yüklemesiz",
+  "catalog.group.organize": "Düzenle",
+  "catalog.group.convert": "Dönüştür ve optimize et",
+  "catalog.group.edit": "Düzenle ve koru",
+  "web.getOnPlay": "Google Play'den edinin"
 }
