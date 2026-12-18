@@ -2,14 +2,19 @@
 import Layout from "../../layouts/Layout.astro";
 import Icon from "../../components/Icon.astro";
 import { ALL_VISIBLE } from "../../lib/catalog";
-import { CONFIG } from "../../lib/config";
+import { CONFIG, playStoreUrl } from "../../lib/config";
 import { langParams, tFor, type LangCode } from "../../lib/i18n";
 export const getStaticPaths = () => langParams();
 const { lang } = Astro.props as { lang: LangCode };
 const t = tFor(lang);
 const n = ALL_VISIBLE.length;
+const jsonLd = [{
+  "@context": "https://schema.org", "@type": "MobileApplication", name: t("app.name"), operatingSystem: "Android",
+  applicationCategory: "UtilitiesApplication", inLanguage: lang, installUrl: CONFIG.playStoreUrl, downloadUrl: CONFIG.playStoreUrl,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, description: t("web.appText"),
+}];
 ---
-<Layout lang={lang} title={`${t("web.appTitle")} | ${t("app.name")}`} description={t("web.appText")}>
+<Layout lang={lang} title={`${t("web.appTitle")} | ${t("app.name")}`} description={t("web.appText")} jsonLd={jsonLd}>
   <div class="mx-auto max-w-4xl px-4 pt-12 grid gap-8 md:grid-cols-[1fr_auto] items-center">
     <div>
       <h1 class="font-display text-display-sm md:text-[2.25rem] font-bold">{t("web.appTitle")}</h1>
@@ -20,9 +25,7 @@ const n = ALL_VISIBLE.length;
         <li class="flex gap-3"><Icon name="history" class="text-primary" />{t("history.title")} · {t("history.subtitle")}</li>
         <li class="flex gap-3"><Icon name="grid_view" class="text-primary" />{t("app.toolsCount", { n })}</li>
       </ul>
-      {CONFIG.playStoreUrl
-        ? <a class="btn-primary mt-6" href={CONFIG.playStoreUrl}><Icon name="android" />Google Play</a>
-        : <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-surface-low border border-outline px-4 py-2 text-label-md font-semibold"><Icon name="schedule" class="size-4" />{t("web.comingSoon")}</p>}
+      <a class="btn-primary mt-6" href={playStoreUrl(lang, "android-page")} rel="noopener"><Icon name="android" />{t("web.getOnPlay")}</a>
     </div>
     <img src="/logo.svg" alt="" width="200" height="200" class="mx-auto size-40 md:size-52" />
   </div>

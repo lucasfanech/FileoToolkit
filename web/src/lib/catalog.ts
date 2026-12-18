@@ -10,6 +10,40 @@ export const ALL_VISIBLE: Tool[] = [...WEB_TOOLS, ...ANDROID_ONLY];
 export const FAMILIES = ["pdf", "scan", "images", "video", "audio", "archives", "qr", "utilities", "ai"] as const;
 export type Family = (typeof FAMILIES)[number];
 
+export const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", scan: "document_scanner", images: "image", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info", ai: "wand_stars" };
+/** Pastille de couleur de chaque famille (fond + icône), dans la palette du site. */
+export const FAMILY_TONE: Record<string, string> = {
+  pdf: "bg-accent-container text-accent",
+  scan: "bg-primary-container text-primary",
+  images: "bg-primary-container text-primary",
+  video: "bg-server-bg text-server-ink",
+  audio: "bg-local-bg text-local-ink",
+  archives: "bg-surface-high text-ink",
+  qr: "bg-accent-container text-accent",
+  utilities: "bg-surface-high text-ink",
+  ai: "bg-primary-container text-on-primary-container",
+};
+/** Sous-groupes par intention, pour la famille la plus fournie (PDF). */
+export const FAMILY_GROUPS: Record<string, { key: string; ids: string[] }[]> = {
+  pdf: [
+    { key: "organize", ids: ["pdf.merge", "pdf.split", "pdf.pages", "pdf.organize"] },
+    { key: "convert", ids: ["pdf.compress", "pdf.to-images", "pdf.from-images", "pdf.from-office"] },
+    { key: "edit", ids: ["pdf.sign", "pdf.watermark", "pdf.page-numbers", "pdf.protect", "pdf.unlock"] },
+  ],
+};
+/** Outils d'une famille rangés par sous-groupe ; les outils non classés finissent dans un dernier groupe sans titre. */
+export function familyGroups(f: string): { key?: string; tools: Tool[] }[] {
+  const tools = familyTools(f);
+  const groups = FAMILY_GROUPS[f];
+  if (!groups) return [{ tools }];
+  const out: { key?: string; tools: Tool[] }[] = groups
+    .map((g) => ({ key: g.key, tools: g.ids.map((id) => tools.find((t) => t.id === id)).filter((t): t is Tool => !!t) }))
+    .filter((g) => g.tools.length);
+  const rest = tools.filter((t) => !groups.some((g) => g.ids.includes(t.id)));
+  if (rest.length) out.push({ tools: rest });
+  return out;
+}
+
 export function findWebTool(id: string): Tool | undefined {
   return ALL_VISIBLE.find((t) => t.id === id);
 }

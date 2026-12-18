@@ -640,5 +640,11 @@
   "errors.auth_invalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "errors.auth_email_exists": "يوجد حساب بهذا البريد بالفعل. سجّل الدخول.",
   "errors.auth_weak_password": "كلمة المرور ضعيفة: 8 أحرف على الأقل.",
-  "errors.auth_invalid_email": "بريد إلكتروني غير صالح."
+  "errors.auth_invalid_email": "بريد إلكتروني غير صالح.",
+  "catalog.popular": "الأكثر استخدامًا",
+  "catalog.localOnly": "دون رفع",
+  "catalog.group.organize": "تنظيم",
+  "catalog.group.convert": "تحويل وتحسين",
+  "catalog.group.edit": "تعديل وحماية",
+  "web.getOnPlay": "احصل عليه من Google Play"
 }

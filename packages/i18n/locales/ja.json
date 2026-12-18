@@ -640,5 +640,11 @@
   "errors.auth_invalid": "メールアドレスまたはパスワードが違います。",
   "errors.auth_email_exists": "このアドレスのアカウントはすでにあります。ログインしてください。",
   "errors.auth_weak_password": "パスワードが弱すぎます：8文字以上にしてください。",
-  "errors.auth_invalid_email": "無効なメールアドレスです。"
+  "errors.auth_invalid_email": "無効なメールアドレスです。",
+  "catalog.popular": "人気",
+  "catalog.localOnly": "アップロード不要",
+  "catalog.group.organize": "整理",
+  "catalog.group.convert": "変換・最適化",
+  "catalog.group.edit": "編集・保護",
+  "web.getOnPlay": "Google Play で手に入れよう"
 }

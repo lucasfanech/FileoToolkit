@@ -640,5 +640,11 @@
   "errors.auth_invalid": "E-Mail oder Passwort falsch.",
   "errors.auth_email_exists": "Mit dieser Adresse gibt es bereits ein Konto. Melde dich an.",
   "errors.auth_weak_password": "Passwort zu schwach: mindestens 8 Zeichen.",
-  "errors.auth_invalid_email": "Ungültige E-Mail-Adresse."
+  "errors.auth_invalid_email": "Ungültige E-Mail-Adresse.",
+  "catalog.popular": "Beliebt",
+  "catalog.localOnly": "Ohne Upload",
+  "catalog.group.organize": "Organisieren",
+  "catalog.group.convert": "Konvertieren & optimieren",
+  "catalog.group.edit": "Bearbeiten & schützen",
+  "web.getOnPlay": "Jetzt bei Google Play"
 }

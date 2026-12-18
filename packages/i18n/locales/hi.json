@@ -640,5 +640,11 @@
   "errors.auth_invalid": "ईमेल या पासवर्ड गलत है।",
   "errors.auth_email_exists": "इस पते से खाता पहले से है। साइन इन करें।",
   "errors.auth_weak_password": "पासवर्ड कमज़ोर है: कम से कम 8 अक्षर।",
-  "errors.auth_invalid_email": "अमान्य ईमेल पता।"
+  "errors.auth_invalid_email": "अमान्य ईमेल पता।",
+  "catalog.popular": "लोकप्रिय",
+  "catalog.localOnly": "बिना अपलोड",
+  "catalog.group.organize": "व्यवस्थित करें",
+  "catalog.group.convert": "बदलें और ऑप्टिमाइज़ करें",
+  "catalog.group.edit": "संपादित और सुरक्षित करें",
+  "web.getOnPlay": "Google Play पर पाएं"
 }

@@ -640,5 +640,11 @@
   "errors.auth_invalid": "E-mail ou senha incorretos.",
   "errors.auth_email_exists": "Já existe uma conta com este e-mail. Entre.",
   "errors.auth_weak_password": "Senha fraca demais: mínimo de 8 caracteres.",
-  "errors.auth_invalid_email": "E-mail inválido."
+  "errors.auth_invalid_email": "E-mail inválido.",
+  "catalog.popular": "Populares",
+  "catalog.localOnly": "Sem envio",
+  "catalog.group.organize": "Organizar",
+  "catalog.group.convert": "Converter e otimizar",
+  "catalog.group.edit": "Editar e proteger",
+  "web.getOnPlay": "Disponível no Google Play"
 }

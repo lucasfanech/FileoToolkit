@@ -640,5 +640,11 @@
   "errors.auth_invalid": "Correo o contraseña incorrectos.",
   "errors.auth_email_exists": "Ya existe una cuenta con esta dirección. Inicia sesión.",
   "errors.auth_weak_password": "Contraseña demasiado débil: mínimo 8 caracteres.",
-  "errors.auth_invalid_email": "Correo electrónico no válido."
+  "errors.auth_invalid_email": "Correo electrónico no válido.",
+  "catalog.popular": "Populares",
+  "catalog.localOnly": "Sin subir",
+  "catalog.group.organize": "Organizar",
+  "catalog.group.convert": "Convertir y optimizar",
+  "catalog.group.edit": "Editar y proteger",
+  "web.getOnPlay": "Disponible en Google Play"
 }

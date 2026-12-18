@@ -640,5 +640,11 @@
   "errors.auth_invalid": "ইমেল বা পাসওয়ার্ড ভুল।",
   "errors.auth_email_exists": "এই ঠিকানায় আগে থেকেই অ্যাকাউন্ট আছে। সাইন ইন করুন।",
   "errors.auth_weak_password": "পাসওয়ার্ড দুর্বল: কমপক্ষে ৮টি অক্ষর।",
-  "errors.auth_invalid_email": "অবৈধ ইমেল ঠিকানা।"
+  "errors.auth_invalid_email": "অবৈধ ইমেল ঠিকানা।",
+  "catalog.popular": "জনপ্রিয়",
+  "catalog.localOnly": "আপলোড ছাড়া",
+  "catalog.group.organize": "সাজান",
+  "catalog.group.convert": "রূপান্তর ও অপ্টিমাইজ",
+  "catalog.group.edit": "সম্পাদনা ও সুরক্ষা",
+  "web.getOnPlay": "Google Play-তে পান"
 }

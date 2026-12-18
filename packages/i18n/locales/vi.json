@@ -640,5 +640,11 @@
   "errors.auth_invalid": "Sai email hoặc mật khẩu.",
   "errors.auth_email_exists": "Đã có tài khoản với địa chỉ này. Hãy đăng nhập.",
   "errors.auth_weak_password": "Mật khẩu quá yếu: tối thiểu 8 ký tự.",
-  "errors.auth_invalid_email": "Địa chỉ email không hợp lệ."
+  "errors.auth_invalid_email": "Địa chỉ email không hợp lệ.",
+  "catalog.popular": "Phổ biến",
+  "catalog.localOnly": "Không tải lên",
+  "catalog.group.organize": "Sắp xếp",
+  "catalog.group.convert": "Chuyển đổi và tối ưu",
+  "catalog.group.edit": "Chỉnh sửa và bảo vệ",
+  "web.getOnPlay": "Tải trên Google Play"
 }

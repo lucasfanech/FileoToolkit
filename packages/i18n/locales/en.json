@@ -640,5 +640,11 @@
   "errors.auth_invalid": "Wrong email or password.",
   "errors.auth_email_exists": "An account already exists with this address. Sign in.",
   "errors.auth_weak_password": "Password too weak: at least 8 characters.",
-  "errors.auth_invalid_email": "Invalid email address."
+  "errors.auth_invalid_email": "Invalid email address.",
+  "catalog.popular": "Popular",
+  "catalog.localOnly": "No upload",
+  "catalog.group.organize": "Organize",
+  "catalog.group.convert": "Convert & optimize",
+  "catalog.group.edit": "Edit & secure",
+  "web.getOnPlay": "Get it on Google Play"
 }

@@ -5,7 +5,7 @@ import RunBadge from "./RunBadge.astro";
 import ToolApp from "../islands/tool/ToolApp";
 import { PAIRS, familyTools, pairUrl, toolUrl, type Tool } from "../lib/catalog";
 import { islandStrings, localePath, tFor, type LangCode } from "../lib/i18n";
-import { CONFIG } from "../lib/config";
+import { CONFIG, playStoreUrl } from "../lib/config";
 import type { Opts } from "../engines/types";
 
 interface Props { tool: Tool; lang: LangCode; title: string; h1: string; description: string; lead: string; preset?: Opts; accept?: string; extraFaq?: { q: string; a: string }[]; pairSlug?: string }
@@ -48,7 +48,7 @@ const jsonLd = [
       <div class="card p-8 text-center">
         <Icon name="android" class="size-12 text-primary mx-auto" />
         <p class="mt-3 text-body-md">{t("tool.androidOnly")}</p>
-        <a class="btn-primary mt-4" href={CONFIG.playStoreUrl || localePath(lang, "/android/")}>{t("tool.getApp")}</a>
+        <a class="btn-primary mt-4" href={playStoreUrl(lang, "tool-android-only")} rel="noopener">{t("tool.getApp")}</a>
       </div>
     ) : (
       <ToolApp client:load toolId={tool.id} lang={lang} strings={islandStrings(lang)} preset={preset} accept={accept} />

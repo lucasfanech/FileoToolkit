@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { renderGoogleButton, signInGoogle, signInGuest, turnstileToken, session } from "../lib/api";
-import { CONFIG } from "../lib/config";
+import { CONFIG, playStoreUrl } from "../lib/config";
 import { localePath, langInfo, type LangCode, type T } from "../lib/i18n";
 import { Icon, Modal } from "./ui";
 import { EmailAuth } from "./EmailAuth";
@@ -103,7 +103,7 @@ export function AiModal({ open, onClose, onRewarded, t, lang }: { open: boolean;
       {video && <RewardButton t={t} label={t("modal.reward.watch")} onRewarded={onRewarded} class="mb-3" />}
       <div class="grid gap-3 sm:grid-cols-2">
         <a class="btn-primary" href={localePath(lang, "/pricing/")}>{t("modal.reward.premium")}</a>
-        <a class="btn-outline" href={CONFIG.playStoreUrl || localePath(lang, "/android/")}>{t("tool.getApp")}</a>
+        <a class="btn-outline" href={playStoreUrl(lang, "ai-modal")} rel="noopener">{t("tool.getApp")}</a>
       </div>
     </Modal>
   );

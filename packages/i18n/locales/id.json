@@ -640,5 +640,11 @@
   "errors.auth_invalid": "Email atau kata sandi salah.",
   "errors.auth_email_exists": "Sudah ada akun dengan alamat ini. Silakan masuk.",
   "errors.auth_weak_password": "Kata sandi terlalu lemah: minimal 8 karakter.",
-  "errors.auth_invalid_email": "Alamat email tidak valid."
+  "errors.auth_invalid_email": "Alamat email tidak valid.",
+  "catalog.popular": "Populer",
+  "catalog.localOnly": "Tanpa unggah",
+  "catalog.group.organize": "Atur",
+  "catalog.group.convert": "Konversi & optimalkan",
+  "catalog.group.edit": "Edit & amankan",
+  "web.getOnPlay": "Dapatkan di Google Play"
 }
