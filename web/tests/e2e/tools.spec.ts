@@ -250,12 +250,6 @@ test.describe("Site", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   });
 
-  test("le filtre du catalogue trouve un outil", async ({ page }) => {
-    await page.goto("/tools/");
-    await page.locator("[data-filter]").fill("exif");
-    await expect(page.locator("[data-tool]:visible")).toHaveCount(2);
-  });
-
   test("les onglets du catalogue filtrent par catégorie", async ({ page }) => {
     await page.goto("/fr/tools/#video");
     await expect(page.locator("[data-tool]:visible")).toHaveCount(6);

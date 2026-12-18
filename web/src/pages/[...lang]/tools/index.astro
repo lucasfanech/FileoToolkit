@@ -11,31 +11,28 @@ const t = tFor(lang);
 const families = FAMILIES.filter((f) => familyTools(f).length);
 const popularCount = ALL_VISIBLE.filter((x) => x.popular).length;
 const localCount = ALL_VISIBLE.filter((x) => x.execution === "local").length;
-const searchText = (id: string, slug: string, mime: string[]) =>
-  `${t(`tools.${id}.name`)} ${t(`tools.${id}.desc`)} ${id} ${slug} ${mime.join(" ")}`.toLowerCase();
 ---
 <Layout lang={lang} title={`${t("seo.toolsTitle")} | ${t("app.name")}`} description={t("seo.homeDesc")}>
-  <div class="mx-auto max-w-6xl px-4 pt-10 md:pt-14 text-center">
-    <h1 class="font-display text-display-sm md:text-[2.5rem] md:leading-tight font-bold">{t("catalog.title")}</h1>
-    <p class="mt-2 text-body-md md:text-base text-muted">{t("catalog.subtitle", { n: WEB_TOOLS.length, f: families.length })}</p>
-    <label class="mx-auto mt-6 flex max-w-2xl items-center gap-3 rounded-full bg-surface border border-outline px-5 py-3.5 shadow-sm focus-within:border-primary">
-      <Icon name="search" class="text-muted" />
-      <input type="search" data-filter class="flex-1 bg-transparent outline-none text-body-md md:text-base" placeholder={t("catalog.filter", { n: ALL_VISIBLE.length })} aria-label={t("common.search")} />
-      <kbd class="hidden md:inline rounded-md border border-outline bg-surface-low px-1.5 text-label-sm text-muted">/</kbd>
-    </label>
+  <!-- En-tête compact : titre, nombre d'outils et filtre « Sans envoi » sur une ligne, pour remonter les outils. -->
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-6">
+    <h1 class="font-display text-headline-md md:text-display-sm font-bold">{t("catalog.title")}</h1>
+    <p class="text-body-md text-muted">{t("catalog.subtitle", { n: WEB_TOOLS.length, f: families.length })}</p>
+    <button type="button" data-local aria-pressed="false" class="chip ms-auto !py-1.5 aria-pressed:!bg-local-bg aria-pressed:!text-local-ink aria-pressed:!border-local-ink/30">
+      <Icon name="verified_user" class="size-4 text-local-ink" />{t("catalog.localOnly")} <span class="opacity-70">{localCount}</span>
+    </button>
   </div>
 
   <!-- Onglets de catégories : filtrent la grille sur place (ancres #famille sans JavaScript). -->
-  <div data-tabbar class="sticky top-[61px] z-20 mt-6 border-b border-outline bg-bg/95 backdrop-blur">
-    <nav class="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 md:flex-wrap md:justify-center [scrollbar-width:none]" aria-label={t("home.categories")} data-tabs>
-      <a href="#" data-tab="all" class="chip chip-on shrink-0 !py-2 !text-body-md" aria-current="true">
+  <div data-tabbar class="sticky top-[61px] z-20 mt-3 border-b border-outline bg-bg/95 backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2.5 md:flex-wrap [scrollbar-width:none]" aria-label={t("home.categories")} data-tabs>
+      <a href="#" data-tab="all" class="chip chip-on shrink-0 !py-1.5 !text-body-md" aria-current="true">
         <Icon name="grid_view" class="size-4" />{t("catalog.all", { n: ALL_VISIBLE.length })}
       </a>
-      <a href="#popular" data-tab="popular" class="chip shrink-0 !py-2 !text-body-md">
+      <a href="#popular" data-tab="popular" class="chip shrink-0 !py-1.5 !text-body-md">
         <Icon name="star" class="size-4 text-accent" />{t("catalog.popular")} <span class="opacity-70">{popularCount}</span>
       </a>
       {families.map((f) => (
-        <a href={`#${f}`} data-tab={f} class="chip shrink-0 !py-2 !text-body-md">
+        <a href={`#${f}`} data-tab={f} class="chip shrink-0 !py-1.5 !text-body-md">
           <Icon name={FAMILY_ICON[f]} class="size-4" />{t(`family.${f}`)} <span class="opacity-70">{familyTools(f).length}</span>
         </a>
       ))}
@@ -43,16 +40,8 @@ const searchText = (id: string, slug: string, mime: string[]) =>
   </div>
 
   <div class="mx-auto max-w-6xl px-4" data-grid>
-    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-      <p class="text-label-md text-muted" data-count aria-live="polite">{t("catalog.toolsCount", { n: ALL_VISIBLE.length })}</p>
-      <button type="button" data-local aria-pressed="false" class="chip !py-1.5 aria-pressed:!bg-local-bg aria-pressed:!text-local-ink aria-pressed:!border-local-ink/30">
-        <Icon name="verified_user" class="size-4 text-local-ink" />{t("catalog.localOnly")} <span class="opacity-70">{localCount}</span>
-      </button>
-    </div>
-    <p data-empty hidden class="mt-10 text-center text-muted"></p>
-
     {families.map((f) => (
-      <section id={f} class="mt-8 scroll-mt-40" data-family={f}>
+      <section id={f} class="mt-6 scroll-mt-36" data-family={f}>
         <div class="mb-4 flex items-center gap-3">
           <span class={`grid size-10 place-items-center rounded-2xl ${FAMILY_TONE[f]}`}><Icon name={FAMILY_ICON[f]} class="size-6" /></span>
           <h2 class="font-display text-headline-md">{t(`family.${f}`)}</h2>
@@ -63,7 +52,7 @@ const searchText = (id: string, slug: string, mime: string[]) =>
             {g.key && <h3 class="mb-2 text-label-md font-semibold uppercase tracking-wide text-muted">{t(`catalog.group.${g.key}`)}</h3>}
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {g.tools.map((tool) => (
-                <div data-tool data-popular={tool.popular ? "" : undefined} data-local-tool={tool.execution === "local" ? "" : undefined} data-search={searchText(tool.id, tool.slug, tool.inputs.mime)}>
+                <div data-tool data-popular={tool.popular ? "" : undefined} data-local-tool={tool.execution === "local" ? "" : undefined}>
                   <ToolCard tool={tool} lang={lang} tile />
                 </div>
               ))}
@@ -83,15 +72,12 @@ const searchText = (id: string, slug: string, mime: string[]) =>
     </aside>
   </div>
 
-  <script define:vars={{ emptyText: t("catalog.empty", { q: "{q}" }), countText: t("catalog.toolsCount", { n: "{n}" }) }}>
-    const input = document.querySelector("[data-filter]");
-    const empty = document.querySelector("[data-empty]");
-    const count = document.querySelector("[data-count]");
+  <script define:vars={{ countText: t("catalog.toolsCount", { n: "{n}" }) }}>
     const localBtn = document.querySelector("[data-local]");
     const tabs = [...document.querySelectorAll("[data-tab]")];
     const grid = document.querySelector("[data-grid]");
     const families = new Set([...document.querySelectorAll("[data-family]")].map((s) => s.dataset.family));
-    const state = { tab: "all", q: "", local: false };
+    const state = { tab: "all", local: false };
     // La barre d'onglets colle sous l'en-tête, dont la hauteur varie selon la langue et l'écran.
     const header = document.querySelector("header");
     const bar = document.querySelector("[data-tabbar]");
@@ -100,17 +86,14 @@ const searchText = (id: string, slug: string, mime: string[]) =>
     window.addEventListener("resize", stick);
 
     function apply() {
-      const q = state.q;
-      // Une recherche porte sur tout le catalogue, quel que soit l'onglet.
-      const tab = q ? "all" : state.tab;
-      let shown = 0;
+      const tab = state.tab;
       document.querySelectorAll("[data-family]").forEach((s) => {
         const inTab = tab === "all" || tab === "popular" || tab === s.dataset.family;
         let n = 0;
         s.querySelectorAll("[data-group]").forEach((g) => {
           let gn = 0;
           g.querySelectorAll("[data-tool]").forEach((el) => {
-            const ok = inTab && (!q || el.dataset.search.includes(q)) && (tab !== "popular" || "popular" in el.dataset) && (!state.local || "localTool" in el.dataset);
+            const ok = inTab && (tab !== "popular" || "popular" in el.dataset) && (!state.local || "localTool" in el.dataset);
             el.hidden = !ok;
             if (ok) gn++;
           });
@@ -119,22 +102,17 @@ const searchText = (id: string, slug: string, mime: string[]) =>
         });
         s.hidden = n === 0;
         s.querySelector("[data-section-count]").textContent = countText.replace("{n}", n);
-        shown += n;
       });
       tabs.forEach((a) => {
         const on = a.dataset.tab === tab;
         a.classList.toggle("chip-on", on);
         if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
       });
-      count.textContent = countText.replace("{n}", shown);
-      empty.hidden = shown > 0;
-      empty.textContent = emptyText.replace("{q}", q);
       localBtn.setAttribute("aria-pressed", String(state.local));
     }
 
     function selectTab(tab, scroll) {
       state.tab = tab === "popular" || families.has(tab) ? tab : "all";
-      if (state.q) { state.q = ""; input.value = ""; }
       apply();
       const active = tabs.find((a) => a.dataset.tab === state.tab);
       active?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -151,11 +129,7 @@ const searchText = (id: string, slug: string, mime: string[]) =>
       history.replaceState(null, "", tab === "all" ? location.pathname + location.search : `#${tab}`);
       selectTab(tab, true);
     }));
-    input.addEventListener("input", () => { state.q = input.value.trim().toLowerCase(); apply(); });
     localBtn.addEventListener("click", () => { state.local = !state.local; apply(); });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== input && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); input.focus(); }
-    });
     // Liens #famille venant de l'accueil : on ouvre directement l'onglet.
     const fromHash = () => selectTab(decodeURIComponent(location.hash.slice(1)), false);
     window.addEventListener("hashchange", fromHash);
