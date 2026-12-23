@@ -243,6 +243,26 @@ test.describe("Site", () => {
     await expect(page.getByText("sample.pdf")).toBeVisible();
   });
 
+  test("le header et le menu des langues tiennent dans l'écran d'un téléphone @mobile", async ({ page }) => {
+    for (const path of ["/", "/fr/", "/de/", "/ar/", "/ru/"]) {
+      for (const width of [320, 360, 390]) {
+        await page.setViewportSize({ width, height: 740 });
+        await page.goto(path);
+        const menu = page.locator("[data-lang-menu]");
+        await menu.locator("summary").click();
+        await expect(menu.locator("[data-lang]").first()).toBeVisible();
+        const overflow = await page.evaluate(() => {
+          const outside = [...document.querySelectorAll("header a, header summary")].filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && (r.left < 0 || r.right > document.documentElement.clientWidth);
+          });
+          return { page: document.documentElement.scrollWidth, outside: outside.length };
+        });
+        expect(overflow, `${path} à ${width}px`).toEqual({ page: width, outside: 0 });
+      }
+    }
+  });
+
   test("arabe et ourdou s'affichent de droite à gauche", async ({ page }) => {
     await page.goto("/ar/");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
