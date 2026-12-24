@@ -39,6 +39,9 @@ class _AnnotatePanelState extends State<AnnotatePanel> {
   // Geste en cours : tracé d'un surlignage depuis _start, ou déplacement d'un élément.
   bool _drawing = false;
   Offset _start = Offset.zero, _grab = Offset.zero;
+  // Réglages figés pendant le geste : sinon ils changent de hauteur et la page glisse sous le doigt.
+  bool _touching = false;
+  int? _panel;
 
   Strings get t => widget.t;
   Mark? get _current => _marks.where((m) => m.id == _selected).firstOrNull;
@@ -96,6 +99,8 @@ class _AnnotatePanelState extends State<AnnotatePanel> {
   void _down(Offset p, Size s, double widthPt) {
     final m = _hit(p, s, widthPt);
     _start = p;
+    _touching = true;
+    _panel = _selected;
     if (m != null) {
       _drawing = false;
       _grab = p - _rect(m, s, widthPt).topLeft;
@@ -123,6 +128,7 @@ class _AnnotatePanelState extends State<AnnotatePanel> {
     final m = _current;
     if (_drawing && m != null && (m.box.width < 0.008 || m.box.height < 0.004)) _remove(m.id);
     _drawing = false;
+    if (_touching) setState(() => _touching = false);
   }
 
   Future<void> _tap(Offset p, Size s) async {
@@ -181,8 +187,20 @@ class _AnnotatePanelState extends State<AnnotatePanel> {
         Expanded(child: Slider(min: min, max: max, value: value.clamp(min, max), onChanged: on)),
       ]);
 
+  /// Ligne « Retirer », de même hauteur quand rien n'est sélectionné.
+  Widget _removeRow([Mark? m]) => SizedBox(
+        height: 48,
+        child: m == null
+            ? null
+            : Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(onPressed: () => _remove(m.id), icon: const Icon(Icons.delete_outline_rounded), label: Text(t('common.remove'))),
+              ),
+      );
+
   List<Widget> _controls() {
-    final m = _current;
+    final id = _touching ? _panel : _selected;
+    final m = _marks.where((m) => m.id == id).firstOrNull;
     if (m != null) {
       return [
         if (m.type == MarkType.highlight)
@@ -212,14 +230,11 @@ class _AnnotatePanelState extends State<AnnotatePanel> {
           _slider(t('opt.opacity'), .1, 1, m.opacity, (v) => _patch(m.id, (m) => m.copyWith(opacity: v))),
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t('annot.allPages')), value: m.allPages, onChanged: (v) => _patch(m.id, (m) => m.copyWith(allPages: v))),
         ],
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton.icon(onPressed: () => _remove(m.id), icon: const Icon(Icons.delete_outline_rounded), label: Text(t('common.remove'))),
-        ),
+        _removeRow(m),
       ];
     }
     return switch (_tool) {
-      _Tool.highlight => [_swatches(_marker, _hiColor, (c) => setState(() => _hiColor = c))],
+      _Tool.highlight => [_swatches(_marker, _hiColor, (c) => setState(() => _hiColor = c)), _removeRow()],
       _Tool.text => [_swatches(_ink, _inkColor, (c) => setState(() => _inkColor = c))],
       _Tool.stamp => [
           Wrap(spacing: 8, runSpacing: 8, children: [

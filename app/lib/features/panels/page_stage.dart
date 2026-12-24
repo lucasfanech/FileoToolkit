@@ -79,9 +79,9 @@ class PageStage extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (n > 1)
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: t('common.page', {'n': i}), onPressed: i == 0 ? null : () => onPage(i - 1)),
+              IconButton(icon: const Icon(Icons.arrow_back_rounded), tooltip: t('common.page', {'n': i == 0 ? 1 : i}), onPressed: i == 0 ? null : () => onPage(i - 1)),
               Text('${i + 1} / $n', style: tt.labelLarge),
-              IconButton(icon: const Icon(Icons.arrow_forward_rounded), tooltip: t('common.page', {'n': i + 2}), onPressed: i >= n - 1 ? null : () => onPage(i + 1)),
+              IconButton(icon: const Icon(Icons.arrow_forward_rounded), tooltip: t('common.page', {'n': i >= n - 1 ? n : i + 2}), onPressed: i >= n - 1 ? null : () => onPage(i + 1)),
             ]),
           // Une page se place toujours depuis la gauche, même dans une interface en arabe.
           Directionality(

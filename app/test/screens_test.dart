@@ -102,10 +102,17 @@ void main() {
     await waitFor(tester, find.byType(DrawArea));
     expect(enabled(tester), isFalse);
     final page = tester.getTopLeft(find.byType(DrawArea));
-    await tester.dragFrom(page + const Offset(60, 20), const Offset(80, 60));
+    // La page reste immobile sous le doigt, pendant le tracé comme après.
+    final finger = await tester.startGesture(page + const Offset(60, 20));
+    for (var i = 0; i < 4; i++) {
+      await finger.moveBy(const Offset(20, 15));
+      await tester.pump();
+      expect(tester.getTopLeft(find.byType(DrawArea)), page);
+    }
+    await finger.up();
     await tester.pump();
     expect(enabled(tester), isTrue);
-    expect(tester.getTopLeft(find.byType(DrawArea)).dx, page.dx);
+    expect(tester.getTopLeft(find.byType(DrawArea)), page);
     await tester.tap(find.text('Retirer'));
     await tester.pump();
     expect(enabled(tester), isFalse);
