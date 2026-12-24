@@ -120,29 +120,30 @@ bool isTurned(Map<dynamic, dynamic>? stream) {
   return r != null && r.abs().round() % 180 == 90;
 }
 
-/// Sortie exploitable : non vide et contenant au moins une piste
-/// (MediaCodec peut produire un MP4 réduit à ses en-têtes).
-Future<bool> _valid(File f, double expected) async {
+/// Sortie exploitable : non vide et, pour une vidéo, avec de vraies images. MediaCodec peut se terminer
+/// sans erreur en n'écrivant que le son, ou un MP4 réduit à ses en-têtes.
+Future<bool> _valid(File f, {required bool video}) async {
   if (!f.existsSync() || f.lengthSync() == 0) return false;
-  final info = (await FFprobeKit.getMediaInformation(f.path)).getMediaInformation();
-  return info != null && info.getStreams().isNotEmpty;
+  final p = await probe(f.path);
+  return video ? p.width > 0 && p.height > 0 : p.audio || p.width > 0;
 }
 
-/// Écrit [name] dans [dir]. Encodeur matériel indisponible ou refusé (résolution, profil), ou sortie vide
-/// (MP4 sans piste) : on refait en MPEG-4 logiciel.
+/// Écrit [name] dans [dir]. Encodeur matériel indisponible ou refusé (résolution, profil), ou sortie
+/// sans image : on refait en MPEG-4 logiciel.
 Future<OutFile> _write(Directory dir, String name, String mime, List<String> args, double total, Progress p, bool Function() cancelled) async {
   final file = File('${dir.path}/$name');
   final hw = args.indexOf('h264_mediacodec');
+  final video = mime.startsWith('video/');
   try {
     await _run([...args, file.path], total, p, cancelled);
   } on ToolError catch (e) {
     if (e.code == 'cancelled' || hw < 0) rethrow;
   }
-  if (hw >= 0 && !await _valid(file, total)) {
+  if (hw >= 0 && !await _valid(file, video: video)) {
     final soft = [...args]..[hw] = 'mpeg4';
     await _run([...soft, file.path], total, p, cancelled);
   }
-  if (!await _valid(file, total)) throw ToolError('unprocessable_file');
+  if (!await _valid(file, video: video)) throw ToolError('unprocessable_file');
   return OutFile(file, name, mime);
 }
 

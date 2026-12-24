@@ -67,6 +67,11 @@ void main() {
   video('video.crop', () => [clip], {'ratio': '1:1', 'focus': 50}, (360, 360), 3);
   video('video.merge', () => [clip, mute], {}, (640, 360), 5);
 
+  // Outils plus anciens qui passent par le même encodeur : jamais de vidéo sans image.
+  video('video.compress', () => [clip], {'targetMb': 5}, (640, 360), 3);
+  video('video.convert', () => [clip], {'to': 'mkv'}, (640, 360), 3);
+  video('video.trim', () => [clip], {'start': '1', 'end': '2'}, (640, 360), 1);
+
   for (final (id, o, seconds) in [('audio.speed', {'speed': '1.5'}, 2.0), ('audio.normalize', {'loudness': '-14'}, 3.0)]) {
     testWidgets(id, (tester) async => expect(await media.durationOf((await run(id, [tone], o)).single.file.path), closeTo(seconds, .4)));
   }
