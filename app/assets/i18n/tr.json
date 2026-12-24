@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "Bu dosya işlenemedi (bozuk veya korumalı).",
   "errors.timeout": "İşlem çok uzun sürdü. Kotanız iade edildi.",
   "errors.engine_error": "Sunucu işlemi tamamlayamadı. Kotanız iade edildi.",
+  "errors.tool_unavailable": "Bu araç henüz sunucularımızda kullanılamıyor. Daha sonra tekrar deneyin.",
   "errors.wrongPassword": "Yanlış parola.",
   "errors.encrypted": "Bu PDF parola korumalı. Önce parolayı kaldırın.",
   "errors.noFiles": "Önce bir dosya ekleyin.",

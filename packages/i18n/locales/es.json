@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "No se pudo procesar este archivo (dañado o protegido).",
   "errors.timeout": "El procesamiento tardó demasiado. Se te ha devuelto la cuota.",
   "errors.engine_error": "El servidor no pudo terminar. Se te ha devuelto la cuota.",
+  "errors.tool_unavailable": "Esta herramienta aún no está disponible en nuestros servidores. Inténtalo más tarde.",
   "errors.wrongPassword": "Contraseña incorrecta.",
   "errors.encrypted": "Este PDF está protegido con contraseña. Quítala primero.",
   "errors.noFiles": "Añade primero un archivo.",

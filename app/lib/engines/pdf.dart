@@ -465,15 +465,25 @@ Future<File> sign(File f, Uint8List? png, ({int page, double x, double y, double
   final doc = loadForDrawing(await f.readAsBytes());
   try {
     final signed = math.min(place.page, doc.pages.count - 1);
+    // Une police de PDF ne couvre que l'alphabet latin : ailleurs, la date est dessinée par Android.
+    final date = dateText ?? '';
+    final image = date.isEmpty || date.codeUnits.every((c) => c < 256) ? null : await textPng(date, size: 9, color: const Color(0xFF333340));
+    final font = sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 9);
+    final dw = image?.width ?? font.measureString(date).width;
+    void drawDate(sf.PdfGraphics g, double x, double y) {
+      if (image != null) {
+        g.drawImage(sf.PdfBitmap(image.png), Rect.fromLTWH(x, y, image.width, image.height));
+      } else if (date.isNotEmpty) {
+        g.drawString(date, font, brush: sf.PdfSolidBrush(sf.PdfColor(51, 51, 64)), bounds: Rect.fromLTWH(x, y, dw + 4, 12));
+      }
+    }
+
     if (png != null) {
       upright(doc.pages[signed], (g, v) {
         final w = place.w * v.width, h = w / place.aspect;
         final x = place.x * v.width, y = place.y * v.height;
         g.drawImage(sf.PdfBitmap(png), Rect.fromLTWH(x, y, w, h));
-        if (dateText != null && dateText.isNotEmpty) {
-          final font = sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 9);
-          g.drawString(dateText, font, brush: sf.PdfSolidBrush(sf.PdfColor(51, 51, 64)), bounds: Rect.fromLTWH(x, y + h + 2, math.max(w * 2, 80), 12));
-        }
+        drawDate(g, x, y + h + 2);
       });
     }
     if (initials != null) {
@@ -485,6 +495,11 @@ Future<File> sign(File f, Uint8List? png, ({int page, double x, double y, double
           final w = math.min(0.18 * v.width, 26 * initials.aspect), h = w / initials.aspect;
           final x = switch (initials.corner) { 'bottom-left' => 24.0, 'bottom-center' => (v.width - w) / 2, _ => v.width - 24 - w };
           g.drawImage(bmp, Rect.fromLTWH(x, v.height - 20 - h, w, h));
+          // Sans signature, la date accompagne le paraphe, juste au-dessus.
+          if (png == null) {
+            final dx = switch (initials.corner) { 'bottom-left' => x, 'bottom-center' => (v.width - dw) / 2, _ => v.width - 24 - dw };
+            drawDate(g, dx, v.height - 34 - h);
+          }
         });
       }
     }

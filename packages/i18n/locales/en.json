@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "This file could not be processed (corrupted or protected).",
   "errors.timeout": "Processing took too long. Your quota has been refunded.",
   "errors.engine_error": "The server could not finish. Your quota has been refunded.",
+  "errors.tool_unavailable": "This tool is not available on our servers yet. Try again later.",
   "errors.wrongPassword": "Wrong password.",
   "errors.encrypted": "This PDF is password-protected. Remove the password first.",
   "errors.noFiles": "Add a file first.",

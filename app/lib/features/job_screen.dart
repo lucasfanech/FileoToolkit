@@ -30,6 +30,8 @@ import 'sheets.dart';
 /// Outils IA qui écoutent un son ou une vidéo.
 const speechTools = {'ai.transcribe', 'ai.subtitles', 'ai.summarize-audio'};
 const _srt = 'application/x-subrip';
+/// L'API ne connaît pas (encore) l'outil : réessayer tout de suite ne servirait à rien.
+const _unknownTool = {'not_found', 'local_only', 'not_ai_tool', 'use_ai_endpoint'};
 
 class JobRequest {
   JobRequest({required this.tool, required this.files, required this.options, required this.extra, required this.server});
@@ -158,8 +160,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       } on Object {
         // Rien.
       }
-      if (e is ToolError && e.code == 'cancelled') return;
-      if (mounted) setState(() => _error = e);
+      if (!mounted) return;
+      // Connexion ou vidéo refusée : rien n'est parti, on revient aux réglages de l'outil.
+      if (e is ToolError && e.code == 'cancelled') return context.pop();
+      setState(() => _error = e is ApiError && _unknownTool.contains(e.code) ? ToolError('tool_unavailable') : e);
     }
   }
 
@@ -185,7 +189,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
             _rewardWatched = true;
             continue;
           }
-          if (choice == RewardChoice.premium && mounted) context.push('/premium');
+          if (choice == RewardChoice.premium && mounted) {
+            await context.push('/premium');
+            if (mounted && (ref.read(sessionProvider).me?.isPremium ?? false)) continue;
+          }
           throw ToolError('cancelled');
         }
         if (e.code == 'premium_required' && mounted) context.push('/premium');
@@ -350,16 +357,19 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     final t = ref.read(tProvider);
     String path;
     String name;
+    var mime = 'application/zip';
     if (e.outputs.length == 1) {
       path = e.outputs.first.path;
       name = e.outputs.first.name.split('/').last;
+      mime = e.outputs.first.mime;
     } else {
       final dir = File(e.outputs.first.path).parent.path;
       final z = await archive.zipOutputs([for (final o in e.outputs) OutFile(File(o.path), o.name, o.mime)], '$dir/fileo_${e.id}.zip');
       path = z.path;
       name = 'fileo_${e.toolId.replaceAll('.', '-')}.zip';
     }
-    final saved = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(sourceFilePath: path, fileName: name));
+    // Avec le type, Android numérote avant l'extension quand le nom est déjà pris : « a (1).pdf ».
+    final saved = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(sourceFilePath: path, fileName: name, mimeTypesFilter: [mime]));
     if (saved != null && mounted) toast(context, t('result.saved', {'path': name}));
   }
 

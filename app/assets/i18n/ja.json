@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "このファイルを処理できませんでした (破損または保護されています)。",
   "errors.timeout": "処理に時間がかかりすぎました。枠は返却されました。",
   "errors.engine_error": "サーバーで処理を完了できませんでした。枠は返却されました。",
+  "errors.tool_unavailable": "このツールはまだサーバーで利用できません。しばらくしてからもう一度お試しください。",
   "errors.wrongPassword": "パスワードが違います。",
   "errors.encrypted": "この PDF はパスワードで保護されています。先にパスワードを解除してください。",
   "errors.noFiles": "まずファイルを追加してください。",

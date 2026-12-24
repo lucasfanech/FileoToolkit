@@ -197,6 +197,18 @@ test.describe("PDF", () => {
     await page.getByTestId("saved-signature").first().click();
     await expect(page.getByTestId("run")).toBeEnabled();
   });
+
+  test("paraphe seul avec la date : la date est écrite à côté", async ({ page }, info) => {
+    const count = async (date: boolean) => {
+      await open(page, "sign-pdf", [pdf("contract.pdf", await textPdf())]);
+      await page.getByTestId("initials").check();
+      await page.getByPlaceholder("Your initials").fill("LM");
+      if (date) await page.getByRole("checkbox", { name: /date/i }).check();
+      const doc = await PDFDocument.load((await run(page, info)).bytes);
+      return doc.context.enumerateIndirectObjects().filter(([, o]) => /\/Subtype \/Image/.test(String((o as any).dict ?? ""))).length;
+    };
+    expect(await count(true)).toBeGreaterThan(await count(false));
+  });
 });
 
 test.describe("Images et archives", () => {

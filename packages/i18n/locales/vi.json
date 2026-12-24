@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "Không thể xử lý tệp này (bị hỏng hoặc được bảo vệ).",
   "errors.timeout": "Xử lý quá lâu. Hạn mức của bạn đã được hoàn lại.",
   "errors.engine_error": "Máy chủ không thể hoàn tất. Hạn mức của bạn đã được hoàn lại.",
+  "errors.tool_unavailable": "Công cụ này chưa có trên máy chủ của chúng tôi. Vui lòng thử lại sau.",
   "errors.wrongPassword": "Sai mật khẩu.",
   "errors.encrypted": "PDF này được bảo vệ bằng mật khẩu. Hãy gỡ mật khẩu trước.",
   "errors.noFiles": "Hãy thêm tệp trước.",

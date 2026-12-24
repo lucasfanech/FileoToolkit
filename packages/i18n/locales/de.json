@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "Diese Datei konnte nicht verarbeitet werden (beschädigt oder geschützt).",
   "errors.timeout": "Die Verarbeitung hat zu lange gedauert. Dein Kontingent wurde erstattet.",
   "errors.engine_error": "Der Server konnte nicht fertig werden. Dein Kontingent wurde erstattet.",
+  "errors.tool_unavailable": "Dieses Werkzeug ist auf unseren Servern noch nicht verfügbar. Versuche es später erneut.",
   "errors.wrongPassword": "Falsches Passwort.",
   "errors.encrypted": "Dieses PDF ist passwortgeschützt. Entferne zuerst das Passwort.",
   "errors.noFiles": "Füge zuerst eine Datei hinzu.",

@@ -85,8 +85,7 @@ class _SignaturePanelState extends State<SignaturePanel> {
 
   void _update(VoidCallback f) {
     setState(f);
-    final now = DateTime.now();
-    final date = _date ? '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}' : null;
+    final date = _date ? MaterialLocalizations.of(context).formatShortDate(DateTime.now()) : null;
     final s = _sign, i = _initials;
     widget.onChanged(s?.png, (page: _page, x: _x, y: _y, w: _w, aspect: s?.aspect ?? 3), date,
         _withInitials && i != null ? (png: i.png, aspect: i.aspect, corner: _corner) : null);
@@ -357,7 +356,7 @@ class _SignaturePadState extends State<SignaturePad> {
           ),
         ),
       if (_mode == 'type')
-        TextField(controller: _name, decoration: InputDecoration(labelText: t('sign.typeHere')), onChanged: (_) => _render()),
+        Semantics(container: true, child: TextField(controller: _name, decoration: InputDecoration(labelText: t('sign.typeHere')), onChanged: (_) => _render())),
       if (_mode == 'import' && _imported != null) Image.memory(_imported!, height: 90),
       if (_mode == 'draw')
         Align(

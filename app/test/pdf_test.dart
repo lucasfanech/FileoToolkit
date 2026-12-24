@@ -78,6 +78,13 @@ void main() {
       final s = await pdf.sign(a, stamp.png, (page: 0, x: .1, y: .8, w: .3, aspect: stamp.aspect), '2026-12-24', File('${dir.path}/s.pdf'),
           initials: (png: stamp.png, aspect: stamp.aspect, corner: 'bottom-right'));
       expect(await readText(s), contains('2026-12-24'));
+      // Paraphe seul : la date est écrite à côté, même quand la police du PDF ne sait pas l'écrire.
+      const place = (page: 0, x: .1, y: .8, w: .3, aspect: 3.0);
+      final initials = (png: stamp.png, aspect: stamp.aspect, corner: 'bottom-right');
+      final only = await pdf.sign(f, null, place, '24 déc. 2026', File('${dir.path}/i.pdf'), initials: initials);
+      expect(await readText(only), contains('24 déc. 2026'));
+      final ja = await pdf.sign(f, null, place, '2026年12月24日', File('${dir.path}/j.pdf'), initials: initials);
+      expect(ja.lengthSync(), greaterThan(f.lengthSync()));
       // Le surlignage tombe à l'endroit demandé, tel que la page s'affiche.
       final doc = await pdf.openPdf(a);
       final im = await pdf.renderPage(doc.pages[0], 1);

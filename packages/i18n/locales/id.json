@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "File ini tidak bisa diproses (rusak atau dilindungi).",
   "errors.timeout": "Pemrosesan terlalu lama. Kuota Anda telah dikembalikan.",
   "errors.engine_error": "Server tidak bisa menyelesaikan. Kuota Anda telah dikembalikan.",
+  "errors.tool_unavailable": "Alat ini belum tersedia di server kami. Coba lagi nanti.",
   "errors.wrongPassword": "Kata sandi salah.",
   "errors.encrypted": "PDF ini dilindungi kata sandi. Hapus kata sandinya dulu.",
   "errors.noFiles": "Tambahkan file dulu.",

@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "Não foi possível processar este arquivo (corrompido ou protegido).",
   "errors.timeout": "O processamento demorou demais. Sua cota foi devolvida.",
   "errors.engine_error": "O servidor não conseguiu terminar. Sua cota foi devolvida.",
+  "errors.tool_unavailable": "Esta ferramenta ainda não está disponível em nossos servidores. Tente mais tarde.",
   "errors.wrongPassword": "Senha incorreta.",
   "errors.encrypted": "Este PDF está protegido por senha. Remova a senha primeiro.",
   "errors.noFiles": "Adicione um arquivo primeiro.",

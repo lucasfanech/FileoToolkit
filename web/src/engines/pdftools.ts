@@ -165,14 +165,15 @@ export async function sign(bytes: ArrayBuffer, png: Uint8Array | undefined, plac
   const doc = await loadPdf(bytes);
   const pages = doc.getPages();
   const signed = Math.min(place.page, pages.length - 1);
+  const dated = date ? await textPng(date, { size: 9, color: "#33333f" }) : undefined;
+  const dateImg = dated && (await doc.embedPng(dated.png));
   if (png) {
     const page = pages[signed];
     const h = heightFor(page, place.w, place.aspect);
     placeImage(page, await doc.embedPng(png), { x: place.x, y: place.y, w: place.w, h });
-    if (date) {
+    if (dated && dateImg) {
       const v = pageView(page);
-      const t = await textPng(date, { size: 9, color: "#33333f" });
-      placeImage(page, await doc.embedPng(t.png), { x: place.x, y: place.y + h + 3 / v.H, w: t.width / v.W, h: t.height / v.H });
+      placeImage(page, dateImg, { x: place.x, y: place.y + h + 3 / v.H, w: dated.width / v.W, h: dated.height / v.H });
     }
   }
   if (initials) {
@@ -185,6 +186,12 @@ export async function sign(bytes: ArrayBuffer, png: Uint8Array | undefined, plac
       const mx = 24 / v.W, my = 20 / v.H;
       const x = initials.corner === "bottom-left" ? mx : initials.corner === "bottom-center" ? (1 - w) / 2 : 1 - mx - w;
       placeImage(page, img, { x, y: 1 - my - h, w, h });
+      // Sans signature, la date accompagne le paraphe, juste au-dessus.
+      if (!png && dated && dateImg) {
+        const dw = dated.width / v.W, dh = dated.height / v.H;
+        const dx = initials.corner === "bottom-left" ? mx : initials.corner === "bottom-center" ? (1 - dw) / 2 : 1 - mx - dw;
+        placeImage(page, dateImg, { x: dx, y: 1 - my - h - dh - 3 / v.H, w: dw, h: dh });
+      }
     });
   }
   return doc.save({ useObjectStreams: true });

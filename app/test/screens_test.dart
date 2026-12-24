@@ -4,13 +4,16 @@ import 'package:fileo/core/catalog.dart';
 import 'package:fileo/core/i18n.dart';
 import 'package:fileo/core/state.dart';
 import 'package:fileo/engines/types.dart';
+import 'package:fileo/features/job_screen.dart';
 import 'package:fileo/features/panels/page_stage.dart';
 import 'package:fileo/features/tool_screen.dart';
 import 'package:fileo/ui/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -149,5 +152,39 @@ void main() {
     await tester.tapAt(area.topLeft + const Offset(150, 50));
     await tester.pump();
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+  });
+
+  testWidgets('serveur : sans connexion acceptée, on revient à l’outil ; l’erreur s’affiche dans la fenêtre', (tester) async {
+    const paths = MethodChannel('plugins.flutter.io/path_provider');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(paths, (_) async => dir.path);
+    const ads = MethodChannel('plugins.flutter.io/google_mobile_ads/ump');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(ads, (_) async => false);
+    addTearDown(() {
+      for (final c in [paths, ads]) {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(c, null);
+      }
+    });
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final strings = (await tester.runAsync(() => Strings.load('fr')))!;
+    final tool = catalog.byId('ai.ask')!;
+    final router = GoRouter(routes: [
+      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('réglages'))),
+      GoRoute(path: '/job', builder: (_, _) => JobScreen(request: JobRequest(tool: tool, files: [sample(tool)], options: const {'question': 'Combien ?'}, extra: const {}, server: true))),
+    ]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs), catalogProvider.overrideWithValue(catalog), initialStringsProvider.overrideWithValue(strings)],
+      child: MaterialApp.router(theme: buildTheme(Palette.light, Brightness.light), routerConfig: router),
+    ));
+    router.push('/job');
+    await waitFor(tester, find.text(strings('modal.login.guest')));
+    await tester.pump(const Duration(milliseconds: 400));
+    // Les essais n'ont pas de réseau : l'erreur doit se lire dans la fenêtre restée ouverte.
+    await tester.tap(find.text(strings('modal.login.guest')));
+    await waitFor(tester, find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(Icons.error_outline_rounded)));
+    await tester.tapAt(const Offset(20, 20));
+    await waitFor(tester, find.text('réglages'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(JobScreen), findsNothing);
   });
 }

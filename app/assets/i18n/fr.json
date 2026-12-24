@@ -461,6 +461,7 @@
   "errors.unprocessable_file": "Ce fichier n’a pas pu être traité (corrompu ou protégé).",
   "errors.timeout": "Le traitement a pris trop de temps. Votre quota a été rendu.",
   "errors.engine_error": "Le serveur n’a pas pu terminer. Votre quota a été rendu.",
+  "errors.tool_unavailable": "Cet outil n’est pas encore disponible sur nos serveurs. Réessayez plus tard.",
   "errors.wrongPassword": "Mot de passe incorrect.",
   "errors.encrypted": "Ce PDF est protégé par un mot de passe. Retirez-le d’abord.",
   "errors.noFiles": "Ajoutez d’abord un fichier.",
