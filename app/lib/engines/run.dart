@@ -8,9 +8,10 @@ import 'archive.dart' as archive;
 import 'image.dart' as image;
 import 'media.dart' as media;
 import 'pdf.dart' as pdf;
+import 'pdftools.dart' as pdftools;
 import 'types.dart';
 
-/// Aiguillage outil → moteur local. [labels] : textes traduits utiles aux moteurs (« Page {n} »)
+/// Aiguillage outil → moteur local. [labels] : textes traduits utiles aux moteurs (« Page {n} », « Avant »)
 /// et langue de l'interface (`lang`, pour l'OCR).
 class LocalRun {
   LocalRun({required this.toolId, required this.files, required this.options, required this.dir, this.extra = const {}, this.labels = const {}});
@@ -22,14 +23,8 @@ class LocalRun {
   final Map<String, String> labels;
 }
 
-Uint8List? _ttf;
-Future<Uint8List?> _font() async {
-  try {
-    return _ttf ??= (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List();
-  } on Object {
-    return null;
-  }
-}
+final _fonts = <String, Uint8List>{};
+Future<Uint8List> _font(String name) async => _fonts[name] ??= (await rootBundle.load('assets/fonts/$name-Regular.ttf')).buffer.asUint8List();
 
 Future<List<OutFile>> runLocal(LocalRun r, Progress p, bool Function() cancelled) async {
   final o = r.options;
@@ -79,14 +74,36 @@ Future<List<OutFile>> runLocal(LocalRun r, Progress p, bool Function() cancelled
     case 'pdf.unlock':
       return [pdfOut(await pdf.unlock(first!.file, '${o['password'] ?? ''}', out('${base}_unlocked.pdf')))];
     case 'pdf.watermark':
-      return [pdfOut(await pdf.watermark(first!.file, o, out('${base}_watermark.pdf'), await _font()))];
+      final target = out('${base}_watermark.pdf');
+      if (o['kind'] != 'image') return [pdfOut(await pdf.watermark(first!.file, o, target))];
+      final logo = r.extra['logo'] as ({Uint8List png, double aspect})?;
+      if (logo == null) throw ToolError('no_image');
+      return [pdfOut(await pdf.watermarkImage(first!.file, logo.png, logo.aspect, o, target))];
     case 'pdf.page-numbers':
-      return [pdfOut(await pdf.pageNumbers(first!.file, o, r.labels['page'] ?? 'Page {n}', out('${base}_numbered.pdf'), await _font()))];
+      return [pdfOut(await pdf.pageNumbers(first!.file, o, r.labels['page'] ?? 'Page {n}', out('${base}_numbered.pdf')))];
     case 'pdf.sign':
       final png = r.extra['signature'] as Uint8List?;
       final place = r.extra['place'] as ({int page, double x, double y, double w, double aspect})?;
-      if (png == null || place == null) throw ToolError('noSignature');
-      return [pdfOut(await pdf.sign(first!.file, png, place, r.extra['date'] as String?, out('${base}_signed.pdf')))];
+      final initials = r.extra['initials'] as pdf.Initials?;
+      if ((png == null && initials == null) || place == null) throw ToolError('noSignature');
+      return [pdfOut(await pdf.sign(first!.file, png, place, r.extra['date'] as String?, out('${base}_signed.pdf'), initials: initials))];
+    case 'pdf.to-text':
+      return _each(files, dir, p, cancelled, (f, d) async => ai.writeText(d, '${baseName(f.name)}.txt', (await ai.extractText(f, null)).text));
+    case 'pdf.flatten':
+      return _each(files, dir, p, cancelled, (f, d) async => pdfOut(await pdftools.flatten(f.file, File('${d.path}/${baseName(f.name)}_flat.pdf'))));
+    case 'pdf.metadata':
+      return [pdfOut(await pdftools.writeMeta(first!.file, o, out('${base}_${o['action'] == 'erase' ? 'clean' : 'edited'}.pdf')))];
+    case 'pdf.fill-form':
+      final values = (r.extra['form'] as Map?)?.cast<int, Object>() ?? const <int, Object>{};
+      return [pdfOut(await pdftools.fillForm(first!.file, values, o['flatten'] == true, out('${base}_filled.pdf'), await _font('Inter')))];
+    case 'pdf.annotate':
+      final marks = (r.extra['marks'] as List?)?.cast<pdftools.Mark>() ?? const [];
+      return [pdfOut(await pdftools.annotate(first!.file, marks, out('${base}_annotated.pdf')))];
+    case 'pdf.ocr':
+      final target = out('${base}_ocr.pdf');
+      await pdftools.ocrPdf(first!.file, r.labels['lang'] ?? 'en', dir, p, cancelled,
+          out: target, devanagari: await _font('NotoSansDevanagari'), inter: await _font('Inter'));
+      return [pdfOut(target)];
     case 'image.convert':
       if (o['to'] == 'pdf') {
         final jpgs = [for (final f in files) await image.asJpeg(f)];
@@ -102,13 +119,23 @@ Future<List<OutFile>> runLocal(LocalRun r, Progress p, bool Function() cancelled
       return _each(files, dir, p, cancelled, (f, d) => image.cropRotate(f, d, baseName(f.name), o, crop: files.length == 1 ? crop : null));
     case 'image.strip-exif':
       return _each(files, dir, p, cancelled, (f, d) => image.stripExif(f, d, baseName(f.name)));
+    case 'image.redact':
+      final zones = (r.extra['zones'] as List?)?.cast<Rect>() ?? const [];
+      if (zones.isEmpty) throw ToolError('no_zone');
+      return [await image.redact(first!, dir, base, zones, o)];
+    case 'image.combine':
+      return [await image.combine(files, dir, base, o, [r.labels['before'] ?? 'Before', r.labels['after'] ?? 'After'], p, cancelled)];
     case 'image.form-photo':
       return [await image.formPhoto(first!, dir, base, o)];
     case 'video.compress' || 'video.convert' || 'video.trim' || 'video.extract-audio' || 'video.to-gif' || 'video.mute' ||
-          'audio.convert' || 'audio.compress' || 'audio.trim':
+          'video.rotate' || 'video.speed' || 'video.crop' || 'audio.normalize' || 'audio.speed' || 'audio.convert' || 'audio.compress' || 'audio.trim':
       return media.runMedia(r.toolId, files, o, dir, (f) => baseName(f.name), p, cancelled);
+    case 'video.merge':
+      return [await media.mergeVideos(files, dir, base, p, cancelled)];
+    case 'audio.merge':
+      return [await media.mergeAudio(files, '${o['to'] ?? 'mp3'}', dir, base, p, cancelled)];
     case 'archive.zip':
-      return [await archive.zip(files, dir, files.length == 1 ? '$base.zip' : 'fileo.zip', '${o['level'] ?? 'normal'}')];
+      return [await archive.zip(files, dir, files.length == 1 ? '$base.zip' : 'fileo.zip', '${o['level'] ?? 'normal'}', '${o['password'] ?? ''}')];
     case 'archive.extract':
       return archive.extract(first!, dir, base, '${o['password'] ?? ''}');
     case 'ai.ocr':

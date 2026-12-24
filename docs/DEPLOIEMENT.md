@@ -24,7 +24,7 @@ npm run deploy
 
 Associer le Worker au domaine `api.<domaine>` dans le tableau de bord (Workers > Domains).
 
-Workers AI (outils résumé, traduction, transcription) : rien à créer, la liaison `"ai": { "binding": "AI" }` de `wrangler.jsonc` suffit, ni secret ni variable. Offre gratuite : 10 000 neurones par jour, protégés par `aiGlobalDailyCap` dans `LIMITS` (25 appels par jour) ; à relever si le compte passe en Workers Paid. Le catalogue (`npm run catalog:push`) doit être repoussé pour publier les quatre outils IA.
+Workers AI (tous les outils IA sur texte ou son) : rien à créer, la liaison `"ai": { "binding": "AI" }` de `wrangler.jsonc` suffit, ni secret ni variable. Offre gratuite : 10 000 neurones par jour, protégés par `aiGlobalDailyCap` dans `LIMITS` (25 appels par jour) ; à relever si le compte passe en Workers Paid. Le catalogue (`npm run catalog:push`) doit être repoussé après chaque changement de `packages/catalog/tools.json`.
 
 ## 2. RevenueCat
 

@@ -37,6 +37,11 @@ const mimeByExt = {
   'mp4': 'video/mp4', 'mov': 'video/quicktime', 'mkv': 'video/x-matroska', 'webm': 'video/webm', 'avi': 'video/x-msvideo',
   'mp3': 'audio/mpeg', 'aac': 'audio/aac', 'm4a': 'audio/mp4', 'wav': 'audio/wav', 'flac': 'audio/flac', 'ogg': 'audio/ogg',
   'opus': 'audio/opus',
+  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'odt': 'application/vnd.oasis.opendocument.text', 'ods': 'application/vnd.oasis.opendocument.spreadsheet',
+  'odp': 'application/vnd.oasis.opendocument.presentation', 'csv': 'text/csv', 'md': 'text/markdown', 'srt': 'application/x-subrip',
 };
 
 String mimeOf(String name) => mimeByExt[name.split('.').last.toLowerCase()] ?? 'application/octet-stream';

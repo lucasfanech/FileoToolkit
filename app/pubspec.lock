@@ -678,7 +678,7 @@ packages:
     source: hosted
     version: "2.3.0"
   pdfium_dart:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: pdfium_dart
       sha256: b8cfc581c0267075f7052d803a46bbc05c7b3ced8537f432060366edd61679aa
@@ -702,7 +702,7 @@ packages:
     source: hosted
     version: "3.5.0"
   pdfrx_engine:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: pdfrx_engine
       sha256: "990a40ad1df89a565d06a9d5f1dd6e5559edcccb1145283182ff8e76fe9f8c2f"

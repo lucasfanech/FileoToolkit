@@ -2,12 +2,13 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect, Size;
+import 'dart:ui' show Color, Rect, Size;
 
 import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart' as rx;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
+import 'text_image.dart';
 import 'types.dart';
 
 /// Opérations PDF sur l'appareil.
@@ -299,7 +300,8 @@ Future<File> fromImages(List<({Uint8List jpg, int w, int h})> jpegs, Map<String,
 
 // ---------- Dessin ----------
 
-sf.PdfDocument _load(Uint8List bytes, {String? password}) {
+/// Document ouvert pour y dessiner (Syncfusion).
+sf.PdfDocument loadForDrawing(Uint8List bytes, {String? password}) {
   try {
     return sf.PdfDocument(inputBytes: bytes, password: password);
   } on ArgumentError catch (e) {
@@ -310,19 +312,60 @@ sf.PdfDocument _load(Uint8List bytes, {String? password}) {
   }
 }
 
-bool _latin(String s) => RegExp(r'^[\x20-\x7e -ÿ]*$').hasMatch(s);
+/// Alphabet latin occidental : le seul des polices standard d'un PDF.
+bool isWinAnsi(String s) => RegExp('^[\n\u0020-\u007e\u00a0-\u00ff€‘’“”–—…•]*\$').hasMatch(s);
 
-/// Police standard (latin) ou police intégrée (Inter) pour les autres alphabets.
-sf.PdfFont _font(String text, double size, Uint8List? ttf, {bool bold = false}) {
-  if (_latin(text) || ttf == null) {
-    return sf.PdfStandardFont(sf.PdfFontFamily.helvetica, size, style: bold ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
+/// Rectangle en fractions → points de la page affichée.
+Rect scaled(Rect r, Size v) => Rect.fromLTWH(r.left * v.width, r.top * v.height, r.width * v.width, r.height * v.height);
+
+/// Dessine dans le repère de la page telle qu'on la voit, même si elle est pivotée.
+void upright(sf.PdfPage page, void Function(sf.PdfGraphics g, Size view) draw) {
+  final g = page.graphics;
+  final ps = page.size;
+  final quarter = page.rotation.index;
+  final state = g.save();
+  switch (quarter) {
+    case 1:
+      g.translateTransform(0, ps.height);
+      g.rotateTransform(-90);
+    case 2:
+      g.translateTransform(ps.width, ps.height);
+      g.rotateTransform(180);
+    case 3:
+      g.translateTransform(ps.width, 0);
+      g.rotateTransform(90);
   }
-  return sf.PdfTrueTypeFont(ttf, size);
+  draw(g, quarter.isOdd ? Size(ps.height, ps.width) : ps);
+  g.restore(state);
+}
+
+/// Rectangle interne d'une page (champ de formulaire) → fractions de la page affichée.
+Rect viewBox(sf.PdfPage page, Rect r) {
+  final w = page.size.width, h = page.size.height;
+  return switch (page.rotation.index) {
+    1 => Rect.fromLTRB((h - r.bottom) / h, r.left / w, (h - r.top) / h, r.right / w),
+    2 => Rect.fromLTRB((w - r.right) / w, (h - r.bottom) / h, (w - r.left) / w, (h - r.top) / h),
+    3 => Rect.fromLTRB(r.top / h, (w - r.right) / w, r.bottom / h, (w - r.left) / w),
+    _ => Rect.fromLTRB(r.left / w, r.top / h, r.right / w, r.bottom / h),
+  };
+}
+
+/// Texte prêt à dessiner : police standard pour le latin occidental, image pour toutes les autres écritures.
+Future<({Size size, void Function(sf.PdfGraphics g, double x, double y) draw})> _label(String text, double size, Color color, {bool bold = false}) async {
+  if (isWinAnsi(text)) {
+    final font = sf.PdfStandardFont(sf.PdfFontFamily.helvetica, size, style: bold ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
+    final ts = font.measureString(text);
+    final brush = sf.PdfSolidBrush(sf.PdfColor((color.r * 255).round(), (color.g * 255).round(), (color.b * 255).round()));
+    return (size: ts, draw: (g, x, y) => g.drawString(text, font, brush: brush, bounds: Rect.fromLTWH(x, y, ts.width + 2, ts.height)));
+  }
+  final t = await textPng(text, size: size, color: color, bold: bold);
+  final bmp = sf.PdfBitmap(t.png);
+  return (size: Size(t.width, t.height), draw: (g, x, y) => g.drawImage(bmp, Rect.fromLTWH(x, y, t.width, t.height)));
 }
 
 Future<File> protect(File f, String password, File out) async {
   if (password.isEmpty) throw ToolError('noPassword');
-  final doc = _load(await f.readAsBytes());
+  final doc = loadForDrawing(await f.readAsBytes());
   try {
     doc.security.algorithm = sf.PdfEncryptionAlgorithm.aesx256Bit;
     doc.security.userPassword = password;
@@ -334,34 +377,30 @@ Future<File> protect(File f, String password, File out) async {
   }
 }
 
-Future<File> watermark(File f, Map<String, Object?> o, File out, Uint8List? ttf) async {
-  final doc = _load(await f.readAsBytes());
+Future<File> watermark(File f, Map<String, Object?> o, File out) async {
+  final doc = loadForDrawing(await f.readAsBytes());
   try {
     final text = '${o['text'] ?? ''}'.trim().isEmpty ? ' ' : '${o['text']}';
     final size = (o['size'] as num?)?.toDouble() ?? 48;
     final opacity = ((o['opacity'] as num?)?.toDouble() ?? 25) / 100;
-    final font = _font(text, size, ttf, bold: true);
-    final brush = sf.PdfSolidBrush(sf.PdfColor(115, 115, 128));
+    final label = await _label(text, size, const Color(0xFF737380), bold: true);
+    final ts = label.size;
     for (var i = 0; i < doc.pages.count; i++) {
-      final page = doc.pages[i];
-      final g = page.graphics;
-      final ps = page.size;
-      final ts = font.measureString(text);
-      final state = g.save();
-      g.setTransparency(opacity);
-      switch (o['position']) {
-        case 'diagonal':
-          g.translateTransform(ps.width / 2, ps.height / 2);
-          g.rotateTransform(-math.atan2(ps.height, ps.width) * 180 / math.pi);
-          g.drawString(text, font, brush: brush, bounds: Rect.fromLTWH(-ts.width / 2, -ts.height / 2, ts.width, ts.height));
-        case 'top':
-          g.drawString(text, font, brush: brush, bounds: Rect.fromLTWH((ps.width - ts.width) / 2, 30, ts.width, ts.height));
-        case 'bottom':
-          g.drawString(text, font, brush: brush, bounds: Rect.fromLTWH((ps.width - ts.width) / 2, ps.height - ts.height - 30, ts.width, ts.height));
-        default:
-          g.drawString(text, font, brush: brush, bounds: Rect.fromLTWH((ps.width - ts.width) / 2, (ps.height - ts.height) / 2, ts.width, ts.height));
-      }
-      g.restore(state);
+      upright(doc.pages[i], (g, v) {
+        g.setTransparency(opacity);
+        switch (o['position']) {
+          case 'diagonal':
+            g.translateTransform(v.width / 2, v.height / 2);
+            g.rotateTransform(-math.atan2(v.height, v.width) * 180 / math.pi);
+            label.draw(g, -ts.width / 2, -ts.height / 2);
+          case 'top':
+            label.draw(g, (v.width - ts.width) / 2, 30);
+          case 'bottom':
+            label.draw(g, (v.width - ts.width) / 2, v.height - ts.height - 30);
+          default:
+            label.draw(g, (v.width - ts.width) / 2, (v.height - ts.height) / 2);
+        }
+      });
     }
     await out.writeAsBytes(await doc.save());
     return out;
@@ -370,29 +409,47 @@ Future<File> watermark(File f, Map<String, Object?> o, File out, Uint8List? ttf)
   }
 }
 
-Future<File> pageNumbers(File f, Map<String, Object?> o, String pageWord, File out, Uint8List? ttf) async {
-  final doc = _load(await f.readAsBytes());
+/// Logo en filigrane sur toutes les pages ; [o] : opacity, position, scale (largeur en % de la page).
+Future<File> watermarkImage(File f, Uint8List png, double aspect, Map<String, Object?> o, File out) async {
+  final doc = loadForDrawing(await f.readAsBytes());
+  try {
+    final bmp = sf.PdfBitmap(png);
+    final diagonal = o['position'] == 'diagonal';
+    for (var i = 0; i < doc.pages.count; i++) {
+      upright(doc.pages[i], (g, v) {
+        g.setTransparency(((o['opacity'] as num?)?.toDouble() ?? 25) / 100);
+        final w = math.min(v.width * ((o['scale'] as num?)?.toDouble() ?? 30) / 100, v.height * 0.94 * aspect), h = w / aspect;
+        final y = switch (o['position']) { 'top' => 0.03 * v.height, 'bottom' => 0.97 * v.height - h, _ => (v.height - h) / 2 };
+        g.drawImage(bmp, Rect.fromLTWH((v.width - w) / 2, diagonal ? (v.height - h) / 2 : y, w, h));
+      });
+    }
+    await out.writeAsBytes(await doc.save());
+    return out;
+  } finally {
+    doc.dispose();
+  }
+}
+
+Future<File> pageNumbers(File f, Map<String, Object?> o, String pageWord, File out) async {
+  final doc = loadForDrawing(await f.readAsBytes());
   try {
     final start = (o['start'] as num?)?.toInt() ?? 1;
     final count = doc.pages.count;
     final total = count + start - 1;
-    const size = 11.0, margin = 24.0;
-    final brush = sf.PdfSolidBrush(sf.PdfColor(51, 51, 64));
+    const margin = 24.0;
     final pos = '${o['position'] ?? 'bottom-center'}'.split('-');
     for (var i = 0; i < count; i++) {
       final n = start + i;
-      final label = switch (o['style']) {
+      final label = await _label(switch (o['style']) {
         'n-of-total' => '$n / $total',
         'page-n' => pageWord.replaceAll('{n}', '$n'),
         _ => '$n',
-      };
-      final font = _font(label, size, ttf);
-      final page = doc.pages[i];
-      final ps = page.size;
-      final ts = font.measureString(label);
-      final x = pos[1] == 'left' ? margin : pos[1] == 'right' ? ps.width - margin - ts.width : (ps.width - ts.width) / 2;
-      final y = pos[0] == 'top' ? margin : ps.height - margin - ts.height;
-      page.graphics.drawString(label, font, brush: brush, bounds: Rect.fromLTWH(x, y, ts.width + 2, ts.height));
+      }, 11, const Color(0xFF333340));
+      final ts = label.size;
+      upright(doc.pages[i], (g, v) {
+        final x = pos[1] == 'left' ? margin : pos[1] == 'right' ? v.width - margin - ts.width : (v.width - ts.width) / 2;
+        label.draw(g, x, pos[0] == 'top' ? margin : v.height - margin - ts.height);
+      });
     }
     await out.writeAsBytes(await doc.save());
     return out;
@@ -401,18 +458,35 @@ Future<File> pageNumbers(File f, Map<String, Object?> o, String pageWord, File o
   }
 }
 
-/// Signature PNG placée en fraction de page (origine en haut à gauche).
-Future<File> sign(File f, Uint8List png, ({int page, double x, double y, double w, double aspect}) place, String? dateText, File out) async {
-  final doc = _load(await f.readAsBytes());
+typedef Initials = ({Uint8List png, double aspect, String corner});
+
+/// Signature PNG placée en fraction de page (origine en haut à gauche), et paraphe sur les autres pages.
+Future<File> sign(File f, Uint8List? png, ({int page, double x, double y, double w, double aspect}) place, String? dateText, File out, {Initials? initials}) async {
+  final doc = loadForDrawing(await f.readAsBytes());
   try {
-    final page = doc.pages[math.min(place.page, doc.pages.count - 1)];
-    final ps = page.size;
-    final w = place.w * ps.width, h = w / place.aspect;
-    final x = place.x * ps.width, y = place.y * ps.height;
-    page.graphics.drawImage(sf.PdfBitmap(png), Rect.fromLTWH(x, y, w, h));
-    if (dateText != null && dateText.isNotEmpty) {
-      final font = sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 9);
-      page.graphics.drawString(dateText, font, brush: sf.PdfSolidBrush(sf.PdfColor(51, 51, 64)), bounds: Rect.fromLTWH(x, y + h + 2, w * 2, 12));
+    final signed = math.min(place.page, doc.pages.count - 1);
+    if (png != null) {
+      upright(doc.pages[signed], (g, v) {
+        final w = place.w * v.width, h = w / place.aspect;
+        final x = place.x * v.width, y = place.y * v.height;
+        g.drawImage(sf.PdfBitmap(png), Rect.fromLTWH(x, y, w, h));
+        if (dateText != null && dateText.isNotEmpty) {
+          final font = sf.PdfStandardFont(sf.PdfFontFamily.helvetica, 9);
+          g.drawString(dateText, font, brush: sf.PdfSolidBrush(sf.PdfColor(51, 51, 64)), bounds: Rect.fromLTWH(x, y + h + 2, math.max(w * 2, 80), 12));
+        }
+      });
+    }
+    if (initials != null) {
+      final bmp = sf.PdfBitmap(initials.png);
+      for (var i = 0; i < doc.pages.count; i++) {
+        if (png != null && i == signed) continue;
+        upright(doc.pages[i], (g, v) {
+          // Hauteur d'un paraphe manuscrit : environ 9 mm, sans dépasser 18 % de la largeur.
+          final w = math.min(0.18 * v.width, 26 * initials.aspect), h = w / initials.aspect;
+          final x = switch (initials.corner) { 'bottom-left' => 24.0, 'bottom-center' => (v.width - w) / 2, _ => v.width - 24 - w };
+          g.drawImage(bmp, Rect.fromLTWH(x, v.height - 20 - h, w, h));
+        });
+      }
     }
     await out.writeAsBytes(await doc.save());
     return out;

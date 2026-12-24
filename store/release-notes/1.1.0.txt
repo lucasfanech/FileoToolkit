@@ -1,0 +1,136 @@
+<fr-FR>
+23 nouveaux outils :
+• PDF : annoter, remplir un formulaire, aplatir, rendre un scan cherchable, extraire le texte, modifier les métadonnées, signatures enregistrées et paraphes
+• Images : flouter ou pixeliser une zone, assembler des photos, convertir les RAW
+• Vidéo et audio : pivoter, recadrer, changer la vitesse, fusionner, sous-titrer
+• Archives : ZIP avec mot de passe, RAR et 7z
+• IA : interroger un document, extraire une facture, résumer un audio, corriger un texte
+</fr-FR>
+<en-US>
+23 new tools:
+• PDF: annotate, fill in forms, flatten, make scans searchable, extract text, edit metadata, saved signatures and initials
+• Images: blur or pixelate an area, combine photos, convert RAW
+• Video and audio: rotate, crop, change speed, merge, subtitles
+• Archives: password-protected ZIP, RAR and 7z
+• AI: ask a document, extract invoice data, summarize audio, correct a text
+</en-US>
+<en-GB>
+23 new tools:
+• PDF: annotate, fill in forms, flatten, make scans searchable, extract text, edit metadata, saved signatures and initials
+• Images: blur or pixelate an area, combine photos, convert RAW
+• Video and audio: rotate, crop, change speed, merge, subtitles
+• Archives: password-protected ZIP, RAR and 7z
+• AI: ask a document, extract invoice data, summarise audio, correct a text
+</en-GB>
+<es-ES>
+23 herramientas nuevas:
+• PDF: anotar, rellenar formularios, aplanar, buscar en escaneos, extraer texto, editar metadatos, firmas guardadas e iniciales
+• Imágenes: difuminar o pixelar una zona, unir fotos, convertir RAW
+• Vídeo y audio: girar, recortar, cambiar la velocidad, unir, subtítulos
+• Archivos: ZIP con contraseña, RAR y 7z
+• IA: preguntar a un documento, extraer una factura, resumir un audio, corregir un texto
+</es-ES>
+<es-419>
+23 herramientas nuevas:
+• PDF: anotar, llenar formularios, aplanar, buscar en escaneos, extraer texto, editar metadatos, firmas guardadas e iniciales
+• Imágenes: difuminar o pixelar una zona, unir fotos, convertir RAW
+• Video y audio: girar, recortar, cambiar la velocidad, unir, subtítulos
+• Archivos: ZIP con contraseña, RAR y 7z
+• IA: preguntar a un documento, extraer una factura, resumir un audio, corregir un texto
+</es-419>
+<pt-BR>
+23 novas ferramentas:
+• PDF: anotar, preencher formulários, achatar, pesquisar em digitalizações, extrair texto, editar metadados, assinaturas salvas e rubricas
+• Imagens: desfocar ou pixelar uma área, juntar fotos, converter RAW
+• Vídeo e áudio: girar, recortar, mudar a velocidade, unir, legendas
+• Arquivos: ZIP com senha, RAR e 7z
+• IA: perguntar a um documento, extrair uma fatura, resumir um áudio, corrigir um texto
+</pt-BR>
+<de-DE>
+23 neue Tools:
+• PDF: kommentieren, Formulare ausfüllen, reduzieren, Scans durchsuchbar machen, Text extrahieren, Metadaten bearbeiten, gespeicherte Unterschriften und Paraphen
+• Bilder: Bereiche verpixeln, Fotos kombinieren, RAW umwandeln
+• Video und Audio: drehen, zuschneiden, Tempo ändern, verbinden, Untertitel
+• Archive: ZIP mit Passwort, RAR und 7z
+• KI: Dokument befragen, Rechnung auslesen, Audio zusammenfassen, Text korrigieren
+</de-DE>
+<ru-RU>
+23 новых инструмента:
+• PDF: заметки, заполнение форм, сведение слоёв, поиск по сканам, извлечение текста, метаданные, сохранённые подписи и инициалы
+• Изображения: размытие области, объединение фото, конвертация RAW
+• Видео и аудио: поворот, обрезка кадра, скорость, склейка, субтитры
+• Архивы: ZIP с паролем, RAR и 7z
+• ИИ: вопросы к документу, данные из счёта, краткое содержание аудио, правка текста
+</ru-RU>
+<ar>
+23 أداة جديدة:
+• PDF: إضافة ملاحظات، تعبئة النماذج، تسطيح، جعل المستند الممسوح قابلاً للبحث، استخراج النص، تعديل البيانات الوصفية، توقيعات محفوظة وأحرف أولى
+• الصور: تمويه منطقة، دمج الصور، تحويل RAW
+• الفيديو والصوت: تدوير، اقتصاص، تغيير السرعة، دمج، ترجمة نصية
+• الأرشيف: ZIP بكلمة مرور، وRAR و7z
+• الذكاء الاصطناعي: اسأل مستندًا، استخراج بيانات فاتورة، تلخيص صوت، تصحيح نص
+</ar>
+<hi-IN>
+23 नए टूल:
+• PDF: नोट जोड़ें, फ़ॉर्म भरें, फ़्लैटन करें, स्कैन को खोजने योग्य बनाएँ, टेक्स्ट निकालें, मेटाडेटा बदलें, सेव किए हस्ताक्षर और इनिशियल
+• इमेज: किसी हिस्से को धुंधला करें, फ़ोटो जोड़ें, RAW बदलें
+• वीडियो और ऑडियो: घुमाएँ, क्रॉप करें, गति बदलें, जोड़ें, सबटाइटल
+• आर्काइव: पासवर्ड वाला ZIP, RAR और 7z
+• AI: दस्तावेज़ से पूछें, इनवॉइस का डेटा निकालें, ऑडियो का सारांश, टेक्स्ट सुधारें
+</hi-IN>
+<bn-BD>
+23টি নতুন টুল:
+• PDF: টীকা যোগ, ফর্ম পূরণ, ফ্ল্যাটেন, স্ক্যানে খোঁজা, টেক্সট বের করা, মেটাডেটা সম্পাদনা, সংরক্ষিত স্বাক্ষর ও আদ্যক্ষর
+• ছবি: কোনো অংশ ঝাপসা করা, ছবি জোড়া, RAW কনভার্ট
+• ভিডিও ও অডিও: ঘোরানো, ক্রপ, গতি বদল, জোড়া, সাবটাইটেল
+• আর্কাইভ: পাসওয়ার্ডসহ ZIP, RAR ও 7z
+• AI: নথিকে প্রশ্ন, ইনভয়েসের তথ্য, অডিওর সারাংশ, লেখা সংশোধন
+</bn-BD>
+<ur>
+23 نئے ٹولز:
+• PDF: نوٹ لگائیں، فارم بھریں، فلیٹن کریں، اسکین میں تلاش، متن نکالیں، میٹا ڈیٹا بدلیں، محفوظ دستخط اور مختصر دستخط
+• تصاویر: کسی حصے کو دھندلا کریں، تصاویر جوڑیں، RAW بدلیں
+• ویڈیو اور آڈیو: گھمائیں، کراپ، رفتار بدلیں، جوڑیں، سب ٹائٹلز
+• آرکائیو: پاس ورڈ والا ZIP، RAR اور 7z
+• AI: دستاویز سے پوچھیں، انوائس کا ڈیٹا، آڈیو کا خلاصہ، متن کی درستی
+</ur>
+<id>
+23 alat baru:
+• PDF: beri anotasi, isi formulir, ratakan, buat pindaian bisa dicari, ambil teks, ubah metadata, tanda tangan tersimpan dan paraf
+• Gambar: buramkan area, gabungkan foto, konversi RAW
+• Video dan audio: putar, potong bingkai, ubah kecepatan, gabungkan, subtitle
+• Arsip: ZIP dengan kata sandi, RAR dan 7z
+• AI: tanya dokumen, ambil data faktur, ringkas audio, koreksi teks
+</id>
+<ja-JP>
+新しいツールを23個追加：
+• PDF：注釈、フォーム入力、フラット化、スキャンの検索対応、テキスト抽出、メタデータ編集、署名の保存とイニシャル
+• 画像：一部をぼかす・モザイク、写真の結合、RAW 変換
+• 動画と音声：回転、切り抜き、速度変更、結合、字幕
+• アーカイブ：パスワード付き ZIP、RAR と 7z
+• AI：文書に質問、請求書のデータ抽出、音声の要約、文章の校正
+</ja-JP>
+<zh-CN>
+新增 23 款工具：
+• PDF：批注、填写表单、扁平化、扫描件可搜索、提取文字、编辑元数据、保存签名和小签
+• 图片：局部模糊或马赛克、拼接照片、转换 RAW
+• 视频和音频：旋转、裁剪、变速、合并、字幕
+• 压缩包：带密码的 ZIP、RAR 和 7z
+• AI：向文档提问、提取发票数据、音频摘要、文字校对
+</zh-CN>
+<tr-TR>
+23 yeni araç:
+• PDF: not ekleme, form doldurma, düzleştirme, taramada arama, metin çıkarma, meta veri düzenleme, kayıtlı imzalar ve paraf
+• Görseller: bir alanı bulanıklaştırma, fotoğraf birleştirme, RAW dönüştürme
+• Video ve ses: döndürme, kırpma, hız değiştirme, birleştirme, altyazı
+• Arşivler: parolalı ZIP, RAR ve 7z
+• Yapay zekâ: belgeye soru sorma, fatura verisi, ses özeti, metin düzeltme
+</tr-TR>
+<vi>
+23 công cụ mới:
+• PDF: chú thích, điền biểu mẫu, làm phẳng, tìm kiếm trong bản quét, trích văn bản, sửa siêu dữ liệu, lưu chữ ký và ký nháy
+• Ảnh: làm mờ một vùng, ghép ảnh, chuyển đổi RAW
+• Video và âm thanh: xoay, cắt khung, đổi tốc độ, ghép, phụ đề
+• Tệp nén: ZIP có mật khẩu, RAR và 7z
+• AI: hỏi tài liệu, trích dữ liệu hóa đơn, tóm tắt âm thanh, sửa văn bản
+</vi>

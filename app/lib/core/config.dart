@@ -18,7 +18,7 @@ class Config {
   static const admobRewarded = String.fromEnvironment('FILEO_ADMOB_REWARDED',
       defaultValue: _release ? 'ca-app-pub-3147810181691109/7505861900' : 'ca-app-pub-3940256099942544/5224354917');
   static const contactEmail = String.fromEnvironment('FILEO_CONTACT', defaultValue: 'contact@alpinecode.tech');
-  static const version = '1.0.4';
+  static const version = '1.1.0';
 
   /// Taille maximale traitée sur l'appareil (Mo) : gratuit / Premium.
   static const localMaxMbFree = 500;

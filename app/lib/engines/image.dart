@@ -2,10 +2,12 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image/image.dart' as img;
 
+import 'text_image.dart';
 import 'types.dart';
 
 /// Images sur l'appareil : paquet `image` (Dart pur, dans un isolat) et
@@ -273,4 +275,146 @@ Future<({Uint8List jpg, int w, int h})> asJpeg(InFile f) async {
   }
   final im = await decode(f);
   return (jpg: await encode(im, 'jpg', quality: 90), w: im.width, h: im.height);
+}
+
+/* ---------- Masquer une zone ---------- */
+
+/// Floute, pixelise ou noircit des zones, données en fraction de l'image. Le détail d'origine est réellement perdu :
+/// la zone est réduite à quelques points avant d'être agrandie. L'image est réencodée sans ses métadonnées.
+Future<OutFile> redact(InFile f, Directory dir, String base, List<Rect> zones, Map<String, Object?> o) async {
+  final src = await decode(f);
+  final effect = '${o['effect'] ?? 'pixelate'}';
+  final strength = (o['strength'] as num?)?.toDouble() ?? 60;
+  final res = await Isolate.run(() => redactImage(src, zones, effect, strength));
+  final to = sameFormat(f.ext);
+  return _write(dir, '${base}_hidden.$to', await encode(res, to, quality: 92));
+}
+
+img.Image redactImage(img.Image src, List<Rect> zones, String effect, double strength) {
+  final im = img.Image.from(src, noAnimation: true).convert(format: img.Format.uint8, numChannels: src.hasAlpha ? 4 : 3);
+  im.textData = null;
+  for (final z in zones) {
+    final x = math.max(0, (z.left * im.width).floor()), y = math.max(0, (z.top * im.height).floor());
+    final w = math.min(im.width - x, (z.width * im.width).ceil()), h = math.min(im.height - y, (z.height * im.height).ceil());
+    if (w < 1 || h < 1) continue;
+    if (effect == 'black') {
+      img.fillRect(im, x1: x, y1: y, x2: x + w - 1, y2: y + h - 1, color: img.ColorRgba8(0, 0, 0, 255), alphaBlend: false);
+      continue;
+    }
+    // Au plus 24 blocs sur le petit côté, au moins 3 : illisible même au réglage le plus léger.
+    final blocks = (24 - 21 * (strength - 10) / 90).round();
+    final cell = math.max(2.0, math.min(w, h) / blocks);
+    final small = img.copyResize(img.copyCrop(im, x: x, y: y, width: w, height: h),
+        width: math.max(1, (w / cell).round()), height: math.max(1, (h / cell).round()), interpolation: img.Interpolation.average);
+    final big = img.copyResize(small, width: w, height: h, interpolation: effect == 'blur' ? img.Interpolation.cubic : img.Interpolation.nearest);
+    img.compositeImage(im, big, dstX: x, dstY: y, blend: img.BlendMode.direct);
+  }
+  return im;
+}
+
+/* ---------- Assembler des images ---------- */
+
+/// Un téléphone garde moins d'images en mémoire qu'un ordinateur : 30 Mpx, soit une affiche A3 à 200 dpi et plus.
+const _maxSide = 16000, _maxArea = 30000000;
+
+/// Place de chaque image, dans la même unité que [sizes].
+({List<Rect> cells, double width, double height}) combineLayout(List<Size> sizes, String layout, int columns, double gap) {
+  double median(Iterable<double> v) => (v.toList()..sort())[(v.length - 1) ~/ 2];
+  final cells = <Rect>[];
+  var w = 0.0, h = 0.0;
+  if (layout == 'vertical') {
+    w = sizes.map((s) => s.width).reduce(math.max);
+    for (final s in sizes) {
+      final ch = w * s.height / s.width;
+      cells.add(Rect.fromLTWH(0, h, w, ch));
+      h += ch + gap;
+    }
+    h -= gap;
+  } else if (layout == 'grid') {
+    final cols = math.min(math.max(1, columns), sizes.length), rows = (sizes.length / cols).ceil();
+    final cw = median(sizes.map((s) => s.width)), ch = cw / median(sizes.map((s) => s.width / s.height));
+    for (final (i, s) in sizes.indexed) {
+      final k = math.min(cw / s.width, ch / s.height), iw = s.width * k, ih = s.height * k;
+      cells.add(Rect.fromLTWH((i % cols) * (cw + gap) + (cw - iw) / 2, (i ~/ cols) * (ch + gap) + (ch - ih) / 2, iw, ih));
+    }
+    w = cols * (cw + gap) - gap;
+    h = rows * (ch + gap) - gap;
+  } else {
+    h = sizes.map((s) => s.height).reduce(math.max);
+    for (final s in sizes) {
+      final cw = h * s.width / s.height;
+      cells.add(Rect.fromLTWH(w, 0, cw, h));
+      w += cw + gap;
+    }
+    w -= gap;
+  }
+  return (cells: cells, width: w, height: h);
+}
+
+/// [labels] : « Avant » et « Après », pour la disposition avant/après.
+Future<OutFile> combine(List<InFile> files, Directory dir, String base, Map<String, Object?> o, List<String> labels, Progress p, bool Function() cancelled) async {
+  final parts = <({Uint8List bytes, int w, int h})>[];
+  for (final (i, f) in files.indexed) {
+    if (cancelled()) throw ToolError('cancelled');
+    parts.add(await _forCanvas(f));
+    p((i + 1) / files.length * 0.6);
+  }
+  final layout = '${o['layout'] ?? 'vertical'}';
+  final l = combineLayout([for (final x in parts) Size(x.w.toDouble(), x.h.toDouble())], layout, (o['columns'] as num?)?.toInt() ?? 2, (o['gap'] as num?)?.toDouble() ?? 0);
+  final k = [1.0, _maxSide / l.width, _maxSide / l.height, math.sqrt(_maxArea / (l.width * l.height))].reduce(math.min);
+  final width = math.max(1, (l.width * k).round()), height = math.max(1, (l.height * k).round());
+  final black = o['background'] == 'black';
+  final size = math.max(14.0, height * 0.045);
+  final badges = layout == 'before-after' ? [for (final x in labels.take(parts.length)) await badgePng(x, size)] : const <Uint8List>[];
+  final png = o['to'] == 'png';
+  final cells = l.cells;
+  final bytes = await Isolate.run(() {
+    final c = img.Image(width: width, height: height)..clear(black ? img.ColorRgb8(0, 0, 0) : img.ColorRgb8(255, 255, 255));
+    for (final (i, x) in parts.indexed) {
+      final im = img.decodeImage(x.bytes);
+      if (im == null) return null;
+      final z = cells[i];
+      final w = math.max(1, (z.width * k).round()), h = math.max(1, (z.height * k).round());
+      final s = img.copyResize(im.convert(numChannels: im.hasAlpha ? 4 : 3), width: w, height: h, interpolation: w < im.width ? img.Interpolation.average : img.Interpolation.cubic);
+      img.compositeImage(c, s, dstX: (z.left * k).round(), dstY: (z.top * k).round());
+    }
+    for (final (i, b) in badges.indexed) {
+      img.compositeImage(c, img.decodePng(b)!, dstX: (cells[i].left * k + size * 0.6).round(), dstY: (size * 0.6).round());
+    }
+    return png ? img.encodePng(c, level: 6) : img.encodeJpg(c, quality: 92);
+  });
+  if (bytes == null) throw ToolError('unprocessable_file');
+  p(1);
+  return _write(dir, '${base}_combined.${png ? 'png' : 'jpg'}', bytes);
+}
+
+/// JPEG, ou PNG quand l'image est transparente : le fond choisi se voit alors au travers.
+Future<({Uint8List bytes, int w, int h})> _forCanvas(InFile f) async {
+  if (const {'jpg', 'jpeg', 'heic', 'heif', 'bmp', 'tiff'}.contains(f.ext)) {
+    final j = await asJpeg(f);
+    return (bytes: j.jpg, w: j.w, h: j.h);
+  }
+  final im = await decode(f);
+  final alpha = im.hasAlpha;
+  return (bytes: await encode(im, alpha ? 'png' : 'jpg', quality: 95), w: im.width, h: im.height);
+}
+
+/// Logo ou image à poser sur un PDF : PNG d'au plus 1600 px, avec ses proportions.
+Future<({Uint8List png, double aspect})> logoPng(InFile f) async {
+  final im = await decode(f);
+  final png = await Isolate.run(() {
+    final k = 1600 / math.max(im.width, im.height);
+    return img.encodePng(k < 1 ? img.copyResize(im, width: (im.width * k).round(), interpolation: img.Interpolation.average) : im);
+  });
+  return (png: png, aspect: im.width / im.height);
+}
+
+/// Aperçu JPEG d'au plus 1400 px, orientation appliquée.
+Future<({Uint8List jpg, double aspect})> preview(InFile f) async {
+  final im = await decode(f);
+  final jpg = await Isolate.run(() {
+    final k = 1400 / math.max(im.width, im.height);
+    return img.encodeJpg(_flatten(k < 1 ? img.copyResize(im, width: (im.width * k).round(), interpolation: img.Interpolation.average) : im), quality: 85);
+  });
+  return (jpg: jpg, aspect: im.width / im.height);
 }

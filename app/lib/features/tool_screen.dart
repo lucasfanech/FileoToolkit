@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:exif/exif.dart';
@@ -14,18 +15,29 @@ import '../core/i18n.dart';
 import '../core/sniff.dart';
 import '../core/state.dart';
 import '../engines/ai.dart' as ai;
+import '../engines/archive.dart' as archive;
+import '../engines/image.dart' as image;
 import '../engines/info.dart';
+import '../engines/pdf.dart' show Initials;
+import '../engines/pdftools.dart' show Mark;
 import '../engines/qr.dart' as qr;
 import '../engines/types.dart';
 import '../ui/options.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'job_screen.dart';
+import 'panels/annotate.dart';
+import 'panels/form_fill.dart';
+import 'panels/meta_panel.dart';
 import 'panels/pdf_pages.dart';
 import 'panels/qr_panel.dart';
+import 'panels/redact.dart';
 import 'panels/signature.dart';
 
-const _reorderable = {'pdf.merge', 'pdf.from-images', 'archive.zip'};
+const _reorderable = {'pdf.merge', 'pdf.from-images', 'archive.zip', 'image.combine', 'video.merge', 'audio.merge'};
+/// Outils qui n'ont de sens qu'à partir de deux fichiers.
+const _needsTwo = {'pdf.merge', 'image.combine', 'video.merge', 'audio.merge'};
+const _passwords = {'pdf.protect', 'pdf.unlock', 'archive.extract', 'archive.zip'};
 const infoTools = {'file.info', 'image.metadata', 'qr.scan'};
 
 class ToolScreen extends ConsumerStatefulWidget {
@@ -49,6 +61,15 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
   Uint8List? _sigPng;
   Placement? _sigPlace;
   String? _sigDate;
+  Initials? _initials;
+  List<Mark> _marks = const [];
+  List<Rect> _zones = const [];
+  Map<int, Object> _form = const {};
+  int _fields = 0;
+  ({Uint8List png, double aspect})? _logo;
+  final _paste = TextEditingController();
+  /// Augmente quand les options sont préremplies depuis le fichier (métadonnées).
+  int _revision = 0;
   final _qr = QrState();
   // Outils d'information
   bool _busy = false;
@@ -64,16 +85,21 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
     super.initState();
     if (tool != null) {
       if (tool!.isServerOnly) _useServer = true;
-      // Outils IA : langue du résumé et langue cible = langue de l'interface par défaut.
+      // Outils IA : langue de la réponse et langue cible = langue de l'interface par défaut.
       final lang = ref.read(settingsProvider).lang;
-      for (final key in const ['target', 'lang']) {
-        if (tool!.options.any((o) => o.key == key)) _values[key] = lang;
-      }
+      if (tool!.options.any((o) => o.key == 'lang')) _values['lang'] = lang;
+      if (tool!.id == 'ai.translate') _values['target'] = lang;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(settingsProvider.notifier).used(tool!.id);
         _add(widget.initial);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _paste.dispose();
+    super.dispose();
   }
 
   Future<void> _add(List<InFile> files) async {
@@ -87,8 +113,46 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
       _files.addAll(ok.take(tool!.maxFiles == 1 ? 1 : room));
       _pages = {};
       _order = null;
+      _marks = const [];
+      _zones = const [];
+      _form = const {};
+      _fields = 0;
+      _sigPng = null;
+      _initials = null;
+      // RAR et 7z passent par nos serveurs ; les autres archives s'ouvrent ici.
+      if (tool!.id == 'archive.extract' && _files.isNotEmpty) _useServer = archive.needsServer(_files.first);
+      if (tool!.id == 'document.convert' && _files.isNotEmpty) {
+        final to = documentTargets(_files.first.mime);
+        if (to.isNotEmpty && !to.contains(_values['to'])) _values['to'] = to.first;
+      }
+      if (tool!.id == 'ai.subtitles' && _files.isNotEmpty && !_isVideo(_files.first)) _values['output'] = 'srt';
     });
     if (infoTools.contains(tool!.id) && _files.isNotEmpty) _runInfo();
+  }
+
+  static bool _isVideo(InFile f) => f.mime?.startsWith('video/') ?? false;
+
+  /// Coller un texte plutôt que choisir un fichier.
+  Future<void> _useText() async {
+    final s = _paste.text.trim();
+    if (s.isEmpty) return;
+    final dir = await Directory.systemTemp.createTemp('text');
+    final f = File('${dir.path}/text.txt');
+    await f.writeAsString(s);
+    await _add([InFile(f, 'text.txt', 'text/plain', 'txt')]);
+  }
+
+  Future<void> _pickLogo() async {
+    final f = await pickFiles(multiple: false);
+    if (f.isEmpty || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final l = await image.logoPng(f.first);
+      if (mounted) setState(() => _logo = l);
+    } on Object {
+      if (mounted) toast(context, t('errors.unsupported'));
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _pick() async => _add(await pickFiles(multiple: tool!.maxFiles > 1));
@@ -130,7 +194,12 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
     if (id == 'pdf.protect' && (_password.isEmpty || !_passwordOk)) return t(_password.isEmpty ? 'errors.noPassword' : 'opt.password.mismatch');
     if (id == 'pdf.unlock' && _password.isEmpty) return t('errors.noPassword');
     if (id == 'pdf.pages' && _pages.isEmpty) return t('tool.selectPages');
-    if (id == 'pdf.sign' && _sigPng == null) return t('errors.noSignature');
+    if (id == 'pdf.sign' && _sigPng == null && _initials == null) return t('errors.noSignature');
+    if (id == 'pdf.fill-form' && _fields == 0) return t('errors.no_form');
+    if (id == 'pdf.watermark' && _values['kind'] == 'image' && _logo == null) return t('errors.no_image');
+    if (id == 'image.redact' && _zones.isEmpty) return t('errors.no_zone');
+    if (id == 'ai.ask' && '${_values['question'] ?? ''}'.trim().isEmpty) return t('errors.no_question');
+    if (id == 'video.burn-subtitles' && !_files.any(_isVideo)) return t('burn.hint');
     if (!_useServer) {
       final me = ref.read(sessionProvider).me;
       final max = (me?.isPremium ?? false) ? Config.localMaxMbPremium : Config.localMaxMbFree;
@@ -150,11 +219,15 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
       return;
     }
     final o = {..._values};
-    if (const {'pdf.protect', 'pdf.unlock', 'archive.extract'}.contains(tool!.id)) o['password'] = _password;
+    if (_passwords.contains(tool!.id)) o['password'] = _password;
     final extra = <String, Object?>{
       if (tool!.id == 'pdf.pages') 'pages': (_pages.toList()..sort()),
       if (tool!.id == 'pdf.organize' && _order != null) 'order': _order,
-      if (tool!.id == 'pdf.sign') ...{'signature': _sigPng, 'place': _sigPlace, 'date': _sigDate},
+      if (tool!.id == 'pdf.sign') ...{'signature': _sigPng, 'place': _sigPlace, 'date': _sigDate, 'initials': _initials},
+      if (tool!.id == 'pdf.annotate') 'marks': _marks,
+      if (tool!.id == 'pdf.fill-form') 'form': _form,
+      if (tool!.id == 'pdf.watermark') 'logo': _logo,
+      if (tool!.id == 'image.redact') 'zones': _zones,
       if (tool!.id == 'pdf.compress') 'target2mb': _target2mb,
       if (tool!.id == 'qr.generate') ...{'qrData': _qr.data, 'qrStyle': _qr.style, 'qrFormat': _qr.format},
     };
@@ -188,7 +261,7 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
         PrivacyBanner(
           server: _useServer,
           text: tool_.engine == 'workers-ai'
-              ? t(tool_.id == 'ai.transcribe' ? 'tool.aiAudio' : 'tool.ai')
+              ? t(speechTools.contains(tool_.id) ? 'tool.aiAudio' : 'tool.ai')
               : _useServer ? t('tool.server') : (tool_.canUseServer && !_useServer ? t('tool.local') : privacy),
         ),
         const SizedBox(height: 14),
@@ -198,6 +271,13 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
           QrPanel(t: t, state: _qr, onChanged: () => setState(() {}))
         else
           _filesSection(context, tool_),
+        if (_files.isEmpty && tool_.id == 'video.burn-subtitles') Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('burn.hint'), style: tt.bodySmall)),
+        if (_files.isEmpty && tool_.id == 'ai.rewrite') ...[
+          const SizedBox(height: 16),
+          TextField(controller: _paste, minLines: 4, maxLines: 10, maxLength: ai.translateMaxChars, decoration: InputDecoration(labelText: t('rewrite.paste'), counterText: '', alignLabelWithHint: true), onChanged: (_) => setState(() {})),
+          const SizedBox(height: 10),
+          OutlinedButton(onPressed: _paste.text.trim().isEmpty ? null : _useText, child: Text(t('rewrite.use'))),
+        ],
         if (tool_.id == 'qr.scan') ...[
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: _scanCamera, icon: const Icon(Icons.qr_code_scanner_rounded), label: Text(t('qr.scan.camera'))),
@@ -210,13 +290,16 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: FilledButton.icon(
-                onPressed: _start,
+                onPressed: _ready(tool_.id) ? _start : null,
                 icon: Icon(toolIcon(tool_.icon)),
                 label: Text(tool_.id == 'qr.generate' ? t('qr.export') : t('tools.${tool_.id}.name')),
               ),
             ),
     );
   }
+
+  /// Le bouton reste gris tant que l'outil n'a pas de quoi travailler ; les autres oublis sont expliqués au toucher.
+  bool _ready(String id) => !(_needsTwo.contains(id) && _files.length < 2) && !(id == 'pdf.annotate' && !_marks.any((m) => m.png != null || m.box.height > 0 && (m.type.name != 'text' || m.text.trim().isNotEmpty)));
 
   Widget _filesSection(BuildContext context, Tool tool) {
     final p = context.pal;
@@ -239,7 +322,8 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
     Widget row(int i) {
       final f = _files[i];
       return Padding(
-        key: ValueKey(f.file.path),
+        // Le même fichier peut être ajouté deux fois : la clé est l'entrée, pas son chemin.
+        key: ObjectKey(f),
         padding: const EdgeInsets.only(bottom: 8),
         child: Tile(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -301,13 +385,40 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
           key: ValueKey(_files.first.file.path),
           file: _files.first,
           t: t,
-          onChanged: (png, place, date) => setState(() {
+          onChanged: (png, place, date, initials) => setState(() {
+            _initials = initials;
             _sigPng = png;
             _sigPlace = place;
             _sigDate = date;
           }),
         )
       else ...[
+        if (tool.id == 'pdf.annotate')
+          AnnotatePanel(key: ValueKey(_files.first.file.path), file: _files.first, t: t, onChanged: (m) => setState(() => _marks = m)),
+        if (tool.id == 'pdf.fill-form') ...[
+          FormFillPanel(
+            key: ValueKey(_files.first.file.path), file: _files.first, t: t,
+            onChanged: (v, n) => setState(() {
+              _form = v;
+              _fields = n;
+            }),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (tool.id == 'image.redact') ...[
+          RedactPanel(key: ValueKey(_files.first.file.path), file: _files.first, t: t, effect: '${_values['effect']}', onChanged: (z) => setState(() => _zones = z)),
+          const SizedBox(height: 16),
+        ],
+        if (tool.id == 'pdf.metadata') ...[
+          MetaPanel(
+            key: ValueKey(_files.first.file.path), file: _files.first, t: t,
+            onLoaded: (m) => setState(() {
+              _values.addAll(m);
+              _revision++;
+            }),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (tool.id == 'pdf.compress') ...[
           Text(t('opt.level'), style: tt.titleMedium),
           const SizedBox(height: 10),
@@ -349,12 +460,12 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        if (const {'pdf.protect', 'pdf.unlock', 'archive.extract'}.contains(tool.id)) ...[
+        if (_passwords.contains(tool.id)) ...[
           const SizedBox(height: 6),
           PasswordFields(
             t: t,
             confirm: tool.id == 'pdf.protect',
-            hint: t(tool.id == 'pdf.protect' ? 'opt.password.protectHint' : tool.id == 'pdf.unlock' ? 'opt.password.unlockHint' : 'opt.password.archiveHint'),
+            hint: t(tool.id == 'pdf.protect' ? 'opt.password.protectHint' : tool.id == 'pdf.unlock' ? 'opt.password.unlockHint' : tool.id == 'archive.zip' ? 'opt.password.zipHint' : 'opt.password.archiveHint'),
             onChanged: (pw, ok) => setState(() {
               _password = pw;
               _passwordOk = ok;
@@ -365,10 +476,18 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
         if (hasOptions) ...[
           Text(t('tool.options'), style: tt.titleMedium),
           const SizedBox(height: 12),
-          OptionsForm(tool: tool, t: t, values: _values, server: _useServer, onChanged: (k, v) => setState(() => _values[k] = v)),
+          OptionsForm(
+            tool: tool, t: t, values: _values, server: _useServer, revision: _revision,
+            only: {
+              if (tool.id == 'document.convert') 'to': documentTargets(_files.first.mime),
+              if (tool.id == 'ai.subtitles' && !_isVideo(_files.first)) 'output': const ['srt'],
+            },
+            onChanged: (k, v) => setState(() => _values[k] = v),
+          ),
+          if (tool.id == 'pdf.watermark' && _values['kind'] == 'image') LogoPicker(t: t, png: _logo?.png, busy: _busy, onPick: _pickLogo),
         ],
       ],
-      if (tool.canUseServer && !tool.isServerOnly)
+      if (tool.canUseServer && !tool.isServerOnly && tool.id != 'archive.extract')
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Tile(
@@ -389,17 +508,19 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
             ),
           ),
         ),
-      if (_aiHint(tool) case final hint?)
+      if (_hint(tool) case final hint?)
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(hint, style: tt.bodySmall?.copyWith(color: p.muted))),
     ];
   }
 
-  /// Précision sous les options des outils IA (plafonds, conseils).
-  String? _aiHint(Tool tool) => switch (tool.id) {
-        'ai.ocr' => t('ai.ocrNote'),
-        'ai.summarize' => t('ai.textLimit', {'n': ai.summaryMaxChars}),
-        'ai.translate' => t('ai.textLimit', {'n': ai.translateMaxChars}),
-        'ai.transcribe' => t('ai.audioLimit'),
+  /// Précision sous les options (plafonds, conseils).
+  String? _hint(Tool tool) => switch (tool.id) {
+        'ai.ocr' || 'pdf.ocr' => t('ai.ocrNote'),
+        'video.burn-subtitles' => t('burn.hint'),
+        'document.convert' when _values['to'] == 'csv' => t('doc.csvHint'),
+        'pdf.metadata' when _values['action'] == 'erase' => t('meta.eraseHint'),
+        final id when speechTools.contains(id) => t('ai.audioLimit'),
+        final id when tool.engine == 'workers-ai' => t('ai.textLimit', {'n': ai.textLimitOf(id)}),
         _ => null,
       };
 
