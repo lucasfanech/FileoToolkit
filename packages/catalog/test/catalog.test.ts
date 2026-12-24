@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalog, findTool, isServerTool, runsOnVps, runsOnWorkersAi, toolsFor, validateOptions } from "../src/index.js";
+import { catalog, documentTargets, findTool, isServerTool, runsOnVps, runsOnWorkersAi, toolsFor, validateOptions } from "../src/index.js";
 
 describe("catalogue", () => {
   it("a des identifiants uniques", () => {
@@ -21,7 +21,7 @@ describe("catalogue", () => {
   });
 
   it("envoie les outils IA texte et son vers Workers AI, jamais vers le VPS", () => {
-    for (const id of ["ai.summarize", "ai.translate", "ai.transcribe"]) {
+    for (const id of ["ai.summarize", "ai.translate", "ai.transcribe", "ai.ask", "ai.rewrite", "ai.extract-data", "ai.subtitles", "ai.summarize-audio"]) {
       const t = findTool(catalog, id)!;
       expect(runsOnWorkersAi(t), id).toBe(true);
       expect(runsOnVps(t), id).toBe(false);
@@ -62,6 +62,19 @@ describe("outils locaux", () => {
 
   it("refuse d'envoyer un outil local au serveur", () => {
     expect(isServerTool(findTool(catalog, "pdf.merge")!)).toBe(false);
+  });
+
+  it("n'utilise le serveur pour les archives que sur Android", () => {
+    expect(toolsFor(catalog, "web").find((t) => t.id === "archive.extract")!.execution).toBe("local");
+    expect(toolsFor(catalog, "android").find((t) => t.id === "archive.extract")!.execution).toBe("local_or_server");
+    expect(runsOnVps(findTool(catalog, "archive.extract")!)).toBe(true);
+  });
+
+  it("garde un document dans sa famille", () => {
+    expect(documentTargets("application/vnd.oasis.opendocument.text")).toEqual(["docx"]);
+    expect(documentTargets("text/csv")).toEqual(["xlsx", "ods"]);
+    expect(documentTargets("application/vnd.ms-powerpoint")).toEqual(["pptx", "odp"]);
+    expect(documentTargets("application/pdf")).toEqual([]);
   });
 
   it("réserve le scanner à Android", () => {

@@ -18,18 +18,25 @@ function hidden(toolId: string, o: Opts): string[] {
     case "pdf.protect": case "pdf.unlock": case "archive.extract": return ["password"];
     case "qr.generate": return ["type", "format"];
     // Langue du résumé : celle de l'interface.
-    case "ai.summarize": return ["lang"];
+    case "ai.summarize": case "ai.summarize-audio": case "ai.ask": return ["lang"];
+    case "archive.zip": return ["password"];
+    case "pdf.metadata": return o.action === "erase" ? ["title", "author", "subject", "keywords"] : [];
+    case "pdf.watermark": return o.kind === "image" ? ["text", "size"] : ["scale"];
+    case "image.redact": return o.effect === "black" ? ["strength"] : [];
+    case "image.combine": return o.layout === "grid" ? [] : ["columns"];
   }
   return [];
 }
 
 const has = (t: T, k: string) => t(k) !== k;
-const SLIDERS = new Set(["quality", "opacity"]);
+const SLIDERS = new Set(["quality", "opacity", "scale", "strength", "focus"]);
 
-export function Options({ tool, t, value, onChange, extra, setExtra, estimate }: {
+export function Options({ tool, t, value, onChange, extra, setExtra, estimate, only }: {
   tool: Tool; t: T; value: Opts; onChange: (o: Opts) => void;
   extra: Record<string, any>; setExtra: (e: Record<string, any>) => void;
   estimate?: (level: string) => string | null;
+  /** Valeurs utiles d'une option selon le fichier (formats de sortie d'un document). */
+  only?: Record<string, string[]>;
 }) {
   const hide = new Set(hidden(tool.id, value));
   const set = (k: string, v: string | number | boolean) => onChange({ ...value, [k]: v });
@@ -66,11 +73,11 @@ export function Options({ tool, t, value, onChange, extra, setExtra, estimate }:
         </fieldset>
       )}
 
-      {(tool.id === "pdf.protect" || tool.id === "pdf.unlock" || tool.id === "archive.extract") && (
+      {(tool.id === "pdf.protect" || tool.id === "pdf.unlock" || tool.id === "archive.extract" || tool.id === "archive.zip") && (
         <div class="space-y-3">
           <div>
             <label class="label" for="pw">{t("opt.password")}</label>
-            <input id="pw" type="password" autocomplete={tool.id === "pdf.protect" ? "new-password" : "off"} class="field" value={String(value.password ?? "")} onInput={(e) => set("password", e.currentTarget.value)} />
+            <input id="pw" type="password" autocomplete={tool.id === "pdf.protect" || tool.id === "archive.zip" ? "new-password" : "off"} class="field" value={String(value.password ?? "")} onInput={(e) => set("password", e.currentTarget.value)} />
           </div>
           {tool.id === "pdf.protect" && (
             <div>
@@ -79,11 +86,11 @@ export function Options({ tool, t, value, onChange, extra, setExtra, estimate }:
               {extra.confirm && extra.confirm !== value.password && <p class="mt-1 text-label-md text-danger-ink">{t("opt.password.mismatch")}</p>}
             </div>
           )}
-          <p class="text-label-md text-muted">{t(tool.id === "pdf.protect" ? "opt.password.protectHint" : tool.id === "pdf.unlock" ? "opt.password.unlockHint" : "opt.password.archiveHint")}</p>
+          <p class="text-label-md text-muted">{t(tool.id === "pdf.protect" ? "opt.password.protectHint" : tool.id === "pdf.unlock" ? "opt.password.unlockHint" : tool.id === "archive.zip" ? "opt.password.zipHint" : "opt.password.archiveHint")}</p>
         </div>
       )}
 
-      {fields.map(([k, spec]) => <Field key={k} name={k} spec={spec} t={t} value={value[k]} onChange={(v) => set(k, v)} toolId={tool.id} />)}
+      {fields.map(([k, spec]) => <Field key={k} name={k} spec={only?.[k] && spec.type === "enum" ? { ...spec, values: only[k] } : spec} t={t} value={value[k]} onChange={(v) => set(k, v)} toolId={tool.id} />)}
     </div>
   );
 }
@@ -97,7 +104,7 @@ function Field({ name, spec, t, value, onChange, toolId }: { name: string; spec:
   if (spec.type === "enum") {
     // Langues : leur nom dans la langue elle-même.
     const native = (v: string) => (name === "target" || name === "lang" ? LANGS.find((l) => l.code === v)?.native : undefined);
-    const opts = spec.values.map((v) => ({ value: v, label: native(v) ?? (has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : v.toUpperCase()) }));
+    const opts = spec.values.map((v) => ({ value: v, label: native(v) ?? (has(t, `optv.${name}.${v}`) ? t(`optv.${name}.${v}`) : name === "rotate" ? `${v}°` : name === "speed" ? `${v}×` : v.toUpperCase()) }));
     if (opts.length <= 6 && opts.every((o) => o.label.length < 28)) {
       return (
         <div>
@@ -138,6 +145,14 @@ function Field({ name, spec, t, value, onChange, toolId }: { name: string; spec:
         <input id={id} type="number" inputMode="numeric" min={spec.min} max={spec.max} class="field" value={Number(value)}
           onInput={(e) => { const n = parseInt(e.currentTarget.value, 10); if (!Number.isNaN(n)) onChange(Math.min(spec.max, Math.max(spec.min, n))); }} />
         {hint && <p class="mt-1 text-label-sm text-muted">{hint}</p>}
+      </div>
+    );
+  }
+  if (name === "question") {
+    return (
+      <div>
+        <label class="label" for={id}>{label}</label>
+        <textarea id={id} dir="auto" rows={3} maxLength={spec.maxLength} class="field" value={String(value ?? "")} placeholder={hint ?? undefined} onInput={(e) => onChange(e.currentTarget.value)} />
       </div>
     );
   }

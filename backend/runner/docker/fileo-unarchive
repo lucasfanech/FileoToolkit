@@ -1,0 +1,53 @@
+#!/bin/bash
+# Extrait /work/in.<rar|7z|zip> et reconditionne le contenu dans /work/out.zip (un seul fichier à renvoyer).
+# Le mot de passe éventuel est lu dans /work/pw : il ne passe ni par la commande docker, ni par les journaux.
+# Codes de sortie : 0 = réussi, 3 = mot de passe absent ou faux, 4 = contenu trop volumineux, 1 = archive illisible.
+set -u
+MAX_BYTES=$((1024 * 1024 * 1024))
+MAX_ENTRIES=20000
+in="$1"
+pw=""
+[ -f /work/pw ] && pw="$(cat /work/pw)" && rm -f /work/pw
+log=/tmp/log
+dir=/work/x
+mkdir -p "$dir" || exit 1
+# Aucun fichier ne peut dépasser la limite, même si l'archive ment sur les tailles annoncées.
+ulimit -f $((MAX_BYTES / 1024))
+
+is_password_error() { grep -qiE 'wrong password|incorrect password|encrypted archive' "$log"; }
+stop() { is_password_error && exit 3; exit 1; }
+
+# 1. Taille annoncée, avant d'écrire quoi que ce soit (bombe de décompression).
+case "$in" in
+  *.rar)
+    unrar lt -p"${pw:--}" "$in" >/tmp/list 2>"$log" </dev/null || stop
+    read -r total entries locked < <(awk '/^ +Name: / {n++} /^ +Size: / {s += $2} /^ +Flags: .*encrypted/ {e++} END {printf "%.0f %d %d\n", s, n, e}' /tmp/list)
+    ;;
+  *)
+    7zz l -slt -p"$pw" "$in" >/tmp/list 2>"$log" </dev/null || { cat /tmp/list >>"$log"; stop; }
+    read -r total entries locked < <(awk '/^----------$/ {on=1; next} on && /^Path = / {n++} on && /^Size = / {s += $3} on && /^Encrypted = \+/ {e++} END {printf "%.0f %d %d\n", s, n, e}' /tmp/list)
+    ;;
+esac
+[ "${entries:-0}" -gt 0 ] || stop
+[ "$total" -le "$MAX_BYTES" ] && [ "$entries" -le "$MAX_ENTRIES" ] || exit 4
+[ "${locked:-0}" -gt 0 ] && [ -z "$pw" ] && exit 3
+
+# 2. Extraction.
+case "$in" in
+  *.rar) unrar x -idq -y -o+ -p"${pw:--}" "$in" "$dir/" >"$log" 2>&1 </dev/null ;;
+  *) 7zz x -y -bd -bb0 -p"$pw" -o"$dir" "$in" >"$log" 2>&1 </dev/null ;;
+esac
+code=$?
+if [ $code -ne 0 ]; then
+  # Un mot de passe faux se voit parfois seulement à une somme de contrôle erronée.
+  [ "${locked:-0}" -gt 0 ] && exit 3
+  stop
+fi
+
+# 3. Ni lien symbolique ni fichier spécial dans le résultat ; tout doit être relisible.
+find "$dir" ! -type f ! -type d -delete
+chmod -R u+rwX "$dir"
+[ "$(du -sb "$dir" | cut -f1)" -le $((MAX_BYTES + 64 * 1024 * 1024)) ] || exit 4
+[ -n "$(find "$dir" -mindepth 1 -print -quit)" ] || exit 1
+cd "$dir" && zip -q -r -1 /work/out.zip . >/dev/null 2>&1 || exit 1
+cd /work && rm -rf "$dir"

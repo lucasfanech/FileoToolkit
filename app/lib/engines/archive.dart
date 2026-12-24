@@ -7,7 +7,8 @@ import 'types.dart';
 
 /// Archives sur l'appareil : ZIP (création, extraction, mot de passe ZipCrypto/AES), TAR, GZ.
 
-Future<OutFile> zip(List<InFile> files, Directory dir, String name, String level) async {
+/// [password] : chiffrement AES-256 (7-Zip, WinRAR, Fileo ; pas l'Explorateur Windows).
+Future<OutFile> zip(List<InFile> files, Directory dir, String name, String level, [String password = '']) async {
   final path = '${dir.path}/$name';
   final lv = switch (level) { 'store' => 0, 'max' => 9, _ => 6 };
   final used = <String>{};
@@ -15,7 +16,7 @@ Future<OutFile> zip(List<InFile> files, Directory dir, String name, String level
     for (final f in files) (f.file.path, _unique(f.name, used)),
   ];
   await Isolate.run(() async {
-    final enc = ZipFileEncoder()..create(path, level: lv);
+    final enc = ZipFileEncoder(password: password.isEmpty ? null : password)..create(path, level: lv);
     for (final e in entries) {
       await enc.addFile(File(e.$1), e.$2, lv);
     }
@@ -35,9 +36,11 @@ String _unique(String name, Set<String> used) {
   return n;
 }
 
+/// RAR et 7z ne s'ouvrent pas sur l'appareil : le serveur en fait un ZIP, déballé ensuite ici.
+bool needsServer(InFile f) => f.ext == 'rar' || f.ext == '7z';
+
 /// Extrait dans `[dir]/<base>/` et renvoie les fichiers (chemins relatifs dans le nom).
 Future<List<OutFile>> extract(InFile f, Directory dir, String base, String? password) async {
-  if (f.ext == 'rar' || f.ext == '7z') throw ToolError('rarAndroid');
   final dest = Directory('${dir.path}/$base')..createSync(recursive: true);
   final ext = f.ext;
   final src = f.file.path;

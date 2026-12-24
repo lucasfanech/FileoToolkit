@@ -7,6 +7,7 @@ import '../core/i18n.dart';
 import '../core/services.dart';
 import '../core/email_auth.dart';
 import '../core/state.dart';
+import '../engines/types.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'email_auth_sheet.dart';
@@ -52,6 +53,7 @@ Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) => _sheet(co
 
 /// Connexion demandée avant une tâche serveur. Renvoie true si une session existe ensuite.
 Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
+  final error = ValueNotifier<String?>(null);
   final r = await _sheet<bool>(context, Consumer(builder: (context, ref, _) {
     final t = ref.watch(tProvider);
     final loading = ref.watch(sessionProvider).loading;
@@ -64,15 +66,17 @@ Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
         const SizedBox(height: 8),
         Text(t('modal.login.sub'), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.pal.muted), textAlign: TextAlign.center),
         const SizedBox(height: 20),
+        ValueListenableBuilder(valueListenable: error, builder: (_, e, _) => _SheetError(e)),
         FilledButton.icon(
           onPressed: loading
               ? null
               : () async {
+                  error.value = null;
                   try {
                     final me = await ref.read(sessionProvider.notifier).signInGoogle();
                     if (me != null && context.mounted) Navigator.pop(context, true);
                   } on Object catch (e) {
-                    if (context.mounted) toast(context, errorText(t, e));
+                    if (context.mounted) error.value = errorText(t, e);
                   }
                 },
           icon: loading ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.account_circle_rounded),
@@ -95,11 +99,12 @@ Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
           onPressed: loading
               ? null
               : () async {
+                  error.value = null;
                   try {
                     await ref.read(sessionProvider.notifier).ensure();
                     if (context.mounted) Navigator.pop(context, true);
                   } on Object catch (e) {
-                    if (context.mounted) toast(context, errorText(t, e));
+                    if (context.mounted) error.value = errorText(t, e);
                   }
                 },
           child: Text(t('modal.login.guest')),
@@ -108,6 +113,29 @@ Future<bool> showLoginSheet(BuildContext context, WidgetRef ref) async {
     );
   }));
   return r ?? false;
+}
+
+/// Erreur affichée dans la fenêtre : un message en bas de l'écran resterait caché derrière elle.
+class _SheetError extends StatelessWidget {
+  const _SheetError(this.message);
+  final String? message;
+  @override
+  Widget build(BuildContext context) {
+    final m = message;
+    if (m == null) return const SizedBox.shrink();
+    final p = context.pal;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.error_outline_rounded, size: 20, color: p.dangerInk),
+          const SizedBox(width: 8),
+          Expanded(child: Text(m, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: p.dangerInk))),
+        ]),
+      ),
+    );
+  }
 }
 
 enum RewardChoice { watched, premium, none }
@@ -129,16 +157,21 @@ class _RewardSheet extends ConsumerStatefulWidget {
 
 class _RewardSheetState extends ConsumerState<_RewardSheet> {
   bool _waiting = false;
+  String? _error;
 
   Future<void> _watch() async {
     final t = ref.read(tProvider);
-    final me = await ref.read(sessionProvider.notifier).ensure();
-    final before = me.rewardCredits;
-    final earned = await Ads.instance.showRewarded(me.id);
-    if (!earned) {
-      if (mounted) toast(context, t('errors.generic'));
+    setState(() => _error = null);
+    final int before;
+    try {
+      final me = await ref.read(sessionProvider.notifier).ensure();
+      before = me.rewardCredits;
+      if (!await Ads.instance.showRewarded(me.id)) throw ToolError('generic');
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = errorText(t, e));
       return;
     }
+    if (!mounted) return;
     setState(() => _waiting = true);
     // AdMob prévient l'API (SSV) : on attend le crédit quelques secondes.
     for (var i = 0; i < 10; i++) {
@@ -182,6 +215,7 @@ class _RewardSheetState extends ConsumerState<_RewardSheet> {
             Text(t('modal.reward.wait')),
           ])
         else ...[
+          _SheetError(_error),
           FilledButton.icon(onPressed: _watch, icon: const Icon(Icons.play_arrow_rounded), label: Text(t('modal.reward.watch'))),
           const SizedBox(height: 10),
           OutlinedButton.icon(

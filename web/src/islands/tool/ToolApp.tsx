@@ -14,14 +14,27 @@ import { Organize, PageSelect, type PageOrder } from "./PdfPages";
 import { Signature, type SignatureValue } from "./Signature";
 import { QrGenerator, QrScanner } from "./Qr";
 import { FileInfoView, MetadataView } from "./Info";
+import { Annotate } from "./Annotate";
+import { FormFill } from "./FormFill";
+import { MetaPanel } from "./MetaPanel";
+import { pickPng } from "./PageStage";
+import { Redact } from "./Redact";
+import { documentTargets } from "../../../../packages/catalog/src/index.ts";
 
 interface Props { toolId: string; lang: LangCode; strings: Dict; preset?: Opts; accept?: string }
 type Phase = "select" | "ready" | "processing" | "done" | "error";
 interface Item { file: File; kind: Sniffed | null }
 
 const MEDIA = /^(video|audio)\./;
-const REORDER = new Set(["pdf.merge", "pdf.from-images", "archive.zip"]);
+const REORDER = new Set(["pdf.merge", "pdf.from-images", "archive.zip", "image.combine", "video.merge", "audio.merge"]);
+/** Outils qui n'ont de sens qu'à partir de deux fichiers. */
+const NEEDS_TWO = new Set(["pdf.merge", "image.combine", "video.merge", "audio.merge"]);
+const SPEECH = new Set(["ai.transcribe", "ai.subtitles", "ai.summarize-audio"]);
+const SRT = "application/x-subrip";
+const isVideo = (x: Item) => !!x.kind?.mime.startsWith("video/");
 const AUTO_INFO = new Set(["image.metadata", "file.info", "qr.scan"]);
+/** Longueur de texte prise en compte par outil IA (alignée sur l'API). */
+const TEXT_LIMIT: Record<string, number> = { "ai.summarize": 60_000, "ai.ask": 60_000, "ai.extract-data": 60_000, "ai.translate": 30_000, "ai.rewrite": 30_000 };
 type Stage = "local" | "engine" | "upload" | "queued" | "running" | "extract" | "audio" | "ai";
 
 export default function ToolApp({ toolId, lang, strings, preset, accept }: Props) {
@@ -30,7 +43,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   const [items, setItems] = useState<Item[]>([]);
   const [phase, setPhase] = useState<Phase>("select");
   // Outils IA : langue du résumé et langue cible = langue de l'interface par défaut.
-  const [opts, setOpts] = useState<Opts>(() => defaults(tool, { ...(tool.options.target ? { target: lang } : {}), ...(tool.options.lang ? { lang } : {}), ...(preset ?? {}) }));
+  const [opts, setOpts] = useState<Opts>(() => defaults(tool, { ...(tool.id === "ai.translate" ? { target: lang } : {}), ...(tool.options.lang ? { lang } : {}), ...(preset ?? {}) }));
   const [extra, setExtra] = useState<Record<string, any>>({ target2mb: true });
   const [useServer, setUseServer] = useState(tool.execution === "server");
   const [progress, setProgress] = useState({ ratio: 0, label: "", stage: "local" as Stage, queue: 0 });
@@ -68,6 +81,11 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     setItems(next);
     setPhase("ready");
     setOutputs([]);
+    if (tool.id === "document.convert") {
+      const to = documentTargets(next[0].kind!.mime);
+      setOpts((o) => (to.includes(String(o.to)) ? o : { ...o, to: to[0] }));
+    }
+    setExtra((e) => ({ ...e, marks: [], zones: [], form: {}, fields: undefined, order: undefined }));
     if (tool.id === "pdf.pages") setExtra((e) => ({ ...e, pages: [] }));
   };
 
@@ -77,7 +95,14 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     if (!items.length) return false;
     if (tool.id === "pdf.protect") return !!opts.password && extra.confirm === opts.password;
     if (tool.id === "pdf.pages") return (extra.pages ?? []).length > 0;
-    if (tool.id === "pdf.sign") return !!extra.signature?.png;
+    if (tool.id === "pdf.sign") return !!extra.signature?.png || !!extra.signature?.initials;
+    if (tool.id === "pdf.annotate") return (extra.marks ?? []).some((m: any) => m.type !== "text" || m.text.trim());
+    if (tool.id === "pdf.fill-form") return (extra.fields ?? 0) > 0;
+    if (tool.id === "pdf.watermark" && opts.kind === "image") return !!extra.logo;
+    if (tool.id === "image.redact") return (extra.zones ?? []).length > 0;
+    if (tool.id === "ai.ask") return !!String(opts.question ?? "").trim();
+    if (tool.id === "video.burn-subtitles") return items.some(isVideo);
+    if (NEEDS_TWO.has(tool.id)) return items.length > 1;
     return true;
   };
 
@@ -98,7 +123,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
     if (!isServer && tooBig) { setError({ code: "tooLargeLocal", params: { max: CONFIG.localMaxMb } }); return; }
     if (isServer && !session.token) { setModal("login"); return; }
     setPhase("processing");
-    setProgress({ ratio: 0, label: "", stage: aiServer ? (tool.id === "ai.transcribe" ? "audio" : "extract") : isServer ? "upload" : "local", queue: 0 });
+    setProgress({ ratio: 0, label: "", stage: aiServer ? (SPEECH.has(tool.id) ? "audio" : "extract") : isServer ? "upload" : "local", queue: 0 });
     setResultText(null);
     setTruncated(false);
     try {
@@ -118,7 +143,25 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
         const base = baseName(it.file.name);
         const step = (stage: Stage, from: number, span: number) => (ratio: number, label?: string) =>
           setProgress((p) => ({ ...p, ratio: from + ratio * span, label: label === "engine" ? t("processing.loadingEngine") : "", stage }));
-        if (tool.id === "ai.transcribe") {
+        const serverOpts: Record<string, unknown> = {};
+        for (const k of Object.keys(tool.options)) if (k in opts) serverOpts[k] = opts[k];
+        if (tool.id === "ai.subtitles" || tool.id === "ai.summarize-audio") {
+          const audio = await A.speechAudio(it.file, step("audio", 0, 0.4));
+          if (ctl.signal.aborted) return;
+          step("ai", 0.45, 0)(0);
+          const r = await runAi(tool.id, { options: serverOpts, audio }, ctl.signal);
+          text = r.text;
+          if (tool.id === "ai.summarize-audio") outs = [A.textFile(`${base}_summary.txt`, r.text), A.textFile(`${base}.txt`, r.transcript ?? "")];
+          else {
+            const srt = A.textFile(`${base}${opts.target === "none" ? "" : `_${opts.target}`}.srt`, r.srt ?? "", SRT);
+            outs = [srt];
+            if (opts.output === "track" && isVideo(it)) {
+              const M = await import("../../engines/media");
+              const v = await M.addSubtitleTrack(it.file, srt.blob, false, step("local", 0.6, 0.4));
+              outs = [{ name: `${base}_subtitles.${v.ext}`, blob: v.blob }, srt];
+            }
+          }
+        } else if (tool.id === "ai.transcribe") {
           const audio = await A.speechAudio(it.file, step("audio", 0, 0.4));
           if (ctl.signal.aborted) return;
           step("ai", 0.45, 0)(0);
@@ -126,22 +169,41 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
           text = r.text;
           outs = [A.textFile(`${base}.txt`, r.text), A.textFile(`${base}.srt`, r.srt ?? "", "application/x-subrip")];
         } else {
-          const max = tool.id === "ai.translate" ? A.TRANSLATE_MAX_CHARS : A.SUMMARY_MAX_CHARS;
-          const src = await A.extractText(it.file, it.kind, max, step("extract", 0, 0.3));
+          const max = tool.id === "ai.translate" || tool.id === "ai.rewrite" ? A.TRANSLATE_MAX_CHARS : A.SUMMARY_MAX_CHARS;
+          // Une facture est souvent une photo ou un scan : lecture du texte ici même, avant l'envoi.
+          const src = await (tool.id === "ai.extract-data" ? A.extractOrRead : A.extractText)(it.file, it.kind, max, step("extract", 0, 0.3), lang);
           setTruncated(src.truncated);
           step("ai", 0.35, 0)(0);
-          const serverOpts: Record<string, unknown> = {};
-          for (const k of Object.keys(tool.options)) if (k in opts) serverOpts[k] = opts[k];
           const r = await runAi(tool.id, { options: serverOpts, text: src.text }, ctl.signal);
           text = r.text;
-          outs = [A.textFile(`${base}_${tool.id === "ai.translate" ? String(opts.target) : "summary"}.txt`, r.text)];
+          if (tool.id === "ai.extract-data") {
+            // BOM : Excel lit alors le CSV en UTF-8.
+            outs = [A.textFile(`${base}.csv`, `\ufeff${r.csv ?? ""}`, "text/csv"), A.textFile(`${base}.json`, r.text, "application/json")];
+          } else if (tool.id === "ai.translate" && it.kind?.mime === SRT) {
+            outs = [A.textFile(`${base}_${opts.target}.srt`, r.text, SRT)];
+          } else {
+            const suffix = { "ai.translate": String(opts.target), "ai.ask": "answer", "ai.rewrite": "edited" }[tool.id] ?? "summary";
+            outs = [A.textFile(`${base}_${suffix}.txt`, r.text)];
+          }
         }
         fetchMe().catch(() => {});
       } else if (isServer) {
-        const it = items[0];
+        const it = items.find(isVideo) ?? items[0];
         const serverOpts: Record<string, unknown> = {};
         for (const k of Object.keys(tool.options)) if (k in opts) serverOpts[k] = opts[k];
-        const { job: j, blob } = await runServerJob(tool.id, it.file, it.kind?.mime ?? it.file.type, serverOpts, (u) => {
+        let file = it.file, mime = it.kind?.mime ?? it.file.type;
+        if (tool.id === "video.burn-subtitles") {
+          // Un seul fichier part au serveur : la piste de sous-titres est d'abord ajoutée à la vidéo, ici.
+          const M = await import("../../engines/media");
+          const srt = items.find((x) => x.kind?.mime === SRT);
+          if (srt) {
+            const v = await M.addSubtitleTrack(it.file, srt.file, true, localProgress);
+            mime = "video/x-matroska";
+            file = new File([v.blob], `${baseName(it.file.name)}.mkv`, { type: mime });
+          } else if (!(await M.hasSubtitles(it.file, localProgress))) throw new ToolError("no_subtitles");
+          if (ctl.signal.aborted) return;
+        }
+        const { job: j, blob } = await runServerJob(tool.id, file, mime, serverOpts, (u) => {
           setProgress({ ratio: u.phase === "upload" ? u.progress : u.progress / 100, label: "", stage: u.phase, queue: u.queuePosition ?? 0 });
         }, ctl.signal);
         setJob(j);
@@ -153,7 +215,7 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
         outs = await runLocal(tool.id, {
           files: items.map((x) => x.file), kinds: items.map((x) => x.kind), options: opts,
           extra: { ...extra, order: extra.order as PageOrder[] | undefined, signature: extra.signature as SignatureValue | undefined },
-          labels: { page: t("common.page") },
+          labels: { page: t("common.page"), before: t("combine.before"), after: t("combine.after") }, lang,
         }, localProgress);
       }
       if (ctl.signal.aborted) return;
@@ -179,11 +241,14 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
   // ---------- Rendu ----------
 
   const where = tool.execution === "server" ? "server" : "local";
-  const notice = aiServer ? t(tool.id === "ai.transcribe" ? "tool.aiAudio" : "tool.ai") : isServer ? t("tool.server") : tool.execution === "local_or_server" ? t("tool.localOrServer") : t("tool.localWeb");
-  const aiHint = tool.id === "ai.ocr" ? t("ai.ocrNote")
-    : tool.id === "ai.summarize" ? t("ai.textLimit", { n: (60_000).toLocaleString(lang) })
-    : tool.id === "ai.translate" ? t("ai.textLimit", { n: (30_000).toLocaleString(lang) })
-    : tool.id === "ai.transcribe" ? t("ai.audioLimit") : null;
+  const notice = aiServer ? t(SPEECH.has(tool.id) ? "tool.aiAudio" : "tool.ai") : isServer ? t("tool.server") : tool.execution === "local_or_server" ? t("tool.localOrServer") : t("tool.localWeb");
+  const textLimit = TEXT_LIMIT[tool.id];
+  const aiHint = tool.id === "ai.ocr" || tool.id === "pdf.ocr" ? t("ai.ocrNote")
+    : textLimit ? t("ai.textLimit", { n: textLimit.toLocaleString(lang) })
+    : SPEECH.has(tool.id) ? t("ai.audioLimit")
+    : tool.id === "video.burn-subtitles" ? t("burn.hint")
+    : tool.id === "document.convert" && opts.to === "csv" ? t("doc.csvHint")
+    : tool.id === "pdf.metadata" && opts.action === "erase" ? t("meta.eraseHint") : null;
   const stageText = (s: Stage) =>
     s === "upload" ? t("processing.uploading") : s === "queued" ? t("processing.waiting") : s === "engine" ? t("processing.loadingEngine")
       : s === "extract" ? t("processing.extracting") : s === "audio" ? t("processing.audio") : s === "ai" ? t("processing.ai")
@@ -217,6 +282,8 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
       {phase === "select" && (
         <>
           {drop}
+          {tool.id === "video.burn-subtitles" && <p class="text-center text-label-md text-muted">{t("burn.hint")}</p>}
+          {tool.id === "ai.rewrite" && <PasteText t={t} onText={(s) => addFiles([new File([s], "text.txt", { type: "text/plain" })])} />}
           {tool.id === "qr.scan" && <QrScanner t={t} files={[]} />}
           {error && <ErrorBox t={t} error={error} />}
         </>
@@ -229,6 +296,10 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
             <input ref={inputRef} type="file" class="sr-only" multiple={multiple} accept={accept ?? acceptFor(tool)} onChange={(e) => { e.currentTarget.files && addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} data-testid="file-input" />
             {tool.id === "pdf.pages" && items[0] && <PageSelect file={items[0].file} t={t} selected={extra.pages ?? []} onChange={(p) => setExtra({ ...extra, pages: p })} />}
             {tool.id === "pdf.organize" && items[0] && <Organize file={items[0].file} t={t} order={extra.order ?? []} onChange={(o) => setExtra({ ...extra, order: o })} />}
+            {tool.id === "pdf.annotate" && items[0] && <Annotate file={items[0].file} t={t} marks={extra.marks ?? []} onChange={(m) => setExtra((e) => ({ ...e, marks: m }))} />}
+            {tool.id === "pdf.fill-form" && items[0] && <FormFill file={items[0].file} t={t} values={extra.form ?? {}} onChange={(v) => setExtra((e) => ({ ...e, form: v }))} onFields={(n) => setExtra((e) => ({ ...e, fields: n }))} />}
+            {tool.id === "pdf.metadata" && items[0] && <MetaPanel file={items[0].file} t={t} lang={lang} onLoaded={(m) => setOpts((o) => ({ ...o, ...m }))} />}
+            {tool.id === "image.redact" && items[0] && <Redact file={items[0].file} kind={items[0].kind} t={t} zones={extra.zones ?? []} effect={String(opts.effect)} onChange={(z) => setExtra((e) => ({ ...e, zones: z }))} />}
             {tool.id === "image.metadata" && items[0] && <MetadataView file={items[0].file} t={t} lang={lang} />}
             {tool.id === "file.info" && items[0] && <FileInfoView file={items[0].file} t={t} lang={lang} />}
             {tool.id === "qr.scan" && <QrScanner t={t} files={items.map((x) => x.file)} />}
@@ -238,9 +309,16 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
               <div class={isServer ? "rounded-2xl bg-server-bg text-server-ink p-3 text-label-md flex gap-2" : "rounded-2xl bg-local-bg text-local-ink p-3 text-label-md flex gap-2"}>
                 <Icon name={isServer ? "cloud_sync" : "verified_user"} class="size-4 mt-0.5" />{notice}
               </div>
-              {tool.id === "pdf.sign" && items[0] && <Signature file={items[0].file} t={t} lang={lang} value={extra.signature} onChange={(s) => setExtra({ ...extra, signature: s })} />}
+              {tool.id === "pdf.sign" && items[0] && <Signature file={items[0].file} t={t} lang={lang} value={extra.signature} onChange={(s) => setExtra((e) => ({ ...e, signature: s }))} />}
+              {tool.id === "pdf.watermark" && opts.kind === "image" && (
+                <div>
+                  <label class="label" for="logo">{t("annot.logo")}</label>
+                  <input id="logo" type="file" accept="image/*,.heic" class="field" data-testid="logo" onChange={async (e) => { const f = e.currentTarget.files?.[0]; if (f) { const logo = await pickPng(f).catch(() => null); setExtra((x) => ({ ...x, logo })); if (!logo) setError({ code: "unsupported" }); } }} />
+                  {extra.logo && <img src={extra.logo.url} alt="" class="mt-2 h-16 rounded border border-outline" />}
+                </div>
+              )}
               {Object.keys(tool.options).length > 0 && (
-                <Options tool={tool} t={t} value={opts} onChange={setOpts} extra={extra} setExtra={setExtra}
+                <Options only={tool.id === "document.convert" && items[0]?.kind ? { to: documentTargets(items[0].kind.mime) } : tool.id === "ai.subtitles" && items[0] && !isVideo(items[0]) ? { output: ["srt"] } : undefined} tool={tool} t={t} value={opts} onChange={setOpts} extra={extra} setExtra={setExtra}
                   estimate={tool.id === "pdf.compress" && items[0] ? (lv) => formatBytes(items[0].file.size * ({ low: 0.7, recommended: 0.35, extreme: 0.15 } as Record<string, number>)[lv], lang) : undefined} />
               )}
               {tool.execution === "local_or_server" && (
@@ -281,10 +359,22 @@ export default function ToolApp({ toolId, lang, strings, preset, accept }: Props
 
       {phase === "done" && (
         <Result t={t} lang={lang} tool={tool} items={items} outputs={outputs} server={isServer} job={job} deleted={deleted} text={resultText} truncated={truncated}
-          onDelete={async () => { if (job) { await deleteJob(job.id).catch(() => {}); setDeleted(true); } }} onAgain={reset} />
+          onDelete={async () => { if (job) { await deleteJob(job.id).catch(() => {}); setDeleted(true); } }} onAgain={reset} onMore={tool.id === "ai.ask" ? () => { setOpts((o) => ({ ...o, question: "" })); setPhase("ready"); } : undefined} />
       )}
 
       {phase === "error" && error && items.length === 0 && <ErrorBox t={t} error={error} />}
+    </div>
+  );
+}
+
+/** Coller un texte plutôt que choisir un fichier. */
+function PasteText({ t, onText }: { t: ReturnType<typeof makeT>; onText: (s: string) => void }) {
+  const [s, setS] = useState("");
+  return (
+    <div class="card p-4 space-y-3">
+      <label class="label" for="paste">{t("rewrite.paste")}</label>
+      <textarea id="paste" dir="auto" rows={6} maxLength={30_000} class="field" value={s} onInput={(e) => setS(e.currentTarget.value)} />
+      <button type="button" class="btn-primary" disabled={!s.trim()} onClick={() => onText(s)} data-testid="use-text">{t("rewrite.use")}</button>
     </div>
   );
 }
@@ -338,9 +428,9 @@ function iconFor(k: Sniffed | null): string {
   return "description";
 }
 
-function Result({ t, lang, tool, items, outputs, server, job, deleted, text, truncated, onDelete, onAgain }: {
+function Result({ t, lang, tool, items, outputs, server, job, deleted, text, truncated, onDelete, onAgain, onMore }: {
   t: ReturnType<typeof makeT>; lang: LangCode; tool: Tool; items: Item[]; outputs: OutFile[]; server: boolean; job: JobView | null; deleted: boolean;
-  text: string | null; truncated: boolean; onDelete: () => void; onAgain: () => void;
+  text: string | null; truncated: boolean; onDelete: () => void; onAgain: () => void; onMore?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -386,7 +476,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, text, tru
             <button type="button" class="btn-outline !py-2" onClick={copy} data-testid="copy"><Icon name={copied ? "check" : "content_copy"} />{copied ? t("common.copied") : t("common.copy")}</button>
           </div>
           <pre data-testid="result-text" dir="auto" class="whitespace-pre-wrap break-words font-sans text-body-md max-h-[28rem] overflow-auto">{text}</pre>
-          {truncated && <p class="text-label-md text-muted">{t("ai.textLimit", { n: (tool.id === "ai.translate" ? 30_000 : 60_000).toLocaleString(lang) })}</p>}
+          {truncated && <p class="text-label-md text-muted">{t("ai.textLimit", { n: (TEXT_LIMIT[tool.id] ?? 60_000).toLocaleString(lang) })}</p>}
         </div>
       )}
       <div class="grid grid-cols-3 gap-3">
@@ -424,6 +514,7 @@ function Result({ t, lang, tool, items, outputs, server, job, deleted, text, tru
           </div>
         </div>
       )}
+      {onMore && <button type="button" class="btn-outline" onClick={onMore} data-testid="ask-again"><Icon name="add" />{t("ai.askAgain")}</button>}
       <button type="button" class="btn-ghost" onClick={onAgain}><Icon name="refresh" />{t("result.again")}</button>
       {ads && (
         <a href={localePath(lang, "/pricing/")} class="flex items-center gap-3 rounded-3xl bg-surface-low border border-outline p-4">

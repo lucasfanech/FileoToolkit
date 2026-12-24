@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09",
-  "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS ou Cloudflare Images), local_or_server. platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
+  "updatedAt": "2026-12-24",
+  "note": "Catalogue partagé site / app / API. execution : local (appareil ou navigateur), server (VPS ou Cloudflare Images), local_or_server. serverOn : plateformes où l'exécution serveur existe (ailleurs, l'outil reste local). platforms : où l'outil apparaît. Les textes traduits (15 langues) sont dans packages/i18n.",
   "tools": [
     {
       "id": "pdf.merge",
@@ -393,6 +393,14 @@
         "ext": "pdf"
       },
       "options": {
+        "kind": {
+          "type": "enum",
+          "values": [
+            "text",
+            "image"
+          ],
+          "default": "text"
+        },
         "text": {
           "type": "string",
           "maxLength": 80,
@@ -419,6 +427,12 @@
           "min": 8,
           "max": 200,
           "default": 48
+        },
+        "scale": {
+          "type": "int",
+          "min": 5,
+          "max": 100,
+          "default": 30
         }
       },
       "icon": "branding_watermark",
@@ -552,6 +566,263 @@
         "android"
       ],
       "popular": true
+    },
+    {
+      "id": "pdf.to-text",
+      "family": "pdf",
+      "name": {
+        "fr": "PDF en texte",
+        "en": "PDF to text"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {},
+      "icon": "article",
+      "slug": "pdf-to-text",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.ocr",
+      "family": "pdf",
+      "name": {
+        "fr": "Rendre un PDF scanné cherchable (OCR)",
+        "en": "Make scanned PDF searchable (OCR)"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "find_in_page",
+      "slug": "ocr-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.annotate",
+      "family": "pdf",
+      "name": {
+        "fr": "Annoter un PDF",
+        "en": "Annotate PDF"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "border_color",
+      "slug": "annotate-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.fill-form",
+      "family": "pdf",
+      "name": {
+        "fr": "Remplir un formulaire PDF",
+        "en": "Fill PDF form"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "flatten": {
+          "type": "bool",
+          "default": false
+        }
+      },
+      "icon": "edit_document",
+      "slug": "fill-pdf-form",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.flatten",
+      "family": "pdf",
+      "name": {
+        "fr": "Aplatir un PDF",
+        "en": "Flatten PDF"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {},
+      "icon": "layers",
+      "slug": "flatten-pdf",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "pdf.metadata",
+      "family": "pdf",
+      "name": {
+        "fr": "Métadonnées d'un PDF",
+        "en": "PDF metadata"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "application/pdf"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/pdf",
+        "ext": "pdf"
+      },
+      "options": {
+        "action": {
+          "type": "enum",
+          "values": [
+            "edit",
+            "erase"
+          ],
+          "default": "edit"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300,
+          "default": ""
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 300,
+          "default": ""
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 300,
+          "default": ""
+        },
+        "keywords": {
+          "type": "string",
+          "maxLength": 500,
+          "default": ""
+        }
+      },
+      "icon": "edit_note",
+      "slug": "pdf-metadata",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "document.convert",
+      "family": "documents",
+      "name": {
+        "fr": "Convertir un document (DOCX, ODT, XLSX, ODS, CSV, PPTX, ODP)",
+        "en": "Convert document (DOCX, ODT, XLSX, ODS, CSV, PPTX, ODP)"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "libreoffice",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.ms-excel",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/rtf",
+          "text/csv"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "docx",
+            "odt",
+            "xlsx",
+            "ods",
+            "csv",
+            "pptx",
+            "odp"
+          ],
+          "default": "odt"
+        }
+      },
+      "timeoutSec": 120,
+      "icon": "swap_horiz",
+      "slug": "convert-document",
+      "platforms": [
+        "web",
+        "android"
+      ]
     },
     {
       "id": "scan.document",
@@ -979,6 +1250,193 @@
       ]
     },
     {
+      "id": "image.raw-convert",
+      "family": "images",
+      "name": {
+        "fr": "Convertir une photo RAW",
+        "en": "Convert RAW photo"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "imagemagick",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "image/x-canon-cr2",
+          "image/x-canon-cr3",
+          "image/x-nikon-nef",
+          "image/x-sony-arw",
+          "image/x-adobe-dng",
+          "image/x-fuji-raf",
+          "image/x-panasonic-rw2",
+          "image/x-olympus-orf",
+          "image/x-pentax-pef",
+          "image/x-samsung-srw"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "image/jpeg",
+        "ext": "jpg"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "jpg",
+            "png",
+            "tiff"
+          ],
+          "default": "jpg"
+        },
+        "quality": {
+          "type": "int",
+          "min": 50,
+          "max": 100,
+          "default": 90
+        }
+      },
+      "timeoutSec": 120,
+      "icon": "raw_on",
+      "slug": "raw-to-jpg",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.redact",
+      "family": "images",
+      "name": {
+        "fr": "Flouter ou pixeliser une zone",
+        "en": "Blur or pixelate an area"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "effect": {
+          "type": "enum",
+          "values": [
+            "pixelate",
+            "blur",
+            "black"
+          ],
+          "default": "pixelate"
+        },
+        "strength": {
+          "type": "int",
+          "min": 10,
+          "max": 100,
+          "default": 60
+        }
+      },
+      "icon": "blur_on",
+      "slug": "blur-image",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "image.combine",
+      "family": "images",
+      "name": {
+        "fr": "Assembler des images",
+        "en": "Combine images"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/avif",
+          "image/heic",
+          "image/heif",
+          "image/gif",
+          "image/bmp",
+          "image/tiff",
+          "image/x-icon",
+          "image/svg+xml"
+        ],
+        "maxFiles": 50
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "layout": {
+          "type": "enum",
+          "values": [
+            "vertical",
+            "horizontal",
+            "grid",
+            "before-after"
+          ],
+          "default": "vertical"
+        },
+        "columns": {
+          "type": "int",
+          "min": 1,
+          "max": 10,
+          "default": 2
+        },
+        "gap": {
+          "type": "int",
+          "min": 0,
+          "max": 200,
+          "default": 0
+        },
+        "background": {
+          "type": "enum",
+          "values": [
+            "white",
+            "black"
+          ],
+          "default": "white"
+        },
+        "to": {
+          "type": "enum",
+          "values": [
+            "jpg",
+            "png"
+          ],
+          "default": "jpg"
+        }
+      },
+      "icon": "grid_on",
+      "slug": "combine-images",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
       "id": "image.remove-background",
       "family": "images",
       "name": {
@@ -1286,6 +1744,243 @@
       ]
     },
     {
+      "id": "video.rotate",
+      "family": "video",
+      "name": {
+        "fr": "Pivoter une vidéo",
+        "en": "Rotate video"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "auto"
+      },
+      "options": {
+        "rotate": {
+          "type": "enum",
+          "values": [
+            "90",
+            "180",
+            "270",
+            "0"
+          ],
+          "default": "90"
+        },
+        "flip": {
+          "type": "enum",
+          "values": [
+            "none",
+            "horizontal",
+            "vertical"
+          ],
+          "default": "none"
+        }
+      },
+      "icon": "rotate_90_degrees_cw",
+      "slug": "rotate-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.speed",
+      "family": "video",
+      "name": {
+        "fr": "Changer la vitesse d'une vidéo",
+        "en": "Change video speed"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "auto"
+      },
+      "options": {
+        "speed": {
+          "type": "enum",
+          "values": [
+            "0.25",
+            "0.5",
+            "0.75",
+            "1.25",
+            "1.5",
+            "2",
+            "4"
+          ],
+          "default": "1.5"
+        }
+      },
+      "icon": "speed",
+      "slug": "change-video-speed",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.crop",
+      "family": "video",
+      "name": {
+        "fr": "Recadrer une vidéo",
+        "en": "Crop video"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "auto"
+      },
+      "options": {
+        "ratio": {
+          "type": "enum",
+          "values": [
+            "1:1",
+            "4:5",
+            "9:16",
+            "16:9",
+            "4:3"
+          ],
+          "default": "1:1"
+        },
+        "focus": {
+          "type": "int",
+          "min": 0,
+          "max": 100,
+          "default": 50
+        }
+      },
+      "icon": "crop",
+      "slug": "crop-video",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.merge",
+      "family": "video",
+      "name": {
+        "fr": "Fusionner des vidéos",
+        "en": "Merge videos"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/x-msvideo",
+          "video/3gpp",
+          "video/mpeg",
+          "video/x-m4v"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "mp4"
+      },
+      "options": {},
+      "icon": "video_library",
+      "slug": "merge-videos",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "video.burn-subtitles",
+      "family": "video",
+      "name": {
+        "fr": "Incruster des sous-titres",
+        "en": "Burn subtitles into video"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "ffmpeg",
+      "access": "account",
+      "inputs": {
+        "mime": [
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "application/x-subrip"
+        ],
+        "maxFiles": 2
+      },
+      "output": {
+        "mime": "video/mp4",
+        "ext": "mp4"
+      },
+      "options": {
+        "subSize": {
+          "type": "enum",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "default": "medium"
+        }
+      },
+      "timeoutSec": 900,
+      "icon": "movie_edit",
+      "slug": "burn-subtitles",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
       "id": "audio.convert",
       "family": "audio",
       "name": {
@@ -1454,6 +2149,160 @@
       ]
     },
     {
+      "id": "audio.merge",
+      "family": "audio",
+      "name": {
+        "fr": "Fusionner des fichiers audio",
+        "en": "Merge audio files"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 50
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "to": {
+          "type": "enum",
+          "values": [
+            "mp3",
+            "m4a",
+            "wav"
+          ],
+          "default": "mp3"
+        }
+      },
+      "icon": "queue_music",
+      "slug": "merge-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.normalize",
+      "family": "audio",
+      "name": {
+        "fr": "Normaliser le volume",
+        "en": "Normalize audio volume"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "loudness": {
+          "type": "enum",
+          "values": [
+            "-14",
+            "-16",
+            "-23"
+          ],
+          "default": "-16"
+        }
+      },
+      "icon": "equalizer",
+      "slug": "normalize-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "audio.speed",
+      "family": "audio",
+      "name": {
+        "fr": "Changer la vitesse d'un audio",
+        "en": "Change audio speed"
+      },
+      "execution": "local",
+      "priority": "V2",
+      "enabled": true,
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/aac",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/flac",
+          "audio/ogg",
+          "audio/opus",
+          "audio/webm",
+          "audio/aiff",
+          "audio/x-aiff",
+          "audio/amr"
+        ],
+        "maxFiles": 20
+      },
+      "output": {
+        "mime": "application/octet-stream",
+        "ext": "auto"
+      },
+      "options": {
+        "speed": {
+          "type": "enum",
+          "values": [
+            "0.5",
+            "0.75",
+            "1.25",
+            "1.5",
+            "1.75",
+            "2",
+            "3"
+          ],
+          "default": "1.5"
+        }
+      },
+      "icon": "speed",
+      "slug": "change-audio-speed",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
       "id": "archive.zip",
       "family": "archives",
       "name": {
@@ -1482,6 +2331,11 @@
             "max"
           ],
           "default": "normal"
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 128,
+          "default": ""
         }
       },
       "icon": "folder_zip",
@@ -1498,9 +2352,14 @@
         "fr": "Extraire une archive (ZIP, RAR, 7z, TAR)",
         "en": "Extract archive (ZIP, RAR, 7z, TAR)"
       },
-      "execution": "local",
+      "execution": "local_or_server",
       "priority": "MVP",
       "enabled": true,
+      "engine": "unarchive",
+      "access": "account",
+      "serverOn": [
+        "android"
+      ],
       "inputs": {
         "mime": [
           "application/zip",
@@ -1525,6 +2384,7 @@
           "default": ""
         }
       },
+      "timeoutSec": 300,
       "icon": "unarchive",
       "slug": "extract-archive",
       "platforms": [
@@ -1757,7 +2617,8 @@
           "application/pdf",
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           "text/plain",
-          "text/markdown"
+          "text/markdown",
+          "application/x-subrip"
         ],
         "maxFiles": 1
       },
@@ -1842,6 +2703,300 @@
       ]
     },
     {
+      "id": "ai.ask",
+      "family": "ai",
+      "name": {
+        "fr": "Poser une question à un document",
+        "en": "Ask a document"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "text/plain",
+          "text/markdown"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "question": {
+          "type": "string",
+          "maxLength": 500,
+          "default": ""
+        },
+        "lang": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 90,
+      "icon": "forum",
+      "slug": "ask-document",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.extract-data",
+      "family": "ai",
+      "name": {
+        "fr": "Extraire les données d'une facture",
+        "en": "Extract invoice data"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "image/heif"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/csv",
+        "ext": "csv"
+      },
+      "options": {},
+      "timeoutSec": 90,
+      "icon": "receipt_long",
+      "slug": "extract-invoice-data",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.subtitles",
+      "family": "ai",
+      "name": {
+        "fr": "Créer des sous-titres",
+        "en": "Create subtitles"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/aac",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/ogg",
+          "audio/opus",
+          "audio/flac",
+          "audio/amr",
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/3gpp"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "application/x-subrip",
+        "ext": "srt"
+      },
+      "options": {
+        "target": {
+          "type": "enum",
+          "values": [
+            "none",
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "none"
+        },
+        "output": {
+          "type": "enum",
+          "values": [
+            "srt",
+            "track"
+          ],
+          "default": "srt"
+        }
+      },
+      "timeoutSec": 240,
+      "icon": "closed_caption",
+      "slug": "create-subtitles",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.summarize-audio",
+      "family": "ai",
+      "name": {
+        "fr": "Résumer un audio",
+        "en": "Summarize audio"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "audio/mpeg",
+          "audio/mp4",
+          "audio/x-m4a",
+          "audio/aac",
+          "audio/wav",
+          "audio/x-wav",
+          "audio/ogg",
+          "audio/opus",
+          "audio/flac",
+          "audio/amr",
+          "video/mp4",
+          "video/quicktime",
+          "video/x-matroska",
+          "video/webm",
+          "video/3gpp"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "length": {
+          "type": "enum",
+          "values": [
+            "short",
+            "detailed"
+          ],
+          "default": "short"
+        },
+        "lang": {
+          "type": "enum",
+          "values": [
+            "en",
+            "zh",
+            "hi",
+            "es",
+            "fr",
+            "ar",
+            "bn",
+            "pt",
+            "ru",
+            "ur",
+            "id",
+            "de",
+            "ja",
+            "tr",
+            "vi"
+          ],
+          "default": "en"
+        }
+      },
+      "timeoutSec": 240,
+      "icon": "mic",
+      "slug": "summarize-audio",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
+      "id": "ai.rewrite",
+      "family": "ai",
+      "name": {
+        "fr": "Corriger ou reformuler un texte",
+        "en": "Correct or rephrase text"
+      },
+      "execution": "server",
+      "priority": "V2",
+      "enabled": true,
+      "engine": "workers-ai",
+      "access": "ai",
+      "inputs": {
+        "mime": [
+          "application/pdf",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "text/plain",
+          "text/markdown"
+        ],
+        "maxFiles": 1
+      },
+      "output": {
+        "mime": "text/plain",
+        "ext": "txt"
+      },
+      "options": {
+        "rewrite": {
+          "type": "enum",
+          "values": [
+            "correct",
+            "rephrase",
+            "formal",
+            "simple",
+            "shorten"
+          ],
+          "default": "correct"
+        }
+      },
+      "timeoutSec": 180,
+      "icon": "spellcheck",
+      "slug": "rewrite-text",
+      "platforms": [
+        "web",
+        "android"
+      ]
+    },
+    {
       "id": "pdf.from-iwork",
       "family": "pdf",
       "name": {
@@ -1867,41 +3022,6 @@
         "ext": "pdf"
       },
       "options": {},
-      "timeoutSec": 120
-    },
-    {
-      "id": "document.convert",
-      "family": "documents",
-      "name": {
-        "fr": "Convertir un document (DOCX, ODT)",
-        "en": "Convert document (DOCX, ODT)"
-      },
-      "execution": "server",
-      "priority": "V2",
-      "enabled": false,
-      "engine": "libreoffice",
-      "access": "account",
-      "inputs": {
-        "mime": [
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "application/vnd.oasis.opendocument.text"
-        ],
-        "maxFiles": 1
-      },
-      "output": {
-        "mime": "application/octet-stream",
-        "ext": "auto"
-      },
-      "options": {
-        "to": {
-          "type": "enum",
-          "values": [
-            "docx",
-            "odt"
-          ],
-          "default": "odt"
-        }
-      },
       "timeoutSec": 120
     },
     {
@@ -1942,54 +3062,6 @@
         }
       },
       "timeoutSec": 300
-    },
-    {
-      "id": "image.raw-convert",
-      "family": "images",
-      "name": {
-        "fr": "Convertir une photo RAW",
-        "en": "Convert RAW photo"
-      },
-      "execution": "server",
-      "priority": "V2",
-      "enabled": false,
-      "engine": "imagemagick",
-      "access": "account",
-      "inputs": {
-        "mime": [
-          "image/x-canon-cr2",
-          "image/x-canon-cr3",
-          "image/x-nikon-nef",
-          "image/x-sony-arw",
-          "image/x-adobe-dng",
-          "image/x-fuji-raf",
-          "image/x-panasonic-rw2",
-          "application/octet-stream"
-        ],
-        "maxFiles": 1
-      },
-      "output": {
-        "mime": "image/jpeg",
-        "ext": "jpg"
-      },
-      "options": {
-        "to": {
-          "type": "enum",
-          "values": [
-            "jpg",
-            "png",
-            "tiff"
-          ],
-          "default": "jpg"
-        },
-        "quality": {
-          "type": "int",
-          "min": 50,
-          "max": 100,
-          "default": 90
-        }
-      },
-      "timeoutSec": 120
     }
   ]
 }

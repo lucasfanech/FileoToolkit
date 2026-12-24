@@ -1,5 +1,5 @@
 import type { AppEnv } from "../env";
-import { failJob, publish, type JobRow } from "../jobs";
+import { failJob, publish, SCRUB_OPTIONS, type JobRow } from "../jobs";
 import { DAY, HOUR } from "../lib/time";
 
 /**
@@ -37,7 +37,7 @@ export async function purgeExpiredFiles(env: AppEnv, now = Date.now()): Promise<
     const ids = expired.results.map((j) => j.id);
     const ph = ids.map((_, i) => `?${i + 2}`).join(",");
     await env.DB.prepare(
-      `UPDATE jobs SET purged_at = ?1, status = CASE WHEN status IN ('done', 'awaiting_upload') THEN 'expired' ELSE status END WHERE id IN (${ph})`,
+      `UPDATE jobs SET purged_at = ?1, ${SCRUB_OPTIONS}, status = CASE WHEN status IN ('done', 'awaiting_upload') THEN 'expired' ELSE status END WHERE id IN (${ph})`,
     )
       .bind(now, ...ids)
       .run();

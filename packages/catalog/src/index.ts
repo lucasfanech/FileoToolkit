@@ -19,6 +19,7 @@ export type Engine =
   | "ghostscript"
   | "qpdf"
   | "imagemagick"
+  | "unarchive"
   | "calibre";
 
 /**
@@ -54,6 +55,11 @@ export interface Tool {
   slug?: string;
   /** Où l'outil apparaît. Absent : partout. */
   platforms?: Platform[];
+  /**
+   * Plateformes où l'exécution serveur existe pour un outil « local_or_server ». Absent : partout.
+   * Ailleurs l'outil reste local (ex. RAR et 7z : le navigateur sait les ouvrir, pas l'app Android).
+   */
+  serverOn?: Platform[];
   /** Mis en avant sur l'accueil. */
   popular?: boolean;
 }
@@ -131,5 +137,41 @@ export function validateOptions(
 
 /** Outils visibles sur une plateforme (activés et disponibles). */
 export function toolsFor(c: Catalog, platform: Platform): Tool[] {
-  return c.tools.filter((t) => t.enabled && (!t.platforms || t.platforms.includes(platform)));
+  return c.tools
+    .filter((t) => t.enabled && (!t.platforms || t.platforms.includes(platform)))
+    .map((t) => (t.execution === "local_or_server" && t.serverOn && !t.serverOn.includes(platform) ? { ...t, execution: "local" as const } : t));
+}
+
+/* ---------- Conversion de documents : on reste dans la même famille ---------- */
+
+export type DocumentKind = "text" | "sheet" | "slides";
+const DOCUMENT_KIND: Record<string, DocumentKind> = {
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "text",
+  "application/msword": "text",
+  "application/vnd.oasis.opendocument.text": "text",
+  "application/rtf": "text",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "sheet",
+  "application/vnd.ms-excel": "sheet",
+  "application/vnd.oasis.opendocument.spreadsheet": "sheet",
+  "text/csv": "sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "slides",
+  "application/vnd.ms-powerpoint": "slides",
+  "application/vnd.oasis.opendocument.presentation": "slides",
+};
+/** Format identique à l'entrée : inutile de le proposer. */
+const SAME_FORMAT: Record<string, string> = {
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "application/vnd.oasis.opendocument.text": "odt",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.oasis.opendocument.spreadsheet": "ods",
+  "text/csv": "csv",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+  "application/vnd.oasis.opendocument.presentation": "odp",
+};
+const DOCUMENT_TARGETS: Record<DocumentKind, string[]> = { text: ["docx", "odt"], sheet: ["xlsx", "ods", "csv"], slides: ["pptx", "odp"] };
+
+/** Formats de sortie possibles pour un document : un texte ne devient pas un tableur. */
+export function documentTargets(mime: string): string[] {
+  const kind = DOCUMENT_KIND[mime];
+  return kind ? DOCUMENT_TARGETS[kind].filter((x) => x !== SAME_FORMAT[mime]) : [];
 }

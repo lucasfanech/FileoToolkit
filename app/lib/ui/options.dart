@@ -15,10 +15,14 @@ Set<String> hiddenOptions(String toolId, Map<String, Object?> o) => switch (tool
       'image.convert' => const ['jpg', 'webp'].contains(o['to']) ? (o['to'] == 'jpg' ? {} : {'stripExif'}) : {'quality', 'stripExif'},
       'pdf.pages' => {'pages'},
       'pdf.compress' => {'level'},
-      'pdf.protect' || 'pdf.unlock' || 'archive.extract' => {'password'},
+      'pdf.protect' || 'pdf.unlock' || 'archive.extract' || 'archive.zip' => {'password'},
       'qr.generate' => {'type', 'format'},
-      // Langue du résumé : celle de l'interface.
-      'ai.summarize' => {'lang'},
+      // Langue de la réponse : celle de l'interface.
+      'ai.summarize' || 'ai.summarize-audio' || 'ai.ask' => {'lang'},
+      'pdf.metadata' => o['action'] == 'erase' ? {'title', 'author', 'subject', 'keywords'} : {},
+      'pdf.watermark' => o['kind'] == 'image' ? {'text', 'size'} : {'scale'},
+      'image.redact' => o['effect'] == 'black' ? {'strength'} : {},
+      'image.combine' => o['layout'] == 'grid' ? {} : {'columns'},
       _ => {},
     };
 
@@ -28,11 +32,15 @@ const androidHiddenValues = {
   'video.convert': {'to': {'webm'}},
 };
 
-const _sliders = {'quality', 'opacity'};
+const _sliders = {'quality', 'opacity', 'scale', 'strength', 'focus'};
 
 class OptionsForm extends StatelessWidget {
-  const OptionsForm({super.key, required this.tool, required this.t, required this.values, required this.onChanged, this.server = false});
+  const OptionsForm({super.key, required this.tool, required this.t, required this.values, required this.onChanged, this.server = false, this.only = const {}, this.revision = 0});
   final bool server;
+  /// Valeurs utiles d'une option selon le fichier (formats de sortie d'un document).
+  final Map<String, List<String>> only;
+  /// Change quand les valeurs ont été remplacées de l'extérieur : les champs de texte sont alors recréés.
+  final int revision;
   final Tool tool;
   final Strings t;
   final Map<String, Object?> values;
@@ -64,10 +72,11 @@ class OptionsForm extends StatelessWidget {
 
   String _valueLabel(String key, String v) {
     // Langues : leur nom dans la langue elle-même.
-    if (key == 'target' || key == 'lang') return langOf(v).native;
     final k = 'optv.$key.$v';
     if (t.has(k)) return t(k);
+    if (key == 'target' || key == 'lang') return langOf(v).native;
     if (key == 'rotate') return '$v°';
+    if (key == 'speed') return '$v×';
     if (key == 'bitrate') return '$v kbps';
     return v.toUpperCase();
   }
@@ -80,7 +89,7 @@ class OptionsForm extends StatelessWidget {
     switch (o.type) {
       case 'enum':
         final hidden = server ? const <String>{} : androidHiddenValues[tool.id]?[o.key] ?? const <String>{};
-        final vals = o.values.where((x) => !hidden.contains(x)).toList();
+        final vals = (only[o.key] ?? o.values).where((x) => !hidden.contains(x)).toList();
         final labels = [for (final x in vals) _valueLabel(o.key, x)];
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: tt.labelLarge),
@@ -123,7 +132,8 @@ class OptionsForm extends StatelessWidget {
         return _NumberField(key: ValueKey('${tool.id}.${o.key}'), label: label, hint: _hint(o.key), value: n, min: o.min ?? 0, max: o.max ?? 1 << 30, onChanged: (x) => onChanged(o.key, x));
       default:
         return _TextOption(
-          key: ValueKey('${tool.id}.${o.key}'),
+          key: ValueKey('${tool.id}.${o.key}.$revision'),
+          multiline: o.key == 'question',
           label: label,
           hint: _hint(o.key),
           value: '${v ?? ''}',
@@ -166,7 +176,8 @@ class _NumberFieldState extends State<_NumberField> {
 }
 
 class _TextOption extends StatefulWidget {
-  const _TextOption({super.key, required this.label, required this.value, required this.onChanged, this.hint, this.maxLength});
+  const _TextOption({super.key, required this.label, required this.value, required this.onChanged, this.hint, this.maxLength, this.multiline = false});
+  final bool multiline;
   final String label;
   final String? hint;
   final String value;
@@ -188,6 +199,8 @@ class _TextOptionState extends State<_TextOption> {
   Widget build(BuildContext context) => TextField(
         controller: _c,
         maxLength: widget.maxLength,
+        minLines: 1,
+        maxLines: widget.multiline ? 5 : 1,
         decoration: InputDecoration(labelText: widget.label, helperText: widget.hint, counterText: ''),
         onChanged: widget.onChanged,
       );

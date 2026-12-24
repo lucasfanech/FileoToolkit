@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -77,7 +78,8 @@ class _FileoAppState extends ConsumerState<FileoApp> {
   }
 
   Future<void> _received(List<SharedMediaFile> files) async {
-    final paths = files.where((f) => f.type != SharedMediaType.text && f.type != SharedMediaType.url).map((f) => f.path).toList();
+    // Un CSV partagé arrive en type « text » avec un chemin ; un simple texte n'en a pas.
+    final paths = [for (final f in files) if (f.type != SharedMediaType.url && File(f.path).existsSync()) f.path];
     if (paths.isEmpty) return;
     final ins = [for (final p in paths) await inFileFrom(p)];
     ref.read(routerProvider).push('/file', extra: ins);

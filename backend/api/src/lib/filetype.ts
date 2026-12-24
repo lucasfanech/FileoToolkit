@@ -17,7 +17,10 @@ export type Kind =
   | "tiff" // TIFF et la plupart des RAW (CR2, NEF, ARW, DNG)
   | "raf"
   | "rw2"
+  | "orf"
   | "mobi"
+  | "rar"
+  | "7z"
   | "unknown";
 
 const ascii = (b: Uint8Array, start: number, len: number) => String.fromCharCode(...b.subarray(start, start + len));
@@ -37,6 +40,9 @@ export function sniff(b: Uint8Array): Kind {
   if (ascii(b, 4, 4) === "ftyp") return "isobmff";
   if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return "matroska";
   if (ascii(b, 0, 4) === "IIU\0") return "rw2";
+  if (["IIRO", "IIRS", "MMOR"].includes(ascii(b, 0, 4))) return "orf";
+  if (ascii(b, 0, 6) === "Rar!\x1a\x07") return "rar";
+  if (b[0] === 0x37 && b[1] === 0x7a && b[2] === 0xbc && b[3] === 0xaf && b[4] === 0x27 && b[5] === 0x1c) return "7z";
   if (ascii(b, 0, 4) === "II*\0" || ascii(b, 0, 4) === "MM\0*") return "tiff";
   if (ascii(b, 0, 15) === "FUJIFILMCCD-RAW") return "raf";
   if (b.length >= 68 && ascii(b, 60, 8) === "BOOKMOBI") return "mobi";
@@ -78,12 +84,24 @@ const MIME_KIND: Record<string, Kind> = {
   "image/x-adobe-dng": "tiff",
   "image/x-fuji-raf": "raf",
   "image/x-panasonic-rw2": "rw2",
+  "image/x-olympus-orf": "orf",
+  "image/x-pentax-pef": "tiff",
+  "image/x-samsung-srw": "tiff",
+  "application/vnd.rar": "rar",
+  "application/x-rar-compressed": "rar",
+  "application/x-7z-compressed": "7z",
+  "application/x-zip-compressed": "zip",
 };
 
 /** Le contenu réel correspond-il à l'un des types MIME acceptés par l'outil ? */
 export function matchesAccepted(kind: Kind, accepted: string[]): boolean {
   if (kind === "unknown") return false;
   return accepted.some((m) => MIME_KIND[m] === kind);
+}
+
+/** Texte brut (CSV) : aucune signature possible, on refuse seulement un contenu binaire. */
+export function looksLikeText(b: Uint8Array): boolean {
+  return b.length > 0 && !b.some((x) => x < 9 || (x > 13 && x < 32 && x !== 27));
 }
 
 /** Extension de stockage dérivée du type MIME (jamais du nom d'origine du fichier). */
@@ -110,10 +128,13 @@ export function extensionFor(declaredMime: string): string {
     "image/x-nikon-nef": "nef",
     "image/x-sony-arw": "arw",
     "image/x-adobe-dng": "dng",
+    "image/x-pentax-pef": "pef",
+    "image/x-samsung-srw": "srw",
+    "text/csv": "csv",
   };
   const byKind: Partial<Record<Kind, string>> = {
     pdf: "pdf", rtf: "rtf", jpeg: "jpg", png: "png", webp: "webp", gif: "gif",
-    isobmff: "mp4", matroska: "mkv", avi: "avi", raf: "raf", rw2: "rw2", mobi: "mobi", tiff: "tiff", zip: "zip", ole: "bin",
+    isobmff: "mp4", matroska: "mkv", avi: "avi", raf: "raf", rw2: "rw2", orf: "orf", rar: "rar", "7z": "7z", mobi: "mobi", tiff: "tiff", zip: "zip", ole: "bin",
   };
   return byMime[declaredMime] ?? byKind[kind] ?? "bin";
 }

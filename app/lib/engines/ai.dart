@@ -5,9 +5,9 @@ import 'dart:isolate';
 import 'package:archive/archive.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
 import 'media.dart' as media;
+import 'pdftools.dart' as pdftools;
 import 'types.dart';
 
 /// Outils IA, partie sur l'appareil.
@@ -19,6 +19,7 @@ import 'types.dart';
 const summaryMaxChars = 60000;
 const translateMaxChars = 30000;
 const audioMaxSeconds = 600;
+int textLimitOf(String toolId) => const {'ai.translate', 'ai.rewrite'}.contains(toolId) ? translateMaxChars : summaryMaxChars;
 
 /* ---------- OCR ---------- */
 
@@ -100,14 +101,6 @@ String docxXmlToText(String xml) {
 String? _extract(String path, String mime) {
   try {
     final bytes = File(path).readAsBytesSync();
-    if (mime == 'application/pdf') {
-      final doc = sf.PdfDocument(inputBytes: bytes);
-      try {
-        return sf.PdfTextExtractor(doc).extractText();
-      } finally {
-        doc.dispose();
-      }
-    }
     if (mime == _docxMime) {
       final entry = ZipDecoder().decodeBytes(bytes).findFile('word/document.xml');
       final xml = entry?.readBytes();
@@ -120,17 +113,35 @@ String? _extract(String path, String mime) {
   }
 }
 
-/// Texte d'un PDF, DOCX, TXT ou MD, coupé à [max] caractères.
-Future<({String text, bool truncated})> extractText(InFile f, int max) async {
+typedef Extract = ({String text, bool truncated});
+
+Extract _cut(String text, int? max) => max != null && text.length > max ? (text: text.substring(0, max), truncated: true) : (text: text, truncated: false);
+
+/// Texte d'un PDF, DOCX, TXT, MD ou SRT, coupé à [max] caractères.
+Future<Extract> extractText(InFile f, int? max, {void Function(double)? onProgress}) async {
   final path = f.file.path;
   final mime = f.mime ?? mimeOf(f.name);
-  var raw = await Isolate.run(() => _extract(path, mime));
-  // Repli sur le fil principal si Syncfusion refuse de tourner dans un isolat.
-  if (raw == null && mime == 'application/pdf') raw = _extract(path, mime);
+  final raw = mime == 'application/pdf' ? await pdftools.readText(f.file, onProgress: onProgress) : await Isolate.run(() => _extract(path, mime));
   if (raw == null) throw ToolError('unprocessable_file');
   final text = tidy(raw.replaceAll('\u0000', ''));
   if (text.isEmpty) throw ToolError('no_text');
-  return text.length > max ? (text: text.substring(0, max), truncated: true) : (text: text, truncated: false);
+  return _cut(text, max);
+}
+
+/// Comme [extractText], mais lit aussi les photos et les PDF scannés (OCR sur l'appareil).
+Future<Extract> extractOrRead(InFile f, int max, String lang, Directory dir, Progress p, bool Function() cancelled) async {
+  if (f.mime?.startsWith('image/') ?? false) {
+    final o = await ocr([f], dir, '.read', lang, p, cancelled);
+    final text = await o.file.readAsString();
+    await o.file.delete();
+    return _cut(text.trim(), max);
+  }
+  try {
+    return await extractText(f, max, onProgress: p);
+  } on ToolError catch (e) {
+    if (e.code != 'no_text' || f.mime != 'application/pdf') rethrow;
+  }
+  return _cut(await pdftools.ocrPdf(f.file, lang, dir, p, cancelled), max);
 }
 
 /* ---------- Son pour la transcription ---------- */

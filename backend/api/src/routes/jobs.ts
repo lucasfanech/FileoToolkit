@@ -4,7 +4,7 @@ import type { HonoEnv } from "../env";
 import { rateLimit, requireUser } from "../auth";
 import { getCatalog } from "../catalog";
 import { badRequest, notFound } from "../lib/errors";
-import { checkWatchSig, createJob, getJob, getOwnJob, startJob, viewJob } from "../jobs";
+import { checkWatchSig, createJob, getJob, getOwnJob, SCRUB_OPTIONS, startJob, viewJob } from "../jobs";
 
 export const jobRoutes = new Hono<HonoEnv>();
 
@@ -61,7 +61,7 @@ jobRoutes.delete("/:id", async (c) => {
   const job = await getOwnJob(c.env, c.get("user"), c.req.param("id"));
   await c.env.FILES.delete([job.input_key, ...(job.output_key ? [job.output_key] : [])]);
   await c.env.DB.prepare(
-    `UPDATE jobs SET purged_at = ?2, status = CASE WHEN status IN ('done', 'awaiting_upload') THEN 'expired' ELSE status END WHERE id = ?1`,
+    `UPDATE jobs SET purged_at = ?2, ${SCRUB_OPTIONS}, status = CASE WHEN status IN ('done', 'awaiting_upload') THEN 'expired' ELSE status END WHERE id = ?1`,
   )
     .bind(job.id, Date.now())
     .run();

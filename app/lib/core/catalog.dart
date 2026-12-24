@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../engines/types.dart';
+
 /// Catalogue partagé avec le site et l'API (packages/catalog/tools.json).
 class ToolOption {
   ToolOption(this.key, Map<String, dynamic> j)
@@ -93,4 +95,24 @@ class Catalog {
     ..sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0));
 }
 
-const families = ['pdf', 'scan', 'images', 'video', 'audio', 'archives', 'qr', 'utilities', 'ai'];
+const families = ['pdf', 'documents', 'scan', 'images', 'video', 'audio', 'archives', 'qr', 'utilities', 'ai'];
+
+const _documentKind = {
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'text',
+  'application/msword': 'text',
+  'application/vnd.oasis.opendocument.text': 'text',
+  'application/rtf': 'text',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheet',
+  'application/vnd.ms-excel': 'sheet',
+  'application/vnd.oasis.opendocument.spreadsheet': 'sheet',
+  'text/csv': 'sheet',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
+  'application/vnd.ms-powerpoint': 'slides',
+  'application/vnd.oasis.opendocument.presentation': 'slides',
+};
+const _documentTargets = {'text': ['docx', 'odt'], 'sheet': ['xlsx', 'ods', 'csv'], 'slides': ['pptx', 'odp']};
+
+/// Formats de sortie possibles pour un document (même règle que le site) : un texte ne devient pas un tableur,
+/// et le format d'origine n'est pas proposé.
+List<String> documentTargets(String? mime) =>
+    [for (final x in _documentTargets[_documentKind[mime]] ?? const <String>[]) if (mimeByExt[x] != mime) x];

@@ -61,9 +61,20 @@ Le fichier AAB contient toutes les architectures ; le Play Store ne livre que ce
 
 ## Ce que fait l'app sur l'appareil ou sur le serveur
 
-- **Sur l'appareil** : tous les outils PDF (sauf Office → PDF), images (HEIC, JPG, PNG, WebP, GIF, BMP, TIFF, ICO), audio, vidéo (MP4, MOV, MKV, AVI, GIF), ZIP/TAR/GZ, QR, infos fichier, scanner ML Kit.
-- **Sur le serveur** (quota, suppression sous 1 h) : Office → PDF, suppression d'arrière-plan, sortie AVIF et WebM, et tout fichier trop gros pour le téléphone quand l'utilisateur coche « Utiliser nos serveurs ».
-- Pas encore sur Android : extraction RAR et 7z (message clair, le site le fait).
+- **Sur l'appareil** : tous les outils PDF (sauf Office → PDF), images (HEIC, JPG, PNG, WebP, GIF, BMP, TIFF, ICO), audio, vidéo (MP4, MOV, MKV, AVI, GIF), ZIP (mot de passe AES compris)/TAR/GZ, QR, infos fichier, scanner ML Kit.
+- **Sur le serveur** (quota, suppression sous 1 h) : Office → PDF et Office ↔ OpenDocument, photos RAW, extraction RAR et 7z, incrustation de sous-titres, suppression d'arrière-plan, sortie AVIF et WebM, et tout fichier trop gros pour le téléphone quand l'utilisateur coche « Utiliser nos serveurs ».
+- **IA** : le texte (ou le son) est préparé sur l'appareil, puis envoyé à `/v1/ai/run`.
+- OCR (ML Kit) : alphabets latin, chinois, japonais et hindi. Pas de modèle pour le cyrillique, l'arabe, l'ourdou ni le bengali ; le site les lit.
+
+## Tests
+
+```sh
+FILEO_PDFIUM=/chemin/vers/libpdfium.so flutter test
+```
+
+Les moteurs propres à Android (FFmpeg, ML Kit) se testent sur un émulateur : `flutter test integration_test`.
+
+`FILEO_PDFIUM` désigne une bibliothèque PDFium de la machine (celle du paquet Python `pypdfium2` convient). Sans elle, les essais PDF sont sautés.
 
 ## Comptes
 

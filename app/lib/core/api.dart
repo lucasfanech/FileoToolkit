@@ -38,12 +38,15 @@ class ApiError extends ToolError {
   final int status;
 }
 
+/// Avancement d'une tâche serveur : l'API l'envoie de 0 à 100, l'écran attend 0 à 1.
+double jobRatio(Object? percent) => ((percent as num? ?? 0) / 100).clamp(0, 1).toDouble();
+
 class JobView {
   JobView(this.j);
   final Map<String, dynamic> j;
   String get id => j['id'] as String;
   String get status => j['status'] as String? ?? 'queued';
-  double get progress => (j['progress'] as num?)?.toDouble() ?? 0;
+  double get progress => jobRatio(j['progress']);
   int? get queuePosition => j['queuePosition'] as int?;
   String? get watchUrl => j['watchUrl'] as String?;
   String? get error => j['error'] as String?;
@@ -194,7 +197,7 @@ class Api {
         await for (final raw in ch.stream.timeout(const Duration(minutes: 20))) {
           final m = jsonDecode(raw as String) as Map<String, dynamic>;
           final st = m['status'] as String? ?? '';
-          onUpdate(st == 'queued' ? 'queued' : 'running', (m['progress'] as num?)?.toDouble() ?? 0, m['queuePosition'] as int?);
+          onUpdate(st == 'queued' ? 'queued' : 'running', jobRatio(m['progress']), m['queuePosition'] as int?);
           if (const ['done', 'failed', 'expired'].contains(st) || cancelled()) break;
         }
         await ch.sink.close();

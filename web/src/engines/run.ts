@@ -1,4 +1,5 @@
 /** Aiguillage outil → moteur local du navigateur. Chaque moteur n'est chargé qu'au premier usage. */
+import type { LangCode } from "../lib/i18n";
 import type { Sniffed } from "./sniff";
 import { baseName } from "./sniff";
 import { ToolError, type OutFile, type Opts, type Progress } from "./types";
@@ -10,6 +11,8 @@ export interface RunInput {
   /** Données propres à certains outils (ordre des pages, sélection, signature). */
   extra?: Record<string, any>;
   labels?: Record<string, string>;
+  /** Langue de l'interface, pour l'OCR. */
+  lang?: LangCode;
 }
 
 const pdf = (b: Uint8Array, name: string): OutFile => ({ name, blob: new Blob([b as BlobPart], { type: "application/pdf" }) });
@@ -75,6 +78,12 @@ export async function runLocal(toolId: string, inp: RunInput, onProgress?: Progr
     }
     case "pdf.watermark": {
       const P = await import("./pdf");
+      if (o.kind === "image") {
+        const logo = inp.extra?.logo as { png: Uint8Array; aspect: number } | undefined;
+        if (!logo) throw new ToolError("no_image");
+        const T = await import("./pdftools");
+        return [pdf(await T.watermarkImage(await buf(), logo.png, logo.aspect, { opacity: Number(o.opacity), position: String(o.position), scale: Number(o.scale) }), `${base}_watermark.pdf`)];
+      }
       return [pdf(await P.watermark(await buf(), { text: String(o.text), opacity: Number(o.opacity), position: String(o.position), size: Number(o.size) }), `${base}_watermark.pdf`)];
     }
     case "pdf.page-numbers": {
@@ -82,10 +91,69 @@ export async function runLocal(toolId: string, inp: RunInput, onProgress?: Progr
       return [pdf(await P.pageNumbers(await buf(), { position: String(o.position), style: String(o.style), start: Number(o.start) }, inp.labels?.page ?? "Page {n}"), `${base}_numbered.pdf`)];
     }
     case "pdf.sign": {
-      const P = await import("./pdf");
+      const T = await import("./pdftools");
       const s = inp.extra?.signature;
-      if (!s?.png) throw new ToolError("noSignature");
-      return [pdf(await P.sign(await buf(), s.png, s.place, s.date), `${base}_signed.pdf`)];
+      if (!s?.png && !s?.initials) throw new ToolError("noSignature");
+      return [pdf(await T.sign(await buf(), s.png, s.place, s.date, s.initials), `${base}_signed.pdf`)];
+    }
+    case "pdf.to-text": {
+      const A = await import("./ai");
+      const out: OutFile[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const { text } = await A.extractText(files[i], kinds[i], Infinity, (r) => onProgress?.((i + r) / files.length));
+        out.push(A.textFile(`${baseName(files[i].name)}.txt`, text));
+      }
+      return out;
+    }
+    case "pdf.flatten": {
+      const Q = await import("./qpdf");
+      const out: OutFile[] = [];
+      for (let i = 0; i < files.length; i++) {
+        out.push(pdf(await Q.flatten(new Uint8Array(await files[i].arrayBuffer())), `${baseName(files[i].name)}_flat.pdf`));
+        onProgress?.((i + 1) / files.length);
+      }
+      return out;
+    }
+    case "pdf.metadata": {
+      const T = await import("./pdftools");
+      const meta = { title: String(o.title ?? ""), author: String(o.author ?? ""), subject: String(o.subject ?? ""), keywords: String(o.keywords ?? "") };
+      return [pdf(await T.writeMeta(await buf(), o.action === "erase" ? "erase" : "edit", meta), `${base}_${o.action === "erase" ? "clean" : "edited"}.pdf`)];
+    }
+    case "pdf.fill-form": {
+      const T = await import("./pdftools");
+      return [pdf(await T.fillForm(await buf(), inp.extra?.form ?? {}, !!o.flatten), `${base}_filled.pdf`)];
+    }
+    case "pdf.annotate": {
+      const T = await import("./pdftools");
+      return [pdf(await T.annotate(await buf(), inp.extra?.marks ?? []), `${base}_annotated.pdf`)];
+    }
+    case "pdf.ocr": {
+      const T = await import("./pdftools");
+      const r = await T.ocrPdf(await buf(), inp.lang ?? "en", true, onProgress);
+      return [pdf(r.pdf!, `${base}_ocr.pdf`)];
+    }
+    case "image.redact": {
+      const I = await import("./image");
+      const zones = inp.extra?.zones ?? [];
+      if (!zones.length) throw new ToolError("no_zone");
+      const { blob, ext } = await I.redact(first, kinds[0], zones, { effect: String(o.effect), strength: Number(o.strength) });
+      return [{ name: `${base}_hidden.${ext}`, blob }];
+    }
+    case "image.combine": {
+      const I = await import("./image");
+      const blob = await I.combine(files.map((file, i) => ({ file, kind: kinds[i] })),
+        { layout: String(o.layout), columns: Number(o.columns), gap: Number(o.gap), background: String(o.background), to: String(o.to) },
+        [inp.labels?.before ?? "Before", inp.labels?.after ?? "After"], onProgress);
+      return [{ name: `${base}_combined.${o.to === "png" ? "png" : "jpg"}`, blob }];
+    }
+    case "video.merge": {
+      const M = await import("./media");
+      return [{ name: `${base}_merged.mp4`, blob: await M.mergeVideos(files, onProgress) }];
+    }
+    case "audio.merge": {
+      const M = await import("./media");
+      const { blob, ext } = await M.mergeAudio(files, String(o.to), onProgress);
+      return [{ name: `${base}_merged.${ext}`, blob }];
     }
     case "image.convert": {
       const I = await import("./image");
@@ -119,13 +187,14 @@ export async function runLocal(toolId: string, inp: RunInput, onProgress?: Progr
       return out;
     }
     case "video.compress": case "video.convert": case "video.trim": case "video.extract-audio": case "video.to-gif": case "video.mute":
+    case "video.rotate": case "video.speed": case "video.crop": case "audio.normalize": case "audio.speed":
     case "audio.convert": case "audio.compress": case "audio.trim": {
       const M = await import("./media");
       return M.runMedia(toolId, files, o, onProgress);
     }
     case "archive.zip": {
       const A = await import("./archive");
-      const bytes = await A.createZip(files, String(o.level), onProgress);
+      const bytes = await A.createZip(files, String(o.level), String(o.password ?? ""), onProgress);
       return [{ name: files.length === 1 ? `${base}.zip` : "fileo.zip", blob: new Blob([bytes as BlobPart], { type: "application/zip" }) }];
     }
     case "archive.extract": {

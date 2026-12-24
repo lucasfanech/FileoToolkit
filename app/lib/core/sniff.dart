@@ -9,6 +9,13 @@ class Sniffed {
   final String ext;
 }
 
+/// Photos RAW : le type suit l'extension, car la plupart sont des TIFF.
+const _raw = {
+  'cr2': 'image/x-canon-cr2', 'cr3': 'image/x-canon-cr3', 'nef': 'image/x-nikon-nef', 'arw': 'image/x-sony-arw', 'dng': 'image/x-adobe-dng',
+  'raf': 'image/x-fuji-raf', 'rw2': 'image/x-panasonic-rw2', 'orf': 'image/x-olympus-orf', 'pef': 'image/x-pentax-pef', 'srw': 'image/x-samsung-srw',
+};
+Sniffed _rawKind(String ext) => Sniffed(_raw[ext]!, ext);
+
 Future<Sniffed?> sniffFile(File f) async {
   final raf = await f.open();
   try {
@@ -39,14 +46,21 @@ Sniffed? sniffBytes(Uint8List b, [String name = '']) {
   if (_ascii(b, 0, 'RIFF') && _ascii(b, 8, 'AVI ')) return const Sniffed('video/x-msvideo', 'avi');
   if (_ascii(b, 0, 'BM')) return const Sniffed('image/bmp', 'bmp');
   if ((b[0] == 0x49 && b[1] == 0x49 && b[2] == 0x2a && b[3] == 0) || (b[0] == 0x4d && b[1] == 0x4d && b[2] == 0 && b[3] == 0x2a)) {
+    // DNG et la plupart des RAW sont des TIFF : l'extension tranche.
+    if (_ascii(b, 8, 'CR')) return _rawKind('cr2');
+    if (const ['dng', 'nef', 'arw', 'cr2', 'pef', 'srw'].contains(ext)) return _rawKind(ext);
     return const Sniffed('image/tiff', 'tiff');
   }
+  if (_ascii(b, 0, 'FUJIFILMCCD-RAW')) return _rawKind('raf');
+  if (_ascii(b, 0, 'IIU\x00')) return _rawKind('rw2');
+  if (_ascii(b, 0, 'IIRO') || _ascii(b, 0, 'IIRS') || _ascii(b, 0, 'MMOR')) return _rawKind('orf');
   if (b[0] == 0 && b[1] == 0 && b[2] == 1 && b[3] == 0) return const Sniffed('image/x-icon', 'ico');
   if (_ascii(b, 4, 'ftyp')) {
     final brand = String.fromCharCodes(b.sublist(8, 12));
     if (const ['heic', 'heix', 'hevc', 'heim', 'heis', 'hevm', 'hevs'].contains(brand)) return const Sniffed('image/heic', 'heic');
     if (const ['mif1', 'msf1'].contains(brand)) return const Sniffed('image/heif', 'heif');
     if (const ['avif', 'avis'].contains(brand)) return const Sniffed('image/avif', 'avif');
+    if (brand == 'crx ') return _rawKind('cr3');
     if (brand == 'qt  ') return const Sniffed('video/quicktime', 'mov');
     if (const ['M4A ', 'M4B '].contains(brand)) return const Sniffed('audio/mp4', 'm4a');
     if (brand.startsWith('3g')) return const Sniffed('video/3gpp', '3gp');
@@ -94,6 +108,7 @@ Sniffed? sniffBytes(Uint8List b, [String name = '']) {
 Sniffed? _byExt(String ext) {
   const m = {
     'csv': 'text/csv', 'txt': 'text/plain', 'json': 'application/json', 'xml': 'application/xml', 'md': 'text/markdown',
+    'srt': 'application/x-subrip',
     'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',

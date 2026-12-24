@@ -113,8 +113,11 @@ class _FileScreenState extends ConsumerState<FileScreen> {
           ]),
         ),
         if (recommended.isEmpty) ...[
-          const SizedBox(height: 24),
-          Text(t('file.unsupported'), style: tt.bodyLarge, textAlign: TextAlign.center),
+          // Plusieurs fichiers peuvent toujours être réunis dans un ZIP, proposé juste en dessous.
+          if (_files.length == 1) ...[
+            const SizedBox(height: 24),
+            Text(t('file.unsupported'), style: tt.bodyLarge, textAlign: TextAlign.center),
+          ],
         ] else ...[
           SectionTitle(t('file.recommended'), trailing: Text(t('file.forType', {'ext': first.ext}), style: tt.bodySmall)),
           for (var i = 0; i < recommended.length; i++)

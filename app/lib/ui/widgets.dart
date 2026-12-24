@@ -25,12 +25,20 @@ const _icons = <String, IconData>{
   'view_module': Icons.view_module_rounded, 'volume_off': Icons.volume_off_rounded,
   'text_fields': Icons.text_fields_rounded, 'summarize': Icons.summarize_rounded, 'translate': Icons.translate_rounded,
   'subtitles': Icons.subtitles_rounded,
+  'article': Icons.article_rounded, 'find_in_page': Icons.find_in_page_rounded, 'border_color': Icons.border_color_rounded,
+  'layers': Icons.layers_rounded, 'edit_note': Icons.edit_note_rounded, 'swap_horiz': Icons.swap_horiz_rounded,
+  'raw_on': Icons.raw_on_rounded, 'blur_on': Icons.blur_on_rounded, 'grid_on': Icons.grid_on_rounded,
+  'rotate_90_degrees_cw': Icons.rotate_90_degrees_cw_rounded, 'speed': Icons.speed_rounded, 'crop': Icons.crop_rounded,
+  'video_library': Icons.video_library_rounded, 'queue_music': Icons.queue_music_rounded, 'equalizer': Icons.equalizer_rounded,
+  'forum': Icons.forum_rounded, 'receipt_long': Icons.receipt_long_rounded, 'closed_caption': Icons.closed_caption_rounded,
+  'mic': Icons.mic_rounded, 'spellcheck': Icons.spellcheck_rounded, 'edit_document': Icons.edit_document,
+  'movie_edit': Icons.movie_edit,
 };
 
 IconData toolIcon(String name) => _icons[name] ?? Icons.bolt_rounded;
 
 const familyIcons = <String, IconData>{
-  'pdf': Icons.picture_as_pdf_rounded, 'scan': Icons.document_scanner_rounded, 'images': Icons.image_rounded,
+  'pdf': Icons.picture_as_pdf_rounded, 'documents': Icons.description_rounded, 'scan': Icons.document_scanner_rounded, 'images': Icons.image_rounded,
   'video': Icons.movie_rounded, 'audio': Icons.graphic_eq_rounded, 'archives': Icons.folder_zip_rounded,
   'qr': Icons.qr_code_2_rounded, 'utilities': Icons.info_rounded, 'ai': Icons.auto_awesome_rounded,
 };

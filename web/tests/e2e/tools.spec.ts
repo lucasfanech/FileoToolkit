@@ -272,11 +272,11 @@ test.describe("Site", () => {
 
   test("les onglets du catalogue filtrent par catégorie", async ({ page }) => {
     await page.goto("/fr/tools/#video");
-    await expect(page.locator("[data-tool]:visible")).toHaveCount(6);
+    await expect(page.locator("[data-tool]:visible")).toHaveCount(11);
     await page.locator('[data-tab="pdf"]').click();
-    await expect(page.locator("[data-tool]:visible")).toHaveCount(13);
+    await expect(page.locator("[data-tool]:visible")).toHaveCount(19);
     await page.locator("[data-local]").click();
-    await expect(page.locator("section#pdf [data-tool]:visible")).toHaveCount(11);
+    await expect(page.locator("section#pdf [data-tool]:visible")).toHaveCount(17);
     await page.locator('[data-tab="all"]').click();
     await expect(page).toHaveURL(/\/fr\/tools\/$/);
   });

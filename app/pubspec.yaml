@@ -1,7 +1,7 @@
 name: fileo
 description: "Fileo Toolkit : PDF, images, vidéo, audio, archives et QR codes, traités sur l'appareil."
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.1.0+6
 
 environment:
   sdk: ^3.14.2
@@ -27,6 +27,9 @@ dependencies:
   # Moteurs
   syncfusion_flutter_pdf: ^35.2.17
   pdfrx: ^3.5.0
+  # Accès direct à PDFium (aplatir) : mêmes versions que celles de pdfrx.
+  pdfrx_engine: ^0.10.5
+  pdfium_dart: ^0.4.4
   image: ^4.13.1
   flutter_image_compress: ^2.5.1
   ffmpeg_kit_flutter_new_audio: ^3.0.0
@@ -47,6 +50,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
 
 flutter:
@@ -55,6 +60,7 @@ flutter:
     - assets/catalog/
     - assets/i18n/
     - assets/images/
+    - assets/fonts/NotoSansDevanagari-Regular.ttf
   fonts:
     # Instances statiques des polices variables Google Fonts (OFL) : une par graisse utilisée.
     - family: PlusJakartaSans

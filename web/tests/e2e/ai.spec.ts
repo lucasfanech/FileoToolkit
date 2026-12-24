@@ -104,7 +104,7 @@ test.describe("Outils IA", () => {
     // sample.pdf ne contient que des images : aucun texte, rien n'est envoyé.
     await page.getByTestId("file-input").first().setInputFiles(fx("sample.pdf"));
     await page.getByTestId("run").click();
-    await expect(page.getByRole("alert")).toContainText("Image to text (OCR)", { timeout: 30_000 });
+    await expect(page.getByRole("alert")).toContainText("Searchable scanned PDF (OCR)", { timeout: 30_000 });
     expect(sent).toHaveLength(0);
 
     const doc = await PDFDocument.create();
@@ -144,6 +144,78 @@ test.describe("Outils IA", () => {
     await expect(page.getByText("tone.txt")).toBeVisible();
   });
 
+  test("interroger un document, puis poser une autre question", async ({ page }) => {
+    const sent = await mockApi(page, (b) => ({ json: { text: `Réponse à : ${b.options.question}` } }));
+    await open(page, "ask-document", "fr");
+    await page.getByTestId("file-input").first().setInputFiles({ name: "bail.txt", mimeType: "text/plain", buffer: Buffer.from("Le bail se termine le 30 juin 2027.") });
+    await expect(page.getByTestId("run")).toBeDisabled();
+    await page.locator("#opt-question").fill("Quand finit le bail ?");
+    await page.getByTestId("run").click();
+    await expect(page.getByTestId("result-text")).toContainText("Réponse à : Quand finit le bail ?", { timeout: 30_000 });
+    expect(sent[0]).toMatchObject({ tool: "ai.ask", options: { question: "Quand finit le bail ?", lang: "fr" } });
+    await page.getByTestId("ask-again").click();
+    await page.locator("#opt-question").fill("Quel loyer ?");
+    await page.getByTestId("run").click();
+    await expect(page.getByTestId("result-text")).toContainText("Quel loyer ?", { timeout: 30_000 });
+  });
+
+  test("données de facture : CSV et JSON", async ({ page }) => {
+    await mockApi(page, () => ({ json: { text: '{"total":120}', csv: "total\n120" } }));
+    await open(page, "extract-invoice-data");
+    const doc = await PDFDocument.create();
+    doc.addPage().drawText("Facture 12, total 120 EUR", { x: 50, y: 700, size: 14, font: await doc.embedFont(StandardFonts.Helvetica) });
+    await page.getByTestId("file-input").first().setInputFiles({ name: "facture.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+    await page.getByTestId("run").click();
+    await expect(page.getByText("facture.csv")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("facture.json")).toBeVisible();
+  });
+
+  test("sous-titres traduits, ajoutés à la vidéo", async ({ page }) => {
+    const sent = await mockApi(page, () => ({ json: { text: "Hallo", srt: "1\n00:00:00,000 --> 00:00:01,500\nHallo\n", language: "fr", duration: 2 } }));
+    await open(page, "create-subtitles");
+    await page.getByTestId("file-input").first().setInputFiles(fx("clip.mp4"));
+    await page.locator("#opt-target").selectOption("de");
+    await page.getByRole("radio", { name: "Video with subtitles" }).click();
+    await page.getByTestId("run").click();
+    await expect(page.getByText("clip_subtitles.mp4")).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByText("clip_de.srt")).toBeVisible();
+    expect(sent[0].options).toEqual({ target: "de", output: "track" });
+  });
+
+  test("résumer un enregistrement et corriger un texte collé", async ({ page }) => {
+    const sent = await mockApi(page, (b) => ({ json: b.audio ? { text: "Résumé court.", transcript: "Texte complet." } : { text: "Texte corrigé." } }));
+    await open(page, "summarize-audio");
+    await page.getByTestId("file-input").first().setInputFiles(fx("tone.wav"));
+    await page.getByTestId("run").click();
+    await expect(page.getByTestId("result-text")).toContainText("Résumé court.", { timeout: 90_000 });
+    await open(page, "rewrite-text");
+    await page.locator("#paste").fill("Un texte avec des fautte.");
+    await page.getByTestId("use-text").click();
+    await page.getByTestId("run").click();
+    await expect(page.getByTestId("result-text")).toContainText("Texte corrigé.", { timeout: 30_000 });
+    expect(sent[1]).toMatchObject({ tool: "ai.rewrite", options: { rewrite: "correct" }, text: "Un texte avec des fautte." });
+  });
+
+  test("incruster des sous-titres : un seul MKV part au serveur", async ({ page }) => {
+    let body: any = null, uploaded = 0;
+    const job = { id: "j1", tool: "video.burn-subtitles", status: "done", progress: 100, download: { url: "https://fileo-api.alpinecode.tech/dl", mime: "video/mp4", size: 3 } };
+    await mockApi(page, () => ({ json: {} }));
+    await page.route(/\/v1\/jobs$/, (r) => { body = r.request().postDataJSON(); return r.fulfill({ json: { id: "j1", upload: { url: "https://fileo-api.alpinecode.tech/up", headers: {} } } }); });
+    await page.route(/tech\/up$/, (r) => { uploaded = r.request().postDataBuffer()?.length ?? 0; return r.fulfill({ status: 200, json: {}, headers: { "access-control-allow-origin": "*" } }); });
+    await page.route(/\/v1\/jobs\/j1/, (r) => r.fulfill({ json: job }));
+    await page.route(/tech\/dl/, (r) => r.fulfill({ body: "mp4", contentType: "video/mp4", headers: { "access-control-allow-origin": "*" } }));
+    await open(page, "burn-subtitles");
+    await page.getByTestId("file-input").first().setInputFiles([
+      { name: "clip.mp4", mimeType: "video/mp4", buffer: readFileSync(fx("clip.mp4")) },
+      { name: "clip.srt", mimeType: "", buffer: Buffer.from("1\n00:00:00,000 --> 00:00:01,500\nBonjour\n") },
+    ]);
+    await page.getByTestId("run").click();
+    await expect(page.getByTestId("save")).toBeVisible({ timeout: 90_000 });
+    expect(body).toMatchObject({ tool: "video.burn-subtitles", input: { mime: "video/x-matroska" } });
+    expect(body.input.size).toBeGreaterThan(10_000);
+    expect(uploaded).toBe(body.input.size);
+  });
+
   test("sans crédit : la fenêtre IA propose le Premium", async ({ page }) => {
     await mockApi(page, () => ({ status: 403, json: { error: { code: "reward_required", message: "x" } } }));
     await open(page, "summarize-document");
@@ -154,7 +226,7 @@ test.describe("Outils IA", () => {
 
   test("la famille IA apparaît dans le catalogue", async ({ page }) => {
     await page.goto("/fr/tools/");
-    await expect(page.locator("section#ai [data-tool]")).toHaveCount(4);
+    await expect(page.locator("section#ai [data-tool]")).toHaveCount(9);
     await expect(page.locator("section#ai h2")).toContainText("IA");
   });
 });

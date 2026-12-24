@@ -19,12 +19,19 @@ import '../core/sniff.dart';
 import '../core/state.dart';
 import '../engines/ai.dart' as ai;
 import '../engines/archive.dart' as archive;
+import '../engines/media.dart' as media;
 import '../engines/qr.dart' as qr;
 import '../engines/run.dart';
 import '../engines/types.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'sheets.dart';
+
+/// Outils IA qui écoutent un son ou une vidéo.
+const speechTools = {'ai.transcribe', 'ai.subtitles', 'ai.summarize-audio'};
+const _srt = 'application/x-subrip';
+/// L'API ne connaît pas (encore) l'outil : réessayer tout de suite ne servirait à rien.
+const _unknownTool = {'not_found', 'local_only', 'not_ai_tool', 'use_ai_endpoint'};
 
 class JobRequest {
   JobRequest({required this.tool, required this.files, required this.options, required this.extra, required this.server});
@@ -97,7 +104,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     setState(() {
       _error = null;
       _progress = 0;
-      _phase = aiServer ? (r.tool.id == 'ai.transcribe' ? 'audio' : 'extract') : r.server ? 'upload' : 'running';
+      _phase = aiServer ? (speechTools.contains(r.tool.id) ? 'audio' : 'extract') : r.server ? 'upload' : 'running';
     });
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     if (_showsAds) unawaited(Ads.instance.preloadInterstitial());
@@ -107,7 +114,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       if (r.server && aiServer) {
         outs = await _runAi(r, dir);
       } else if (r.server) {
-        outs = [await _runServer(r, dir)];
+        outs = await _runServer(r, dir);
       } else if (r.tool.id == 'qr.generate') {
         outs = [await qr.exportQr(r.extra['qrData'] as String, r.extra['qrStyle'] as qr.QrStyle, r.extra['qrFormat'] as String, dir)];
       } else {
@@ -118,7 +125,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
             options: r.options,
             dir: dir,
             extra: r.extra,
-            labels: {'page': t('common.page', {'n': '{n}'}), 'lang': ref.read(settingsProvider).lang},
+            labels: {'page': t('common.page', {'n': '{n}'}), 'before': t('combine.before'), 'after': t('combine.after'), 'lang': ref.read(settingsProvider).lang},
           ),
           _onProgress,
           () => _cancel,
@@ -153,8 +160,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
       } on Object {
         // Rien.
       }
-      if (e is ToolError && e.code == 'cancelled') return;
-      if (mounted) setState(() => _error = e);
+      if (!mounted) return;
+      // Connexion ou vidéo refusée : rien n'est parti, on revient aux réglages de l'outil.
+      if (e is ToolError && e.code == 'cancelled') return context.pop();
+      setState(() => _error = e is ApiError && _unknownTool.contains(e.code) ? ToolError('tool_unavailable') : e);
     }
   }
 
@@ -180,7 +189,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
             _rewardWatched = true;
             continue;
           }
-          if (choice == RewardChoice.premium && mounted) context.push('/premium');
+          if (choice == RewardChoice.premium && mounted) {
+            await context.push('/premium');
+            if (mounted && (ref.read(sessionProvider).me?.isPremium ?? false)) continue;
+          }
           throw ToolError('cancelled');
         }
         if (e.code == 'premium_required' && mounted) context.push('/premium');
@@ -205,36 +217,53 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     final api = ref.read(apiProvider);
     final f = r.files.first;
     final base = baseName(f.name);
-    final Map<String, Object?> payload;
-    if (r.tool.id == 'ai.transcribe') {
+    final id = r.tool.id;
+    final target = '${r.options['target'] ?? ''}';
+    final payload = <String, Object?>{if (id != 'ai.transcribe') 'options': r.options};
+    if (speechTools.contains(id)) {
       _setPhase('audio');
-      final audio = await ai.speechBase64(f, dir, (x, [l]) => _onProgress(x * 0.4, l), () => _cancel);
-      payload = {'audio': audio};
+      payload['audio'] = await ai.speechBase64(f, dir, (x, [l]) => _onProgress(x * 0.4, l), () => _cancel);
     } else {
       _setPhase('extract');
-      final src = await ai.extractText(f, r.tool.id == 'ai.translate' ? ai.translateMaxChars : ai.summaryMaxChars);
+      final max = ai.textLimitOf(id);
+      void step(double x, [String? l]) => _onProgress(x * 0.3, l);
+      // Une facture est souvent une photo ou un scan : lecture du texte ici même, avant l'envoi.
+      final src = id == 'ai.extract-data'
+          ? await ai.extractOrRead(f, max, ref.read(settingsProvider).lang, dir, step, () => _cancel)
+          : await ai.extractText(f, max, onProgress: step);
       _truncated = src.truncated;
-      payload = {'text': src.text, 'options': r.options};
+      payload['text'] = src.text;
     }
     if (_cancel) throw ToolError('cancelled');
     _setPhase('ai');
-    final res = await _withReward(() => api.runAi(r.tool.id, payload));
+    final res = await _withReward(() => api.runAi(id, payload));
     unawaited(ref.read(sessionProvider.notifier).refresh());
-    final text = res['text'] as String? ?? '';
-    if (r.tool.id == 'ai.transcribe') {
-      return [
-        await ai.writeText(dir, '$base.txt', text),
-        await ai.writeText(dir, '$base.srt', res['srt'] as String? ?? '', mime: 'application/x-subrip'),
-      ];
+    String field(String k) => res[k] as String? ?? '';
+    final text = field('text');
+    switch (id) {
+      case 'ai.transcribe':
+        return [await ai.writeText(dir, '$base.txt', text), await ai.writeText(dir, '$base.srt', field('srt'), mime: _srt)];
+      case 'ai.summarize-audio':
+        return [await ai.writeText(dir, '${base}_summary.txt', text), await ai.writeText(dir, '$base.txt', field('transcript'))];
+      case 'ai.subtitles':
+        final srt = await ai.writeText(dir, '$base${target == 'none' ? '' : '_$target'}.srt', field('srt'), mime: _srt);
+        if (r.options['output'] != 'track' || !(f.mime?.startsWith('video/') ?? false)) return [srt];
+        _setPhase('running');
+        return [await media.addSubtitleTrack(f, srt.file, dir, '${base}_subtitles', _onProgress, () => _cancel), srt];
+      case 'ai.extract-data':
+        // BOM : Excel lit alors le CSV en UTF-8.
+        return [await ai.writeText(dir, '$base.csv', '\ufeff${field('csv')}', mime: 'text/csv'), await ai.writeText(dir, '$base.json', text, mime: 'application/json')];
+      case 'ai.translate' when f.mime == _srt:
+        return [await ai.writeText(dir, '${base}_$target.srt', text, mime: _srt)];
     }
-    final suffix = r.tool.id == 'ai.translate' ? '${r.options['target']}' : 'summary';
+    final suffix = switch (id) { 'ai.translate' => target, 'ai.ask' => 'answer', 'ai.rewrite' => 'edited', _ => 'summary' };
     return [await ai.writeText(dir, '${base}_$suffix.txt', text)];
   }
 
-  /// Résultat texte des outils IA : lu depuis le premier .txt produit (aussi depuis l'historique).
+  /// Résultat texte des outils IA : lu depuis le texte produit (aussi depuis l'historique).
   Future<void> _loadText(HistoryEntry e) async {
     if (!e.toolId.startsWith('ai.')) return;
-    final o = e.outputs.where((x) => x.name.endsWith('.txt')).firstOrNull;
+    final o = ['.txt', '.srt', '.json'].map((s) => e.outputs.where((x) => x.name.endsWith(s)).firstOrNull).nonNulls.firstOrNull;
     if (o == null) return;
     try {
       final s = await File(o.path).readAsString();
@@ -244,11 +273,43 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     }
   }
 
-  Future<OutFile> _runServer(JobRequest r, Directory dir) async {
+  Future<List<OutFile>> _runServer(JobRequest r, Directory dir) async {
     await _ensureSession();
+    var f = r.files.where((x) => x.mime?.startsWith('video/') ?? false).firstOrNull ?? r.files.first;
+    File? tmp;
+    if (r.tool.id == 'video.burn-subtitles') {
+      // Un seul fichier part au serveur : la piste de sous-titres est d'abord ajoutée à la vidéo, ici.
+      _setPhase('running');
+      final srt = r.files.where((x) => x.mime == _srt).firstOrNull;
+      if (srt != null) {
+        final base = baseName(f.name);
+        final v = await media.addSubtitleTrack(f, srt.file, dir, base, _onProgress, () => _cancel, mkv: true);
+        tmp = v.file;
+        f = InFile(v.file, v.name, v.mime, 'mkv');
+      } else if (!(await media.probe(f.file.path)).subtitles) {
+        throw ToolError('no_subtitles');
+      }
+      _setPhase('upload');
+    }
+    try {
+      final out = await _upload(r, f, dir);
+      if (r.tool.id != 'archive.extract') return [out];
+      // Le serveur rend un ZIP : on l'ouvre ici, comme les archives traitées sur l'appareil.
+      _setPhase('running');
+      final files = await archive.extract(InFile(out.file, out.name, 'application/zip', 'zip'), dir, '${baseName(f.name)}_files', null);
+      await out.file.delete();
+      return files;
+    } on ApiError catch (e) {
+      if (e.code == 'archive_password') throw ToolError('${r.options['password'] ?? ''}'.isEmpty ? 'needPassword' : 'wrongPassword');
+      rethrow;
+    } finally {
+      if (tmp != null && tmp.existsSync()) tmp.deleteSync();
+    }
+  }
+
+  Future<OutFile> _upload(JobRequest r, InFile f, Directory dir) {
     final api = ref.read(apiProvider);
     final session = ref.read(sessionProvider.notifier);
-    final f = r.files.first;
     return _withReward(() async {
       final res = await api.runServerJob(
         tool: r.tool.id,
@@ -296,16 +357,19 @@ class _JobScreenState extends ConsumerState<JobScreen> {
     final t = ref.read(tProvider);
     String path;
     String name;
+    var mime = 'application/zip';
     if (e.outputs.length == 1) {
       path = e.outputs.first.path;
       name = e.outputs.first.name.split('/').last;
+      mime = e.outputs.first.mime;
     } else {
       final dir = File(e.outputs.first.path).parent.path;
       final z = await archive.zipOutputs([for (final o in e.outputs) OutFile(File(o.path), o.name, o.mime)], '$dir/fileo_${e.id}.zip');
       path = z.path;
       name = 'fileo_${e.toolId.replaceAll('.', '-')}.zip';
     }
-    final saved = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(sourceFilePath: path, fileName: name));
+    // Avec le type, Android numérote avant l'extension quand le nom est déjà pris : « a (1).pdf ».
+    final saved = await FlutterFileDialog.saveFile(params: SaveFileDialogParams(sourceFilePath: path, fileName: name, mimeTypesFilter: [mime]));
     if (saved != null && mounted) toast(context, t('result.saved', {'path': name}));
   }
 
@@ -403,7 +467,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
                   PrivacyBanner(
                     server: server,
                     text: aiServer
-                        ? t(r.tool.id == 'ai.transcribe' ? 'tool.aiAudio' : 'tool.ai')
+                        ? t(speechTools.contains(r.tool.id) ? 'tool.aiAudio' : 'tool.ai')
                         : server ? t('processing.server') : '${t('processing.local')} · ${t('processing.offline')}',
                   ),
                   const Spacer(),
@@ -540,6 +604,10 @@ class _JobScreenState extends ConsumerState<JobScreen> {
             ),
         ],
         const SizedBox(height: 12),
+        if (e.toolId == 'ai.ask' && req != null) ...[
+          FilledButton.tonalIcon(onPressed: () => context.pop(), icon: const Icon(Icons.forum_rounded), label: Text(t('ai.askAgain'))),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton.icon(
           onPressed: () => context.go('/'),
           icon: const Icon(Icons.add_rounded),
@@ -600,7 +668,7 @@ class _JobScreenState extends ConsumerState<JobScreen> {
         if (_truncated) ...[
           const SizedBox(height: 8),
           Text(
-            t('ai.textLimit', {'n': _entry?.toolId == 'ai.translate' ? ai.translateMaxChars : ai.summaryMaxChars}),
+            t('ai.textLimit', {'n': ai.textLimitOf(_entry?.toolId ?? '')}),
             style: tt.bodySmall?.copyWith(color: p.muted),
           ),
         ],
