@@ -356,6 +356,107 @@ export async function cropRotate(file: Blob, kind: Sniffed | null, o: { ratio: s
   return encode(r, sameFormat(kind), 92);
 }
 
+/* ---------- Masquer une zone ---------- */
+
+/** Zone en fraction de l'image, origine en haut à gauche. */
+export interface Zone { x: number; y: number; w: number; h: number }
+
+/**
+ * Floute, pixelise ou noircit des zones. Le détail d'origine est réellement perdu : la zone est réduite à quelques
+ * points avant d'être agrandie. L'image est réencodée, donc ni EXIF ni vignette d'origine n'y survivent.
+ */
+export async function redact(file: Blob, kind: Sniffed | null, zones: Zone[], o: { effect: string; strength: number }): Promise<{ blob: Blob; ext: OutFormat }> {
+  const r = await decode(file, kind);
+  const g = ctx2d(r.canvas);
+  for (const z of zones) {
+    const x = Math.max(0, Math.floor(z.x * r.width)), y = Math.max(0, Math.floor(z.y * r.height));
+    const w = Math.min(r.width - x, Math.ceil(z.w * r.width)), h = Math.min(r.height - y, Math.ceil(z.h * r.height));
+    if (w < 1 || h < 1) continue;
+    if (o.effect === "black") { g.fillStyle = "#000"; g.fillRect(x, y, w, h); continue; }
+    // Au plus 24 blocs sur le petit côté, au moins 3 : illisible même au réglage le plus léger.
+    const blocks = Math.round(24 - (21 * (o.strength - 10)) / 90);
+    const cell = Math.max(2, Math.min(w, h) / blocks);
+    let small = resizeRaster(cropRaster(r, x, y, w, h), Math.max(1, w / cell), Math.max(1, h / cell));
+    g.save();
+    g.imageSmoothingEnabled = o.effect === "blur";
+    g.imageSmoothingQuality = "high";
+    if (o.effect === "blur") {
+      // Agrandissement par paliers : un flou régulier, sans dépendre de ctx.filter (absent de Safari).
+      while (small.width * 2 < w || small.height * 2 < h) small = resizeRaster(small, small.width * 2, small.height * 2);
+    }
+    g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.clearRect(x, y, w, h);
+    g.drawImage(small.canvas as CanvasImageSource, x, y, w, h);
+    g.restore();
+  }
+  const ext = sameFormat(kind);
+  return { blob: await encode(r, ext, 92), ext };
+}
+
+/* ---------- Assembler des images ---------- */
+
+/** Limites des canvas : au-delà, les navigateurs rendent une image vide. */
+const MAX_SIDE = 16_000, MAX_AREA = 80_000_000;
+
+export async function combine(
+  files: { file: Blob; kind: Sniffed | null }[],
+  o: { layout: string; columns: number; gap: number; background: string; to: string },
+  labels: [string, string],
+  onProgress?: Progress,
+): Promise<Blob> {
+  const imgs: Raster[] = [];
+  for (let i = 0; i < files.length; i++) {
+    let r = await decode(files[i].file, files[i].kind);
+    // 50 photos de 12 Mpx ne tiendraient pas en mémoire : chacune reçoit sa part de la surface maximale.
+    const cap = Math.sqrt(Math.min(1, (MAX_AREA / files.length) * 2 / (r.width * r.height)));
+    if (cap < 1) r = resizeRaster(r, r.width * cap, r.height * cap);
+    imgs.push(r);
+    onProgress?.(((i + 1) / files.length) * 0.8);
+  }
+  const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) / 2)];
+  const cells: { x: number; y: number; w: number; h: number }[] = [];
+  let W = 0, H = 0;
+  if (o.layout === "vertical") {
+    W = Math.max(...imgs.map((r) => r.width));
+    for (const r of imgs) { const h = (W * r.height) / r.width; cells.push({ x: 0, y: H, w: W, h }); H += h + o.gap; }
+    H -= o.gap;
+  } else if (o.layout === "grid") {
+    const cols = Math.min(o.columns, imgs.length), rows = Math.ceil(imgs.length / cols);
+    const cw = median(imgs.map((r) => r.width)), ch = cw / median(imgs.map((r) => r.width / r.height));
+    imgs.forEach((r, i) => {
+      const k = Math.min(cw / r.width, ch / r.height), w = r.width * k, h = r.height * k;
+      cells.push({ x: (i % cols) * (cw + o.gap) + (cw - w) / 2, y: Math.floor(i / cols) * (ch + o.gap) + (ch - h) / 2, w, h });
+    });
+    W = cols * (cw + o.gap) - o.gap; H = rows * (ch + o.gap) - o.gap;
+  } else {
+    H = Math.max(...imgs.map((r) => r.height));
+    for (const r of imgs) { const w = (H * r.width) / r.height; cells.push({ x: W, y: 0, w, h: H }); W += w + o.gap; }
+    W -= o.gap;
+  }
+  const k = Math.min(1, MAX_SIDE / W, MAX_SIDE / H, Math.sqrt(MAX_AREA / (W * H)));
+  const c = makeCanvas(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k)));
+  const g = ctx2d(c);
+  g.fillStyle = o.background === "black" ? "#000" : "#fff";
+  g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = "high";
+  imgs.forEach((r, i) => { const z = cells[i]; g.drawImage(r.canvas as CanvasImageSource, z.x * k, z.y * k, z.w * k, z.h * k); });
+  if (o.layout === "before-after") {
+    const size = Math.max(14, Math.round(c.height * 0.045));
+    g.font = `700 ${size}px Helvetica, Arial, "Noto Sans", sans-serif`;
+    g.textBaseline = "middle";
+    labels.forEach((text, i) => {
+      const z = cells[i];
+      if (!z) return;
+      const x = z.x * k + size * 0.6, y = size * 0.6, w = g.measureText(text).width + size * 1.2, h = size * 1.7;
+      g.fillStyle = "rgba(0,0,0,0.65)";
+      g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+      g.fillStyle = "#fff";
+      g.fillText(text, x + size * 0.6, y + h / 2);
+    });
+  }
+  return encode({ canvas: c, width: c.width, height: c.height, alpha: false }, o.to === "png" ? "png" : "jpg", 92);
+}
+
 export async function formPhoto(file: Blob, kind: Sniffed | null, o: { preset: string; width: number; height: number; maxKb: number }): Promise<Blob> {
   const r = await decode(file, kind);
   const [w, h] = o.preset !== "custom" && PRESETS[o.preset] ? PRESETS[o.preset] : [o.width, o.height];

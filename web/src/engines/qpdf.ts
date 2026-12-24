@@ -30,6 +30,16 @@ export function protect(input: Uint8Array, password: string): Promise<Uint8Array
   return run(input, (i, o) => ["--encrypt", password, password, "256", "--", i, o]);
 }
 
+/** Fige champs et annotations dans la page : le PDF s'affiche pareil, mais ne se modifie plus. */
+export function flatten(input: Uint8Array): Promise<Uint8Array> {
+  return run(input, (i, o) => ["--generate-appearances", "--flatten-annotations=all", "--object-streams=generate", i, o]);
+}
+
+/** Réécriture complète : les objets devenus inutiles (anciennes versions, métadonnées) disparaissent. */
+export function rewrite(input: Uint8Array): Promise<Uint8Array> {
+  return run(input, (i, o) => ["--object-streams=generate", i, o]);
+}
+
 export async function unlock(input: Uint8Array, password: string): Promise<Uint8Array> {
   try {
     return await run(input, (i, o) => [`--password=${password}`, "--decrypt", i, o]);

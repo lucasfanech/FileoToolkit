@@ -1,34 +1,129 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import type { Initials, SignPlace } from "../../engines/pdftools";
 import type { T } from "../../lib/i18n";
 import { Icon, Segmented } from "../ui";
 import { usePdfThumbs } from "./PdfPages";
 
-export interface SignatureValue { png?: Uint8Array; aspect: number; place: { page: number; x: number; y: number; w: number; aspect: number }; date?: string }
+export interface SignatureValue { png?: Uint8Array; aspect: number; place: SignPlace; date?: string; initials?: Initials }
+interface Drawn { png: Uint8Array; aspect: number; url: string }
 
-/** Signature dessinée, tapée ou importée, puis placée d'un clic sur la page. */
+/** Signatures gardées sur cet appareil (localStorage) : elles ne partent jamais vers un serveur. */
+const STORE = "fileo.signatures";
+const MAX_SAVED = 6;
+function readSaved(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(STORE) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.startsWith("data:image/png")) : []; } catch { return []; }
+}
+function writeSaved(v: string[]) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch { /* stockage plein ou refusé */ } }
+
+async function fromUrl(url: string): Promise<Drawn> {
+  const blob = await (await fetch(url)).blob();
+  const bmp = await createImageBitmap(blob);
+  const aspect = bmp.width / bmp.height;
+  bmp.close();
+  return { png: new Uint8Array(await blob.arrayBuffer()), aspect, url };
+}
+
+/** Signature dessinée, tapée ou importée, puis placée d'un clic sur la page. Paraphe facultatif sur toutes les pages. */
 export function Signature({ file, t, lang, value, onChange }: { file: File; t: T; lang: string; value: SignatureValue | undefined; onChange: (v: SignatureValue) => void }) {
-  const [mode, setMode] = useState<"draw" | "type" | "import">("draw");
-  const [typed, setTyped] = useState("");
-  const [preview, setPreview] = useState<string | null>(null);
+  const [drawn, setDrawn] = useState<Drawn | null>(null);
+  const [saved, setSaved] = useState<string[]>(readSaved);
   const [withDate, setWithDate] = useState(false);
   const [page, setPage] = useState(0);
   const [place, setPlace] = useState({ x: 0.55, y: 0.78, w: 0.3 });
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
+  const [withInitials, setWithInitials] = useState(false);
+  const [initials, setInitials] = useState<Drawn | null>(null);
+  const [corner, setCorner] = useState<Initials["corner"]>("bottom-right");
   const { thumbs, count } = usePdfThumbs(file, 420);
 
-  const emit = async (c: HTMLCanvasElement | null, p = place, pg = page, d = withDate) => {
-    let png = value?.png, aspect = value?.aspect ?? 3;
-    if (c) {
-      const trimmed = trim(c);
-      if (!trimmed) return;
-      png = new Uint8Array(await (await new Promise<Blob>((r) => trimmed.toBlob((b) => r(b!), "image/png"))).arrayBuffer());
-      aspect = trimmed.width / trimmed.height;
-      setPreview(trimmed.toDataURL());
-    }
-    if (!png) return;
-    const date = d ? new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(new Date()) : undefined;
-    onChange({ png, aspect, place: { page: pg, ...p, aspect }, date });
+  useEffect(() => {
+    const aspect = drawn?.aspect ?? 3;
+    onChange({
+      png: drawn?.png, aspect, place: { page, ...place, aspect },
+      date: withDate ? new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(new Date()) : undefined,
+      initials: withInitials && initials ? { png: initials.png, aspect: initials.aspect, corner, skipSigned: true } : undefined,
+    });
+  }, [drawn, page, place, withDate, withInitials, initials, corner]);
+
+  const keep = (v: string[]) => { setSaved(v); writeSaved(v); };
+  const onPageClick = (e: MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setPlace({ ...place, x: Math.min(1 - place.w, Math.max(0, (e.clientX - r.left) / r.width - place.w / 2)), y: Math.max(0, (e.clientY - r.top) / r.height - 0.03) });
+  };
+  const savedRow = (pick: (d: Drawn) => void) => saved.length > 0 && (
+    <div>
+      <span class="label">{t("sign.saved")}</span>
+      <div class="flex flex-wrap gap-2">
+        {saved.map((url, i) => (
+          <span class="relative" key={url}>
+            <button type="button" class="h-14 rounded-xl border border-outline bg-white p-1.5 hover:border-primary" aria-label={`${t("sign.saved")} ${i + 1}`} data-testid="saved-signature" onClick={async () => pick(await fromUrl(url))}><img src={url} alt="" class="h-full max-w-28 object-contain" /></button>
+            <button type="button" class="absolute -end-1.5 -top-1.5 rounded-full bg-surface-high p-0.5" aria-label={t("common.remove")} onClick={() => keep(saved.filter((x) => x !== url))}><Icon name="close" class="size-3.5" /></button>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+  const canSave = (d: Drawn | null) => d && !saved.includes(d.url) && (
+    <button type="button" class="btn-ghost text-label-md" onClick={() => keep([d.url, ...saved].slice(0, MAX_SAVED))} data-testid="save-signature"><Icon name="add" />{t("sign.save")}</button>
+  );
+
+  return (
+    <div class="space-y-4">
+      {savedRow(setDrawn)}
+      <Pad t={t} label={t("sign.title")} placeholder={t("sign.typeHere")} onDrawn={setDrawn} />
+      {canSave(drawn)}
+      <label class="flex items-center gap-2 text-body-md"><input type="checkbox" class="size-5 accent-[var(--color-primary)]" checked={withDate} onChange={(e) => setWithDate(e.currentTarget.checked)} />{t("sign.date")}</label>
+      {count > 0 && (
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-label-md text-muted" for="sig-page">{t("sign.page")}</label>
+            <select id="sig-page" class="field w-24" value={page} onChange={(e) => setPage(Number(e.currentTarget.value))}>
+              {Array.from({ length: count }, (_, i) => <option value={i}>{i + 1}</option>)}
+            </select>
+            <label class="text-label-md text-muted" for="sig-size">{t("sign.size")}</label>
+            <input id="sig-size" type="range" min={10} max={60} value={Math.round(place.w * 100)} class="accent-[var(--color-primary)]" onInput={(e) => setPlace({ ...place, w: Number(e.currentTarget.value) / 100 })} />
+          </div>
+          <p class="text-label-md text-muted">{t("sign.place")}</p>
+          <div class="relative mx-auto max-w-sm cursor-crosshair rounded-xl border border-outline overflow-hidden bg-white" dir="ltr" onClick={onPageClick}>
+            {thumbs[page] ? <img src={thumbs[page]} alt={t("common.page", { n: page + 1 })} class="w-full" /> : <div class="aspect-[3/4] animate-pulse bg-surface-low" />}
+            {drawn && <img src={drawn.url} alt="" class="absolute pointer-events-none" style={{ left: `${place.x * 100}%`, top: `${place.y * 100}%`, width: `${place.w * 100}%` }} />}
+          </div>
+        </div>
+      )}
+      {(count > 1 || withInitials) && (
+        <div class="rounded-2xl border border-outline p-3 space-y-3">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" class="size-5 mt-0.5 accent-[var(--color-primary)]" checked={withInitials} onChange={(e) => setWithInitials(e.currentTarget.checked)} data-testid="initials" />
+            <span><span class="block text-body-md font-semibold">{t("sign.initials")}</span><span class="block text-label-sm text-muted">{t("sign.initialsHint")}</span></span>
+          </label>
+          {withInitials && (
+            <>
+              {savedRow(setInitials)}
+              <Pad t={t} label={t("sign.yourInitials")} placeholder={t("sign.yourInitials")} onDrawn={setInitials} start="type" />
+              {canSave(initials)}
+              <div>
+                <span class="label">{t("opt.position")}</span>
+                <Segmented name={t("opt.position")} value={corner} onChange={setCorner} options={(["bottom-left", "bottom-center", "bottom-right"] as const).map((v) => ({ value: v, label: t(`optv.position.${v}`) }))} />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Zone de saisie : dessiner, taper ou importer. */
+function Pad({ t, label, placeholder, onDrawn, start = "draw" }: { t: T; label: string; placeholder: string; onDrawn: (d: Drawn | null) => void; start?: "draw" | "type" }) {
+  const [mode, setMode] = useState<"draw" | "type" | "import">(start);
+  const [typed, setTyped] = useState("");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(false);
+
+  const emit = async (c: HTMLCanvasElement) => {
+    const trimmed = trim(c);
+    if (!trimmed) return onDrawn(null);
+    const blob = await new Promise<Blob>((r) => trimmed.toBlob((b) => r(b!), "image/png"));
+    onDrawn({ png: new Uint8Array(await blob.arrayBuffer()), aspect: trimmed.width / trimmed.height, url: trimmed.toDataURL() });
   };
 
   useEffect(() => {
@@ -47,41 +142,37 @@ export function Signature({ file, t, lang, value, onChange }: { file: File; t: T
   const renderTyped = (s: string) => {
     setTyped(s);
     const c = document.createElement("canvas");
-    c.width = 900; c.height = 220;
+    const font = "italic 600 120px 'Segoe Script','Brush Script MT','Snell Roundhand',cursive";
+    c.getContext("2d")!.font = font;
+    c.width = Math.max(200, Math.ceil(c.getContext("2d")!.measureText(s).width) + 80); c.height = 260;
     const g = c.getContext("2d")!;
     g.fillStyle = "#0B2466";
-    g.font = "italic 600 120px 'Segoe Script','Brush Script MT','Snell Roundhand',cursive";
+    g.font = font;
     g.textBaseline = "middle";
-    g.fillText(s, 20, 110);
-    if (s.trim()) emit(c);
+    g.fillText(s, 40, 130);
+    emit(c);
   };
 
   const importFile = async (f: File) => {
     const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
-    c.width = bmp.width; c.height = bmp.height;
-    c.getContext("2d")!.drawImage(bmp, 0, 0);
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
     emit(c);
   };
 
   const clear = () => {
     const c = canvas.current;
     c?.getContext("2d")!.clearRect(0, 0, c.width, c.height);
-    setPreview(null);
-  };
-
-  const onPageClick = (e: MouseEvent) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const p = { ...place, x: Math.min(1 - place.w, Math.max(0, (e.clientX - r.left) / r.width - place.w / 2)), y: Math.max(0, (e.clientY - r.top) / r.height - 0.03) };
-    setPlace(p);
-    emit(null, p);
+    onDrawn(null);
   };
 
   return (
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div>
-        <span class="label">{t("sign.title")}</span>
-        <Segmented name={t("sign.title")} value={mode} onChange={setMode} options={[{ value: "draw", label: t("sign.draw") }, { value: "type", label: t("sign.type") }, { value: "import", label: t("sign.import") }]} />
+        <span class="label">{label}</span>
+        <Segmented name={label} value={mode} onChange={setMode} options={[{ value: "draw", label: t("sign.draw") }, { value: "type", label: t("sign.type") }, { value: "import", label: t("sign.import") }]} />
       </div>
       {mode === "draw" && (
         <div>
@@ -89,27 +180,8 @@ export function Signature({ file, t, lang, value, onChange }: { file: File; t: T
           <button type="button" class="btn-ghost text-label-md mt-1" onClick={clear}>{t("sign.clear")}</button>
         </div>
       )}
-      {mode === "type" && <input class="field text-2xl italic" placeholder={t("sign.typeHere")} value={typed} onInput={(e) => renderTyped(e.currentTarget.value)} />}
+      {mode === "type" && <input class="field text-2xl italic" placeholder={placeholder} value={typed} onInput={(e) => renderTyped(e.currentTarget.value)} />}
       {mode === "import" && <input type="file" accept="image/png,image/jpeg,image/webp" class="field" onChange={(e) => e.currentTarget.files?.[0] && importFile(e.currentTarget.files[0])} />}
-      <label class="flex items-center gap-2 text-body-md"><input type="checkbox" class="size-5 accent-[var(--color-primary)]" checked={withDate} onChange={(e) => { setWithDate(e.currentTarget.checked); emit(null, place, page, e.currentTarget.checked); }} />{t("sign.date")}</label>
-      {count > 0 && (
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="text-label-md text-muted" for="sig-page">{t("sign.page")}</label>
-            <select id="sig-page" class="field w-24" value={page} onChange={(e) => { const p = Number(e.currentTarget.value); setPage(p); emit(null, place, p); }}>
-              {Array.from({ length: count }, (_, i) => <option value={i}>{i + 1}</option>)}
-            </select>
-            <label class="text-label-md text-muted" for="sig-size">{t("sign.size")}</label>
-            <input id="sig-size" type="range" min={10} max={60} value={Math.round(place.w * 100)} class="accent-[var(--color-primary)]" onInput={(e) => { const p = { ...place, w: Number(e.currentTarget.value) / 100 }; setPlace(p); emit(null, p); }} />
-          </div>
-          <p class="text-label-md text-muted">{t("sign.place")}</p>
-          <div class="relative mx-auto max-w-sm cursor-crosshair rounded-xl border border-outline overflow-hidden bg-white" onClick={onPageClick}>
-            {thumbs[page] ? <img src={thumbs[page]} alt={t("common.page", { n: page + 1 })} class="w-full" /> : <div class="aspect-[3/4] animate-pulse bg-surface-low" />}
-            {preview && <img src={preview} alt="" class="absolute pointer-events-none" style={{ left: `${place.x * 100}%`, top: `${place.y * 100}%`, width: `${place.w * 100}%` }} />}
-          </div>
-        </div>
-      )}
-      {!preview && <p class="text-label-sm text-muted flex items-center gap-1"><Icon name="draw" class="size-4" />{t("sign.title")}</p>}
     </div>
   );
 }

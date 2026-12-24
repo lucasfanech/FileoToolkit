@@ -2,14 +2,28 @@
 import { zipFiles } from "./pdf";
 import { ToolError, type OutFile, type Progress } from "./types";
 
-export async function createZip(files: File[], level: string, onProgress?: Progress): Promise<Uint8Array> {
+export async function createZip(files: File[], level: string, password: string, onProgress?: Progress): Promise<Uint8Array> {
   const items: { name: string; bytes: Uint8Array }[] = [];
   for (let i = 0; i < files.length; i++) {
     items.push({ name: (files[i] as any).webkitRelativePath || files[i].name, bytes: new Uint8Array(await files[i].arrayBuffer()) });
     onProgress?.((i + 1) / files.length / 2);
   }
   const lv = level === "store" ? 0 : level === "max" ? 9 : 6;
-  return zipFiles(items, lv as 0 | 6 | 9);
+  if (!password) return zipFiles(items, lv as 0 | 6 | 9);
+  // AES-256 : le chiffrement ZIP d'origine se casse en quelques minutes.
+  const { BlobReader, Uint8ArrayWriter, ZipWriter, configure } = await import("@zip.js/zip.js");
+  configure({ useWebWorkers: false });
+  const zip = new ZipWriter(new Uint8ArrayWriter(), { password, encryptionStrength: 3, level: lv });
+  const used = new Set<string>();
+  for (let i = 0; i < items.length; i++) {
+    const n = items[i].name, dot = n.lastIndexOf(".");
+    let name = n;
+    for (let k = 2; used.has(name); k++) name = dot > 0 ? `${n.slice(0, dot)} (${k})${n.slice(dot)}` : `${n} (${k})`;
+    used.add(name);
+    await zip.add(name, new BlobReader(new Blob([items[i].bytes as BlobPart])));
+    onProgress?.(0.5 + (i + 1) / items.length / 2);
+  }
+  return zip.close();
 }
 
 export interface Entry { path: string; size: number; file?: File }

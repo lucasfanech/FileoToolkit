@@ -1,6 +1,12 @@
 /** Détection du type réel d'un fichier par sa signature (jamais par l'extension). */
 export interface Sniffed { mime: string; ext: string }
 
+/** Photos RAW : le type suit l'extension, car la plupart sont des TIFF. */
+const RAW: Record<string, string> = {
+  cr2: "image/x-canon-cr2", cr3: "image/x-canon-cr3", nef: "image/x-nikon-nef", arw: "image/x-sony-arw", dng: "image/x-adobe-dng",
+  raf: "image/x-fuji-raf", rw2: "image/x-panasonic-rw2", orf: "image/x-olympus-orf", pef: "image/x-pentax-pef", srw: "image/x-samsung-srw",
+};
+
 const ascii = (b: Uint8Array, at: number, s: string) => [...s].every((c, i) => b[at + i] === c.charCodeAt(0));
 
 export function sniffBytes(b: Uint8Array, name = ""): Sniffed | null {
@@ -15,15 +21,20 @@ export function sniffBytes(b: Uint8Array, name = ""): Sniffed | null {
   if (ascii(b, 0, "BM")) return { mime: "image/bmp", ext: "bmp" };
   if ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2a && b[3] === 0) || (b[0] === 0x4d && b[1] === 0x4d && b[2] === 0 && b[3] === 0x2a)) {
     // DNG et la plupart des RAW sont des TIFF : l'extension tranche.
-    if (["dng", "nef", "arw", "cr2"].includes(ext)) return { mime: "image/x-raw", ext };
+    if (ascii(b, 8, "CR")) return { mime: RAW.cr2, ext: "cr2" };
+    if (["dng", "nef", "arw", "cr2", "pef", "srw"].includes(ext)) return { mime: RAW[ext], ext };
     return { mime: "image/tiff", ext: "tiff" };
   }
+  if (ascii(b, 0, "FUJIFILMCCD-RAW")) return { mime: RAW.raf, ext: "raf" };
+  if (ascii(b, 0, "IIU\0")) return { mime: RAW.rw2, ext: "rw2" };
+  if (ascii(b, 0, "IIRO") || ascii(b, 0, "IIRS") || ascii(b, 0, "MMOR")) return { mime: RAW.orf, ext: "orf" };
   if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return { mime: "image/x-icon", ext: "ico" };
   if (ascii(b, 4, "ftyp")) {
     const brand = String.fromCharCode(...b.slice(8, 12));
     if (["heic", "heix", "hevc", "heim", "heis", "hevm", "hevs"].includes(brand)) return { mime: "image/heic", ext: "heic" };
     if (["mif1", "msf1"].includes(brand)) return { mime: "image/heif", ext: "heif" };
     if (["avif", "avis"].includes(brand)) return { mime: "image/avif", ext: "avif" };
+    if (brand === "crx ") return { mime: RAW.cr3, ext: "cr3" };
     if (brand === "qt  ") return { mime: "video/quicktime", ext: "mov" };
     if (["M4A ", "M4B "].includes(brand)) return { mime: "audio/mp4", ext: "m4a" };
     if (brand.startsWith("3g")) return { mime: "video/3gpp", ext: "3gp" };
@@ -73,7 +84,7 @@ export function sniffBytes(b: Uint8Array, name = ""): Sniffed | null {
 
 const EXT: Record<string, string> = {
   csv: "text/csv", txt: "text/plain", json: "application/json", xml: "application/xml", md: "text/markdown",
-  html: "text/html", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  html: "text/html", srt: "application/x-subrip", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 };

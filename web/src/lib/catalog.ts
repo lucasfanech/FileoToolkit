@@ -4,16 +4,17 @@ export type { Tool };
 
 export const WEB_TOOLS: Tool[] = toolsFor(catalog, "web");
 /** Outils Android seulement, montrés sur le site avec un lien vers l'app. */
-export const ANDROID_ONLY: Tool[] = toolsFor(catalog, "android").filter((t) => !WEB_TOOLS.includes(t));
+export const ANDROID_ONLY: Tool[] = toolsFor(catalog, "android").filter((t) => !WEB_TOOLS.some((w) => w.id === t.id));
 export const ALL_VISIBLE: Tool[] = [...WEB_TOOLS, ...ANDROID_ONLY];
 
-export const FAMILIES = ["pdf", "scan", "images", "video", "audio", "archives", "qr", "utilities", "ai"] as const;
+export const FAMILIES = ["pdf", "documents", "scan", "images", "video", "audio", "archives", "qr", "utilities", "ai"] as const;
 export type Family = (typeof FAMILIES)[number];
 
-export const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", scan: "document_scanner", images: "image", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info", ai: "wand_stars" };
+export const FAMILY_ICON: Record<string, string> = { pdf: "picture_as_pdf", documents: "description", scan: "document_scanner", images: "image", video: "movie", audio: "graphic_eq", archives: "folder_zip", qr: "qr_code_2", utilities: "info", ai: "wand_stars" };
 /** Pastille de couleur de chaque famille (fond + icône), dans la palette du site. */
 export const FAMILY_TONE: Record<string, string> = {
   pdf: "bg-accent-container text-accent",
+  documents: "bg-server-bg text-server-ink",
   scan: "bg-primary-container text-primary",
   images: "bg-primary-container text-primary",
   video: "bg-server-bg text-server-ink",
@@ -27,8 +28,8 @@ export const FAMILY_TONE: Record<string, string> = {
 export const FAMILY_GROUPS: Record<string, { key: string; ids: string[] }[]> = {
   pdf: [
     { key: "organize", ids: ["pdf.merge", "pdf.split", "pdf.pages", "pdf.organize"] },
-    { key: "convert", ids: ["pdf.compress", "pdf.to-images", "pdf.from-images", "pdf.from-office"] },
-    { key: "edit", ids: ["pdf.sign", "pdf.watermark", "pdf.page-numbers", "pdf.protect", "pdf.unlock"] },
+    { key: "convert", ids: ["pdf.compress", "pdf.to-images", "pdf.from-images", "pdf.from-office", "pdf.to-text", "pdf.ocr"] },
+    { key: "edit", ids: ["pdf.sign", "pdf.annotate", "pdf.fill-form", "pdf.watermark", "pdf.page-numbers", "pdf.flatten", "pdf.metadata", "pdf.protect", "pdf.unlock"] },
   ],
 };
 /** Outils d'une famille rangés par sous-groupe ; les outils non classés finissent dans un dernier groupe sans titre. */
@@ -120,6 +121,18 @@ export const EXT_BY_MIME: Record<string, string[]> = {
   "application/rtf": ["rtf"],
   "text/plain": ["txt"],
   "text/markdown": ["md", "markdown"],
+  "text/csv": ["csv"],
+  "application/x-subrip": ["srt"],
+  "image/x-canon-cr2": ["cr2"],
+  "image/x-canon-cr3": ["cr3"],
+  "image/x-nikon-nef": ["nef"],
+  "image/x-sony-arw": ["arw"],
+  "image/x-adobe-dng": ["dng"],
+  "image/x-fuji-raf": ["raf"],
+  "image/x-panasonic-rw2": ["rw2"],
+  "image/x-olympus-orf": ["orf"],
+  "image/x-pentax-pef": ["pef"],
+  "image/x-samsung-srw": ["srw"],
 };
 
 /** Valeur de l'attribut accept du sélecteur de fichiers. */

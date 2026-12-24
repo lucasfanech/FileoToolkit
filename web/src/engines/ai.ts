@@ -134,6 +134,24 @@ export async function extractText(file: File, kind: Sniffed | null, max: number,
   return text.length > max ? { text: text.slice(0, max), truncated: true } : { text, truncated: false };
 }
 
+/** Comme extractText, mais lit aussi les photos et les PDF scannés (OCR local). */
+export async function extractOrRead(file: File, kind: Sniffed | null, max: number, onProgress: Progress | undefined, lang: LangCode): Promise<{ text: string; truncated: boolean }> {
+  let text: string;
+  if (kind?.mime.startsWith("image/")) {
+    text = (await ocr([file], [kind], lang, onProgress))[0].text;
+    if (!text) throw new ToolError("ocr_empty");
+  } else {
+    try {
+      return await extractText(file, kind, max, onProgress);
+    } catch (e) {
+      if (!(e instanceof ToolError) || e.code !== "no_text" || kind?.mime !== "application/pdf") throw e;
+    }
+    const { ocrPdf } = await import("./pdftools");
+    text = (await ocrPdf(await file.arrayBuffer(), lang, false, onProgress)).text;
+  }
+  return text.length > max ? { text: text.slice(0, max), truncated: true } : { text, truncated: false };
+}
+
 /* ---------- Son pour la transcription ---------- */
 
 /** Base64 d'un Blob sans le préfixe « data:…;base64, ». */

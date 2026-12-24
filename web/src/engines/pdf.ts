@@ -183,22 +183,6 @@ export async function pageNumbers(bytes: ArrayBuffer, o: { position: string; sty
   return doc.save({ useObjectStreams: true });
 }
 
-/** Place une signature (PNG transparent) ; x, y, w en fraction de la page, origine en haut à gauche. */
-export async function sign(bytes: ArrayBuffer, png: Uint8Array, place: { page: number; x: number; y: number; w: number; aspect: number }, dateText?: string): Promise<Uint8Array> {
-  const doc = await loadPdf(bytes);
-  const img = await doc.embedPng(png);
-  const page = doc.getPage(Math.min(place.page, doc.getPageCount() - 1));
-  const { width, height } = page.getSize();
-  const w = place.w * width, h = w / place.aspect;
-  const x = place.x * width, yTop = place.y * height;
-  page.drawImage(img, { x, y: height - yTop - h, width: w, height: h });
-  if (dateText) {
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    page.drawText(toWinAnsi(dateText), { x, y: height - yTop - h - 12, size: 9, font, color: rgb(0.2, 0.2, 0.25) });
-  }
-  return doc.save({ useObjectStreams: true });
-}
-
 /** Les polices standard PDF ne couvrent que WinAnsi : on retire les caractères qu'elles ne savent pas écrire. */
 function toWinAnsi(s: string): string {
   return s.normalize("NFC").replace(/[^\x20-\x7e -ÿ€‘’“”–—…•]/g, "?");
