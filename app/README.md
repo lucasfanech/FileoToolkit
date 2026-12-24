@@ -72,6 +72,8 @@ Le fichier AAB contient toutes les architectures ; le Play Store ne livre que ce
 FILEO_PDFIUM=/chemin/vers/libpdfium.so flutter test
 ```
 
+Les moteurs propres à Android (FFmpeg, ML Kit) se testent sur un émulateur : `flutter test integration_test`.
+
 `FILEO_PDFIUM` désigne une bibliothèque PDFium de la machine (celle du paquet Python `pypdfium2` convient). Sans elle, les essais PDF sont sautés.
 
 ## Comptes
