@@ -1,8 +1,8 @@
-import { runsOnVps, type Tool } from "@fileo/catalog";
+import { documentTargets, runsOnVps, type Tool } from "@fileo/catalog";
 import { limits, type AppEnv, type SessionUser } from "./env";
 import type { JobUpdate } from "./do/job-progress";
 import { badRequest, conflict, notFound, tooLarge, ApiError } from "./lib/errors";
-import { extensionFor, matchesAccepted, sniff } from "./lib/filetype";
+import { extensionFor, looksLikeText, matchesAccepted, sniff } from "./lib/filetype";
 import { hmacSha256, randomId, safeEqual } from "./lib/ids";
 import { presignGet, presignPut } from "./lib/presign";
 import { maxInputBytes, refund, reserve, reserveImagesBudget, resolvePlan, type Charge } from "./lib/quotas";
@@ -55,13 +55,27 @@ const OUTPUT_MIME: Record<string, string> = {
   avi: "video/x-msvideo",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   odt: "application/vnd.oasis.opendocument.text",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  csv: "text/csv",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  odp: "application/vnd.oasis.opendocument.presentation",
+  zip: "application/zip",
   epub: "application/epub+zip",
   mobi: "application/x-mobipocket-ebook",
   azw3: "application/vnd.amazon.ebook",
 };
 
+/**
+ * Le mot de passe d'une archive ne sert qu'au traitement : on l'efface de D1 dès que la tâche se termine,
+ * quelle qu'en soit l'issue.
+ */
+export const SCRUB_OPTIONS = "options_json = json_remove(options_json, '$.password')";
+
 /** Extension et type du fichier produit (option « to » quand l'outil en a une). */
 export function outputFor(tool: Tool, options: Record<string, unknown>): { ext: string; mime: string } {
+  // Une archive extraite repart en ZIP : une tâche produit un seul fichier, l'app l'ouvre ensuite.
+  if (tool.engine === "unarchive") return { ext: "zip", mime: OUTPUT_MIME.zip! };
   const to = typeof options.to === "string" ? options.to : undefined;
   const ext = tool.output.ext === "auto" ? (to ?? "bin") : to && tool.options.to ? to : tool.output.ext;
   return { ext, mime: OUTPUT_MIME[ext] ?? tool.output.mime };
@@ -102,6 +116,9 @@ export async function createJob(
   if (!tool.inputs.mime.includes(input.mime)) {
     throw badRequest("unsupported_type", `Type de fichier non pris en charge par cet outil : ${input.mime}`);
   }
+  if (tool.id === "document.convert" && !documentTargets(input.mime).includes(String(options.to))) {
+    throw badRequest("invalid_options", "Ce document ne peut pas être converti dans ce format.");
+  }
   const plan = await resolvePlan(env, user, now);
   const max = maxInputBytes(plan, tool, limits(env));
   if (input.size > max) throw tooLarge(`Fichier trop volumineux : ${Math.floor(max / 1048576)} Mo maximum avec votre offre.`);
@@ -138,9 +155,11 @@ export async function startJob(env: AppEnv, user: SessionUser, tool: Tool, job: 
     throw tooLarge(`Fichier trop volumineux : ${Math.floor(max / 1048576)} Mo maximum avec votre offre.`);
   }
 
-  const firstBytes = await env.FILES.get(job.input_key, { range: { offset: 0, length: 68 } });
-  const kind = sniff(new Uint8Array(firstBytes ? await firstBytes.arrayBuffer() : new ArrayBuffer(0)));
-  if (!matchesAccepted(kind, tool.inputs.mime)) {
+  const firstBytes = await env.FILES.get(job.input_key, { range: { offset: 0, length: 512 } });
+  const bytes = new Uint8Array(firstBytes ? await firstBytes.arrayBuffer() : new ArrayBuffer(0));
+  const kind = sniff(bytes);
+  const isText = kind === "unknown" && job.input_mime === "text/csv" && looksLikeText(bytes);
+  if (!isText && !matchesAccepted(kind, tool.inputs.mime)) {
     await failEarly(env, job, "file_type_mismatch");
     throw new ApiError(415, "file_type_mismatch", "Le contenu du fichier ne correspond pas au format attendu.");
   }
@@ -199,7 +218,7 @@ export function imageTransformFor(tool: Tool): ImageTransform {
 
 async function failEarly(env: AppEnv, job: JobRow, code: string) {
   await env.FILES.delete(job.input_key);
-  await env.DB.prepare(`UPDATE jobs SET status = 'failed', error_code = ?2, finished_at = ?3 WHERE id = ?1`).bind(job.id, code, Date.now()).run();
+  await env.DB.prepare(`UPDATE jobs SET status = 'failed', error_code = ?2, finished_at = ?3, ${SCRUB_OPTIONS} WHERE id = ?1`).bind(job.id, code, Date.now()).run();
 }
 
 export async function queuePosition(env: AppEnv, job: Pick<JobRow, "queued_at">): Promise<number> {
@@ -213,7 +232,7 @@ export async function queuePosition(env: AppEnv, job: Pick<JobRow, "queued_at">)
 
 export async function completeJob(env: AppEnv, id: string, out: { outputKey: string; outputMime: string; outputSize: number }, now = Date.now()) {
   const job = await env.DB.prepare(
-    `UPDATE jobs SET status = 'done', progress = 100, output_key = ?2, output_mime = ?3, output_size = ?4, finished_at = ?5, expires_at = ?6
+    `UPDATE jobs SET status = 'done', progress = 100, output_key = ?2, output_mime = ?3, output_size = ?4, finished_at = ?5, expires_at = ?6, ${SCRUB_OPTIONS}
      WHERE id = ?1 AND status = 'running' RETURNING *`,
   )
     .bind(id, out.outputKey, out.outputMime, out.outputSize, now, now + ttlMs(env))
@@ -231,7 +250,7 @@ export async function completeJob(env: AppEnv, id: string, out: { outputKey: str
  */
 export async function failJob(env: AppEnv, id: string, errorCode: string, refundable: boolean, now = Date.now()) {
   const job = await env.DB.prepare(
-    `UPDATE jobs SET status = 'failed', error_code = ?2, finished_at = ?3 WHERE id = ?1 AND status IN ('queued', 'running') RETURNING *`,
+    `UPDATE jobs SET status = 'failed', error_code = ?2, finished_at = ?3, ${SCRUB_OPTIONS} WHERE id = ?1 AND status IN ('queued', 'running') RETURNING *`,
   )
     .bind(id, errorCode, now)
     .first<JobRow>();

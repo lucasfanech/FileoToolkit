@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EngineUnavailable, parseFfmpegProgress, planFor, VIDEO_BITRATE, videoBitrateFor } from "./engines.js";
+import { detectCsv, EngineUnavailable, parseFfmpegProgress, planFor, VIDEO_BITRATE, videoBitrateFor } from "./engines.js";
 
 describe("moteurs", () => {
   it("compresse un PDF avec Ghostscript en mode sûr", () => {
@@ -13,6 +13,25 @@ describe("moteurs", () => {
     const p = planFor("pdf.from-office", "libreoffice", {}, "docx", "pdf");
     expect(p.steps[0]?.slice(-5)).toEqual(["--convert-to", "pdf", "--outdir", "/work", "/work/in.docx"]);
     expect(p.output).toBe("/work/in.pdf");
+  });
+
+  it("lit un CSV avec le bon séparateur et le bon encodage", () => {
+    const enc = (s: string) => new TextEncoder().encode(s);
+    expect(detectCsv(enc("nom;prix\nCafé;2,50\nThé;1,20\n"))).toEqual({ separator: 59, charset: 76 });
+    expect(detectCsv(enc('a,b\n"x;y;z",2\n'))).toEqual({ separator: 44, charset: 76 });
+    expect(detectCsv(enc("a\tb\n1\t2"))).toEqual({ separator: 9, charset: 76 });
+    expect(detectCsv(new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x3b, 0x31]))).toEqual({ separator: 59, charset: 1 });
+    // Caractère UTF-8 coupé à la fin de l'extrait : toujours de l'UTF-8.
+    expect(detectCsv(enc("é;1").slice(0, 1)).charset).toBe(76);
+    expect(planFor("document.convert", "libreoffice", { to: "xlsx" }, "csv", "xlsx", { separator: 59, charset: 76 }).steps[0]).toContain("--infilter=CSV:59,34,76,1");
+  });
+
+  it("incruste des sous-titres et extrait une archive sans rien d'utilisateur en argument", () => {
+    const p = planFor("video.burn-subtitles", "ffmpeg", { subSize: "large" }, "mkv", "mp4");
+    expect(p.steps[0]!.find((a) => a.startsWith("subtitles="))).toContain("FontSize=23");
+    expect(() => planFor("video.burn-subtitles", "ffmpeg", { subSize: "x'" }, "mkv", "mp4")).toThrow();
+    const a = planFor("archive.extract", "unarchive", { password: "secret" }, "rar", "zip");
+    expect(a.steps).toEqual([["fileo-unarchive", "/work/in.rar"]]);
   });
 
   it("vise une taille cible pour la vidéo", () => {
