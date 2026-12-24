@@ -31,6 +31,12 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Pas de liens profonds : sans ceci, « Ouvrir avec » envoie l'URI content:// au routeur (page introuvable).
+                 Le fichier arrive par receive_sharing_intent. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
